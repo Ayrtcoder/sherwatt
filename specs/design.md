@@ -261,8 +261,52 @@ class LLMClient(Protocol):
                  response_model: type[BaseModel] | None = None) -> LLMResult: ...
 ```
 
-Implementaciones: `GeminiClient`, `ClaudeClient`. Se elige con `LLM_PROVIDER`.
-Modelo con `LLM_MODEL`. Registro de tokens usados por llamada (para NF4).
+Implementaciones: `GeminiClient`, `ClaudeClient`. Se elige con `LLM_PROVIDER`
+(`get_llm_client(settings)`). Modelo con `LLM_MODEL`; si está vacío, se usa el
+predeterminado del proveedor.
+
+- **Tipos.** `Message` (rol `user` o `assistant`, texto, llamadas a herramientas
+  y sus resultados), `ToolSpec` (nombre, descripción y esquema JSON de los
+  parámetros), `ToolCall`, `TokenUsage` y `LLMResult` (texto, objeto validado si
+  se pidió `response_model`, llamadas a herramientas, tokens, modelo, duración y
+  el turno del asistente listo para agregarlo al historial). Las imágenes se
+  adjuntan al último mensaje del usuario.
+- **Salida estructurada.** Se envía el esquema JSON del modelo Pydantic al
+  proveedor y la respuesta se valida con ese modelo. Si no cumple, error.
+- **Herramientas.** El cliente no ejecuta herramientas: devuelve las llamadas y
+  quien lo usa (el chat) envía los resultados en el siguiente mensaje. El turno
+  del asistente guarda el contenido original del proveedor (por ejemplo, las
+  firmas de razonamiento) para reenviarlo tal cual.
+- **Sin estado en el proveedor.** Cada llamada envía todo el historial (Gemini:
+  `store=False`).
+- **Tiempo y reintentos.** Tiempo máximo `LLM_TIMEOUT_S` por llamada y hasta
+  `LLM_MAX_RETRIES` reintentos con espera creciente, solo ante errores
+  temporales (demasiadas consultas por minuto, servidor ocupado o caído, red).
+  Una cuota diaria agotada, una clave inválida o una solicitud mal formada no se
+  reintentan. Los reintentos los hace `llm.py`, no los SDK.
+- **Errores.** Todo error del proveedor se convierte en `LLMError` con un mensaje
+  en español sin trazas, por ejemplo: "Se agotó la cuota diaria de la IA; intenta
+  mañana o activa la facturación". Si falta la clave, el error aparece al llamar,
+  no al arrancar la app (NF8).
+- **Registro de tokens (NF4).** Cada llamada deja una línea en el log (proveedor,
+  modelo, tokens de entrada, salida y razonamiento, duración y costo estimado en
+  USD) y se acumula en el cliente (`calls`, `total_cost_usd()`). Nunca se
+  registra la clave ni el contenido de los mensajes.
+
+SDK oficiales: `google-genai` (API Interactions, `client.interactions.create`) y
+`anthropic` (`client.messages.create` con `output_config.format`).
+
+Modelos (precios estándar en USD por millón de tokens, entrada / salida;
+revisados el 2026-11-30 en la documentación oficial):
+
+| Proveedor | Modelo | Precio | Uso |
+| --- | --- | --- | --- |
+| `gemini` | `gemini-3.5-flash-lite` | 0,30 / 2,50 | **Predeterminado.** Desarrollo: el nivel gratuito permite 500 consultas al día. |
+| `gemini` | `gemini-3.8-flash` | 0,75 / 3,75 hasta el 2026-12-31; 1,50 / 7,50 desde 2027 | Opción para la demo si se activa la facturación (el nivel gratuito permite solo 20 consultas al día). |
+| `claude` | `claude-sonnet-5-5` | 2 / 10 | **Predeterminado** con `LLM_PROVIDER=claude` (unos USD 0,45 por sede). |
+
+Para comparar proveedores con la misma pregunta:
+`python -m scripts.probar_llm --proveedor gemini --modelo gemini-3.8-flash`.
 
 ### Agentes
 
@@ -488,7 +532,9 @@ Rutas (React Router):
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///./sherwatt.db` | Base de datos |
 | `LLM_PROVIDER` | `gemini` | `gemini` o `claude` |
-| `LLM_MODEL` | (según proveedor) | Modelo a usar |
+| `LLM_MODEL` | (vacío) | Modelo a usar; vacío = `gemini-3.5-flash-lite` o `claude-sonnet-5-5` según el proveedor (§7) |
+| `LLM_TIMEOUT_S` | `120` | Segundos máximos de espera por llamada a la IA |
+| `LLM_MAX_RETRIES` | `2` | Reintentos ante errores temporales de la IA |
 | `GEMINI_API_KEY` | — | Clave de Gemini |
 | `ANTHROPIC_API_KEY` | — | Clave de Claude |
 | `TIPO_CAMBIO` | `3.45` | S/ por USD |

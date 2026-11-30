@@ -40,7 +40,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 - [x] **B5. Facturación.** `billing/`: total en soles, valor del kW en horario
   caro, validación de suma de cargos. *R4, CA6.2. D§5.*
-- [ ] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
+- [x] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
   salida estructurada con Pydantic y registro de tokens. *NF4, NF7. D§7.*
 - [ ] **B7. Lector de recibos.** Prompt + agente + validación; guarda
   `recibos.json`. Probar con los 6 recibos. Hasta que exista, hay un

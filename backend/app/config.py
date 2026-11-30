@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./sherwatt.db"
     llm_provider: Literal["gemini", "claude"] = "gemini"
     llm_model: str | None = None
+    llm_timeout_s: float = Field(default=120.0, gt=0)
+    llm_max_retries: int = Field(default=2, ge=0)
     gemini_api_key: str | None = None
     anthropic_api_key: str | None = None
     tipo_cambio: float = 3.45
