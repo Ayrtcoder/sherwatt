@@ -17,6 +17,10 @@ API_PREFIX = "/api/v1"
 # Impuesto General a las Ventas de Perú (D§5). Regla tributaria, no de una sede.
 IGV = 0.18
 
+# Horario caro (hora punta) de la tarifa peruana, de 18:00 a 23:00 (D§4).
+HORA_PUNTA_INICIO = 18
+HORA_PUNTA_FIN = 23
+
 
 class Settings(BaseSettings):
     """Variables de entorno de Sherwatt. Las de IA son opcionales (NF8)."""

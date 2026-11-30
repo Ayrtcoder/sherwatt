@@ -43,11 +43,14 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 - [ ] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
   salida estructurada con Pydantic y registro de tokens. *NF4, NF7. D§7.*
 - [ ] **B7. Lector de recibos.** Prompt + agente + validación; guarda
-  `recibos.json`. Probar con los 6 recibos. *R4, CA4.1, CA4.2. D§7.*
+  `recibos.json`. Probar con los 6 recibos. Hasta que exista, hay un
+  `data/procesado/salaverry/recibos.json` provisional creado desde
+  `tests/fixtures/recibos_referencia.json`: la salida del lector se compara
+  contra él y luego lo reemplaza. *R4, CA4.1, CA4.2. D§2, D§7.*
 - [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
-- [ ] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
+- [x] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
   `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
   rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte
   (regla 4 de AGENTS.md). *R6, CA4.3, CA6.1, NF9. D§6.*

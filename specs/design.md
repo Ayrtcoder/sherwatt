@@ -63,6 +63,7 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `medidores.json` | Lista con `nombre`, `tablero`, `unidad_original`, `duplicado_de`, `es_general`, `padre`, `grupo_completo` |
 | `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
+| `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Provisional en Salaverry:** creado desde `backend/tests/fixtures/recibos_referencia.json` (verificado a mano); la salida de B7 se compara contra él |
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
@@ -82,7 +83,7 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
 | `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto` (sin IGV), `moneda` (USD/PEN), `lleva_igv` (bool: si al monto se le suma IGV; por ejemplo LER y FISE no lo llevan) |
-| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
+| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes` (vacío si el hallazgo no tiene monto propio), `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
 | `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
 Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
@@ -232,10 +233,10 @@ Agregar uno nuevo = un archivo + una línea en el registro.
 
 | id | Pantalla | Regla | Salaverry (prueba) |
 | --- | --- | --- | --- |
-| `reparto_por_area` | plata | Sección 5 | CA6.1 |
-| `precio_energia` | plata | Precio por MWh de cada mes; hallazgo si sube > 50 % frente al promedio de los 3 primeros meses. Monto = (precio del mes − ese promedio) × MWh del mes × tipo de cambio × 1,18 | CA4.2, CA4.3 |
-| `causa_horario_caro` | plata | Parte de cada tablero general en la demanda coincidente | Aire acondicionado 44–52 % |
-| `factor_potencia` | plata | Factor de potencia por medidor en horario de tienda, solo medidores con promedio ≥ 1 kW; hallazgo si < 0,90 | Aire acondicionado 0,80–0,84 por mes; también TD-FE 0,43 |
+| `reparto_por_area` | plata | Sección 5, por mes; el área es el nombre del medidor general (el nombre amigable lo pone después el plano o el asesor). Multa: todos los cargos `reactiva` con IGV al general con más `kvarh` del mes. Porcentaje de los 6 meses = Σ soles del área ÷ Σ total. No se listan generales con menos de S/ 1 al mes. Un hallazgo; `soles_mes` = gasto mensual promedio; certeza: probable (estimado); por área y mes en `datos` | CA6.1 (TG-TR2 S/ 62 740 43,63 % · TG-TR1 S/ 39 330 27,35 % · sin medir S/ 23 665 16,46 % · TGE-TR1 S/ 18 064 12,56 %) |
+| `precio_energia` | plata | Precio por MWh de cada mes; hallazgo si sube > 50 % frente al promedio de los 3 primeros meses. Monto = (precio del mes − ese promedio) × MWh del mes × tipo de cambio × 1,18. Con menos de 4 recibos no se evalúa. Un hallazgo; `soles_mes` = promedio de los meses afectados; certeza: confirmado. **Acción:** "Revisa con tu proveedor el precio de la energía de tu contrato"; quién: Gerencia / compras; costo: "Bajo (negociación)"; ahorro desconocido (vacío). **Urgencia:** `este_mes` | CA4.2, CA4.3 (jul 60 317 · ago 64 026 · set 76 981; promedio 67 108) |
+| `causa_horario_caro` | plata | Parte de cada tablero general en la demanda coincidente = kW del general en el intervalo que empieza 15 minutos antes de `demanda_coincidente_ts` ÷ `demanda_coincidente_kw` del recibo. Un hallazgo; `soles_mes` = promedio mensual de los cargos `demanda` × la parte del general con mayor parte; certeza: confirmado | TG-TR2: abr 46,7 · may 48,5 · jun 45,1 · jul 52,0 · ago 46,8 · set 44,3 % |
+| `factor_potencia` | plata | Factor de potencia por medidor en horario de tienda: FP = P ÷ √(P² + Q²), con P y Q promedio del período en ese horario; solo medidores no duplicados con P promedio ≥ 1 kW; hallazgo si < 0,90. Un hallazgo con la lista; `soles_mes` vacío (la multa ya la muestra `banco_condensadores`, B10; `datos` lo indica); certeza: confirmado | Chiller 1 0,73 · Chiller 2 0,76 · TF-BAHP 0,84 · TF-UMAS 1 0,44 · TF-UMAS 2 0,51 · TF-VM 0,14 · TG-TR2 0,82 · TD-FE 0,43 |
 | `banco_condensadores` | fallas | Para un tablero general con banco en el plano, con grupo "completo" (sección 4) y factor de potencia < 0,96: compensación = Σ kVAr de hijos − kVAr del general, en horario de tienda. Capacidad = suma de los escalones del plano (si no hay, la del título; si las cifras del plano no coinciden, se usa la menor y se anota en `nota_certeza`). Hallazgo si la mediana < 60 % de la capacidad y el recibo cobra reactiva. Si el grupo no es completo, no se evalúa (se anota en `calidad_datos`). Monto = multa mensual promedio con IGV | CA7.1 |
 | `equipo_apagado` | fallas | Equipos con consumo típico (mediana de los promedios diarios en horario de tienda) > 20 kW; días con al menos 85 % de datos y promedio < 5 kW en ese horario | CA7.2 |
 | `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18 | CA7.3 |
@@ -346,10 +347,10 @@ Campos: `nombre` (texto), `consumo` (CSV o ZIP), `plano` (uno o más PDF/PNG/JPG
   "total_periodo": 862800,
   "promedio_mensual": 143800,
   "por_area": [
-    { "area": "Aire acondicionado", "soles_mes": 62500, "porcentaje": 43 },
-    { "area": "Tienda (TG-TR1)", "soles_mes": 39300, "porcentaje": 27 },
-    { "area": "Sin medir", "soles_mes": 23900, "porcentaje": 17 },
-    { "area": "Emergencia (TGE-TR1)", "soles_mes": 18100, "porcentaje": 13 }
+    { "area": "Aire acondicionado", "soles_mes": 62740, "porcentaje": 44 },
+    { "area": "Tienda (TG-TR1)", "soles_mes": 39330, "porcentaje": 27 },
+    { "area": "Sin medir", "soles_mes": 23665, "porcentaje": 16 },
+    { "area": "Emergencia (TGE-TR1)", "soles_mes": 18064, "porcentaje": 13 }
   ],
   "por_mes": [
     { "mes": "2026-04", "electricidad": 35604, "demanda": 49460, "multas": 1355, "otros": 15050, "total": 101469 }
