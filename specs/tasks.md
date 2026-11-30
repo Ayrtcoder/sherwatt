@@ -8,11 +8,11 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ## Compartidas (los dos, domingo)
 
-- [ ] **S1. Repositorio base.** Repo público con licencia MIT, `AGENTS.md`,
+- [x] **S1. Repositorio base.** Repo público con licencia MIT, `AGENTS.md`,
   `CLAUDE.md`, `specs/`, `.gitignore` (`.env`, `*.db`, `data/crudo/`,
   `node_modules/`, `.venv/`), `.env.example`, carpetas `backend/`, `frontend/`,
   `data/procesado/`, `data/crudo/`. Ramas `backend` y `frontend`.
-- [ ] **S2. Revisar juntos el contrato de la API** (D§8) y acordar cambios antes
+- [x] **S2. Revisar juntos el contrato de la API** (D§8) y acordar cambios antes
   de programar.
 
 ## Backend (Ayrthon, con Claude Code)
