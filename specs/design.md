@@ -36,7 +36,9 @@ Se dispara al crear una sede (`POST /sedes`) y corre en segundo plano
    limpiar (sección 4) → guardar en `consumo_15min`.
 2. **Plano** (`agents/plan_reader.py`): PDF/imagen → páginas a imagen → el agente
    devuelve un árbol (JSON validado con Pydantic) → guardar en `equipos` y en
-   `data/procesado/<sede>/plano.json` → vincular equipos con medidores.
+   `data/procesado/<sede>/plano.json` → vincular equipos con medidores. En
+   Salaverry, la salida se compara contra
+   `backend/tests/fixtures/plano_referencia.md` (lectura manual del plano, F3).
 3. **Recibos** (`agents/bill_reader.py`): PDF → texto (o imagen si es escaneado)
    → el agente devuelve los cargos (JSON validado) → `billing/` valida que sumen
    el total → guardar en `recibos` y `cargos_recibo`, y en
@@ -64,6 +66,7 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
 | `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Provisional en Salaverry:** creado desde `backend/tests/fixtures/recibos_referencia.json` (verificado a mano); la salida de B7 se compara contra él |
+| `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. Lo escribirá el lector de plano (B8) al vincular plano y medidores. **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
@@ -312,7 +315,7 @@ Para comparar proveedores con la misma pregunta:
 
 | Agente | Entrada | Salida (validada con Pydantic) |
 | --- | --- | --- |
-| Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza |
+| Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza. Referencia para probarlo: `backend/tests/fixtures/plano_referencia.md` (lectura manual, F3) |
 | Lector de recibos | Texto del PDF (o imagen si no hay texto) | Recibo: mes, totales, energía, demandas, lista de cargos |
 | Asesor | Hallazgos con sus cifras, glosario, reglas de lenguaje | Título, explicación y acción por hallazgo |
 | Revisor de claridad | Textos del asesor + reglas | OK o lista de problemas |
@@ -331,6 +334,56 @@ Base: `/api/v1`. JSON en español. Montos en soles salvo que el campo diga otra
 cosa. Fechas ISO 8601. Errores: `{"error": "mensaje simple"}` con el código HTTP
 adecuado.
 
+Ejemplos completos con las cifras reales de Salaverry, uno por respuesta:
+`specs/ejemplos_api/` (su `README.md` dice de dónde sale cada número y qué
+textos son de ejemplo). Los modelos de respuesta están en
+`backend/app/schemas/`; un campo que no esté en el contrato es error.
+`backend/tests/test_ejemplos_api.py` comprueba que los ejemplos cumplen esta
+sección.
+
+**Números.** Montos en soles enteros (`round_soles`: al entero más cercano, ,5
+sube); `porcentaje`, entero. Un monto anual se calcula con el monto mensual sin
+redondear × 12 y recién después se redondea. Los puntos de la evidencia llevan
+hasta 2 decimales.
+
+**Montos que pueden faltar (`null`).** Solo estos campos:
+
+| Campo | Cuándo es `null` | El frontend muestra |
+| --- | --- | --- |
+| `Hallazgo.soles_mes` | El hallazgo no tiene monto propio (por ejemplo `factor_potencia`, `equipo_apagado`, `limite_contrato`) | "Sin costo directo" |
+| `Accion.ahorro_soles_anio` | No se conoce el ahorro | "Ahorro por estimar" |
+| `Accion.costo` | Nadie lo estimó todavía | "Por cotizar" |
+| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3); con la sede "lista" siempre vienen | — |
+| `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa | Nada (se muestra el estado) |
+
+**Nombres de áreas.** Un área es un medidor general (`reparto_por_area`) o
+"Sin medir". En la API cada área tiene:
+
+- `area`: nombre para mostrar; es lo que ve el gerente;
+- `tablero`: código del tablero como aparece en el plano; `null` en "Sin medir"
+  y en un general que no está en el plano.
+
+Salaverry:
+
+| `tablero` | `area` | Medidor general |
+| --- | --- | --- |
+| `TG-TR2` | Aire acondicionado | `TG-TR2 (TF-AA)` |
+| `TG-TR1` | Tienda | `Llave general TG-TR1` |
+| `TGE-TR1` | Emergencia | `Llave General TGE-TR1` |
+| `null` | Sin medir | — |
+
+Reglas:
+
+- El mapeo de medidor a `tablero` y `area` está en
+  `data/procesado/<sede>/areas.json` (§2) y lo aplica una sola función,
+  `services/areas.py` (`area_for`), al armar la respuesta. Los detectores no
+  cambian: siguen usando el nombre del medidor, también en `datos`.
+- Un general sin mapeo: `area` = nombre del medidor, `tablero` = `null`.
+- No se listan generales con menos de S/ 1 al mes (Salaverry: "Red de
+  emergencia"). "Sin medir" siempre aparece.
+- En la evidencia de un hallazgo, la serie o barra de un área se llama con su
+  `area`.
+
 ### `GET /health`
 
 Comprueba que la API está levantada. Responde `200`:
@@ -347,17 +400,17 @@ Comprueba que la API está levantada. Responde `200`:
     "id": 1,
     "nombre": "Oechsle Salaverry",
     "estado": "lista",
-    "gasto_mensual_promedio": 143800,
-    "recuperable_anio": 15400,
-    "fallas": 5
+    "gasto_mensual_promedio": 143799,
+    "recuperable_anio": 28985,
+    "fallas": 4
   }
 ]
 ```
 
 Ordenado por `recuperable_anio` descendente. `recuperable_anio` = suma de
 `ahorro_soles_anio` de las acciones de la sede (las de ahorro desconocido no
-suman). `fallas` = número de hallazgos de la pantalla "fallas". Los valores del
-ejemplo son ilustrativos.
+suman). `fallas` = número de hallazgos de la pantalla "fallas". Valores reales
+de hoy (sin `banco_condensadores`, B10b).
 
 ### `POST /sedes` (multipart/form-data)
 
@@ -388,25 +441,33 @@ Campos: `nombre` (texto), `consumo` (CSV o ZIP), `plano` (uno o más PDF/PNG/JPG
 
 ```json
 {
-  "total_periodo": 862800,
-  "promedio_mensual": 143800,
+  "total_periodo": 862792,
+  "promedio_mensual": 143799,
   "por_area": [
-    { "area": "Aire acondicionado", "soles_mes": 62740, "porcentaje": 44 },
-    { "area": "Tienda (TG-TR1)", "soles_mes": 39330, "porcentaje": 27 },
-    { "area": "Sin medir", "soles_mes": 23665, "porcentaje": 16 },
-    { "area": "Emergencia (TGE-TR1)", "soles_mes": 18064, "porcentaje": 13 }
+    { "area": "Aire acondicionado", "tablero": "TG-TR2", "soles_mes": 62740, "porcentaje": 44 },
+    { "area": "Tienda", "tablero": "TG-TR1", "soles_mes": 39330, "porcentaje": 27 },
+    { "area": "Sin medir", "tablero": null, "soles_mes": 23665, "porcentaje": 16 },
+    { "area": "Emergencia", "tablero": "TGE-TR1", "soles_mes": 18064, "porcentaje": 13 }
   ],
   "por_mes": [
     { "mes": "2026-04", "electricidad": 35604, "demanda": 49460, "multas": 1355, "otros": 15050, "total": 101469 }
   ],
-  "hallazgos": [ /* objetos Hallazgo con pantalla = "plata" */ ],
+  "hallazgos": [ /* objetos Hallazgo (ver /fallas) */ ],
   "es_estimado": true
 }
 ```
 
+- `por_area`: de `reparto_por_area`, de mayor a menor `soles_mes`; nombres según
+  "Nombres de áreas".
+- `por_mes`: un elemento por recibo (D§5, en soles enteros).
+- `hallazgos`: los de pantalla "plata" **menos `reparto_por_area`** (sus cifras
+  ya son `por_area` y `por_mes`; no se muestra como tarjeta). Mismo orden que
+  `/fallas`.
+
 ### `GET /sedes/{id}/fallas`
 
-Lista de `Hallazgo` ordenada por `soles_mes` descendente:
+Lista de `Hallazgo` ordenada por `soles_mes` descendente; los de `soles_mes`
+`null` van al final:
 
 ```json
 [
@@ -461,6 +522,61 @@ Datos para graficar la prueba de un hallazgo:
 ```
 
 `tipo`: `serie` | `barras` | `recibo` (líneas del recibo) | `plano` (elementos del árbol).
+Todos llevan `tipo`, `titulo` y `fuente`. Lo técnico (kW, kVAr) puede ir en
+`unidad`: es el detalle, no el título de la tarjeta.
+
+- **`serie`** (líneas en el tiempo) y **`barras`** (valores con etiqueta):
+  mismo cuerpo. `unidad` es la de todos los `y`; cada serie tiene `nombre` y
+  `puntos`; `x` es la etiqueta (texto: fecha, mes, hora o nombre), `y` un
+  número (o `null` si falta el dato).
+
+  ```json
+  {
+    "tipo": "barras",
+    "titulo": "Sobre cuánta electricidad te cobraron el uso de la red en el horario caro",
+    "unidad": "kW",
+    "series": [
+      { "nombre": "Cobrado en el recibo", "puntos": [ { "x": "2026-04", "y": 647.0 }, { "x": "2026-05", "y": 647.0 } ] },
+      { "nombre": "Lo máximo que usaste", "puntos": [ { "x": "2026-04", "y": 559.46 }, { "x": "2026-05", "y": 589.44 } ] }
+    ],
+    "fuente": "Recibos de luz, abril a septiembre de 2026"
+  }
+  ```
+
+  (Recortado a abril y mayo; los 6 meses están en
+  `ejemplos_api/evidencia_barras.json`.)
+
+- **`recibo`**: líneas del recibo. `concepto` es el texto original del recibo;
+  `monto_soles`, el monto en soles con IGV (§5).
+
+  ```json
+  {
+    "tipo": "recibo",
+    "titulo": "El cargo por usar la red en el horario caro, en tu recibo",
+    "lineas": [
+      { "mes": "2026-04", "concepto": "VAD - Horas Punta", "monto_soles": 11642.77 },
+      { "mes": "2026-05", "concepto": "VAD - Horas Punta", "monto_soles": 11848.9 }
+    ],
+    "fuente": "Recibos de luz, abril y mayo de 2026"
+  }
+  ```
+
+- **`plano`**: elementos del plano frente a lo medido. `valor_diseno` sale del
+  plano; `valor_medido`, de `consumo_15min` (por ejemplo el máximo de 15
+  minutos), redondeado a 1 decimal (,05 sube); `null` si el elemento no tiene
+  sensor. `unidad` vale para los dos valores.
+
+  ```json
+  {
+    "tipo": "plano",
+    "titulo": "Lo que dice el plano frente a lo máximo que se usó",
+    "elementos": [
+      { "elemento": "Chiller 1", "valor_diseno": 275, "valor_medido": 191.5, "unidad": "kW" },
+      { "elemento": "Chiller 2", "valor_diseno": 275, "valor_medido": 193.9, "unidad": "kW" }
+    ],
+    "fuente": "Plano eléctrico (hoja IE-02) y consumo de Zeia, abril a septiembre de 2026"
+  }
+  ```
 
 ### `GET /sedes/{id}/plano`
 
@@ -468,16 +584,24 @@ Datos para graficar la prueba de un hallazgo:
 {
   "elementos": [
     { "id": "TR-2", "nombre": "Transformador del aire acondicionado", "tipo": "transformador",
-      "padre": null, "potencia_diseno_kw": null, "capacidad_kva": 1250, "certeza": "confirmado" }
+      "padre": null, "potencia_diseno_kw": null, "capacidad_kva": 1250, "capacidad_kvar": null,
+      "certeza": "confirmado" }
   ]
 }
 ```
+
+`capacidad_kva` solo en transformadores y `capacidad_kvar` solo en bancos de
+condensadores (D§3); en los demás, `null`. `certeza`: `confirmado` |
+`a_confirmar` (el plano trae dos cifras distintas o el elemento no se pudo leer
+bien).
 
 ### `POST /sedes/{id}/chat`
 
 ```json
 { "mensaje": "¿Por qué pagué más en septiembre?", "historial": [ { "rol": "usuario", "texto": "..." } ] }
 ```
+
+`rol`: `usuario` | `asistente`.
 
 Respuesta:
 
@@ -509,6 +633,12 @@ Rutas (React Router):
   de `AGENTS.md` (tarea F1b). Reglas fijas: las pantallas de esta sección,
   lenguaje simple, rojo = falla / ámbar = a verificar / verde = ahorro, y el
   monto en soles como lo más visible de cada tarjeta.
+- **Montos que faltan** (§8): si `soles_mes` es `null`, la tarjeta dice
+  **"Sin costo directo"**; si `ahorro_soles_anio` es `null`, **"Ahorro por
+  estimar"**; si `costo` es `null`, **"Por cotizar"**. Nunca se muestra 0, "null"
+  ni un espacio vacío en lugar del monto.
+- **Áreas** (§8): se muestra `area` y, en letra pequeña, `tablero` cuando no es
+  `null`.
 
 ## 10. Glosario para textos al gerente
 

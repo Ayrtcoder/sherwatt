@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "nombre": "Oechsle Salaverry",
+    "estado": "lista",
+    "gasto_mensual_promedio": 143799,
+    "recuperable_anio": 28985,
+    "fallas": 4
+  }
+]

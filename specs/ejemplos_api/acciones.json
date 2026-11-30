@@ -1,0 +1,47 @@
+[
+  {
+    "id": 3,
+    "hallazgo_id": 6,
+    "que_hacer": "Revisa qué queda prendido con la tienda cerrada",
+    "quien": "Mantenimiento",
+    "costo": null,
+    "ahorro_soles_anio": 28985,
+    "urgencia": "ya"
+  },
+  {
+    "id": 1,
+    "hallazgo_id": 2,
+    "que_hacer": "Revisa con tu proveedor el precio de la electricidad de tu contrato",
+    "quien": "Gerencia / compras",
+    "costo": "Bajo (negociación)",
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 2,
+    "hallazgo_id": 5,
+    "que_hacer": "Pide a mantenimiento revisar por qué se apaga el equipo de frío número 2",
+    "quien": "Mantenimiento",
+    "costo": null,
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 4,
+    "hallazgo_id": 7,
+    "que_hacer": "Evalúa con tu proveedor si conviene subir el límite de tu contrato",
+    "quien": "Gerencia",
+    "costo": null,
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 5,
+    "hallazgo_id": 8,
+    "que_hacer": "Pide a tu proveedor que revise el cobro de abril y mayo",
+    "quien": "Gerencia",
+    "costo": "Sin costo (reclamo)",
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  }
+]

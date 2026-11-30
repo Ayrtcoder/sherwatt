@@ -109,8 +109,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   Los mocks permiten simular, con una opción fácil de cambiar: espera de 1–2 s
   (cargando), respuesta de error, sede sin fallas (vacío) y sede en estado
   "procesando" en cada etapa. *D§8, D§9.*
-- [ ] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
-  transformadores y bancos de condensadores (apoya a B8).
+- [x] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
+  transformadores y bancos de condensadores (apoya a B8). Hecha por Ayrthon:
+  `backend/tests/fixtures/plano_referencia.md`.
 
 ### Lunes
 
