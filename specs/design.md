@@ -39,10 +39,11 @@ Se dispara al crear una sede (`POST /sedes`) y corre en segundo plano
    `data/procesado/<sede>/plano.json` → vincular equipos con medidores. En
    Salaverry, la salida se compara contra
    `backend/tests/fixtures/plano_referencia.md` (lectura manual del plano, F3).
-3. **Recibos** (`agents/bill_reader.py`): PDF → texto (o imagen si es escaneado)
-   → el agente devuelve los cargos (JSON validado) → `billing/` valida que sumen
-   el total → guardar en `recibos` y `cargos_recibo`, y en
-   `data/procesado/<sede>/recibos.json`.
+3. **Recibos** (`agents/bill_reader.py`): PDF → texto de cada página y su
+   imagen (150 ppp; el texto solo mezcla columnas, la imagen muestra qué número
+   va con cada etiqueta) → el agente devuelve los cargos (JSON validado) →
+   `billing/` valida que sumen el total → guardar en `recibos` y
+   `cargos_recibo`, y en `data/procesado/<sede>/recibos.json`.
 4. **Análisis** (`detectors/`): correr todos los detectores registrados →
    guardar `hallazgos` y `acciones`.
 5. **Textos** (`agents/advisor.py` + `agents/clarity_reviewer.py`): el asesor
@@ -65,7 +66,7 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `medidores.json` | Lista con `nombre`, `tablero`, `unidad_original`, `duplicado_de`, `es_general`, `padre`, `grupo_completo` |
 | `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
-| `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Provisional en Salaverry:** creado desde `backend/tests/fixtures/recibos_referencia.json` (verificado a mano); la salida de B7 se compara contra él |
+| `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Salaverry:** escrito por el lector (B7) el 2026-11-30 y verificado contra `backend/tests/fixtures/recibos_referencia.json` (lectura manual): monto, categoría y `lleva_igv` de cada cargo, totales, subtotales y fechas exactos; el concepto es el texto original del recibo. `python -m scripts.leer_recibos` guarda primero un candidato en `data/crudo/lector_recibos/<sede>/` (no va al repositorio; incluye `llamadas.json` con tokens y costo) y solo con `--reemplazar` lo copia aquí |
 | `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. Lo escribirá el lector de plano (B8) al vincular plano y medidores. **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
@@ -186,6 +187,38 @@ Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
 - **Validación del recibo (R4):** en USD, Σ cargos con IGV = `total_usd`; en
   S/, Σ cargos con IGV = `total_pen`; tolerancia USD 1 y S/ 1. Si no cuadra,
   `valido = false` ("a revisar").
+- **Revisión de la lectura (B7, tolerancia 0,01):** Σ montos en USD =
+  `subtotal_usd` (si el recibo lo trae); Σ cargos en USD con IGV = `total_usd`;
+  Σ cargos en S/ con IGV (según `lleva_igv`) = `total_pen`. Solo avisa (log e
+  informe del lector): no cambia `valido`. `subtotal_peajes_pen` no se revisa
+  con una fórmula porque `BillData` no guarda la sección de cada cargo.
+- **Cantidad × precio (B7, aviso):** en cada cargo con cantidad y precio
+  unitario, cantidad × precio debe dar el monto con tolerancia del 1 % del monto
+  (mínimo 0,01), porque el recibo imprime cantidades y precios redondeados. Si
+  la unidad de la columna del precio (`unidad_precio`, que la IA copia en
+  `BillReadout` y no se guarda) contiene "ctm" (céntimos), el precio se divide
+  entre 100 antes de comparar. Solo avisa; no cambia `valido`.
+- **IGV de cada cargo (B7): lo decide Python.** La IA no devuelve `lleva_igv`:
+  devuelve las secciones del recibo (subtotal, IGV y total impresos; IGV 0 o
+  null si la sección no tiene línea de IGV) y la sección de cada cargo. Python
+  fija `lleva_igv = (IGV impreso de su sección > 0)`. Si un cargo apunta a una
+  sección que no existe, la lectura es un error (no se adivina).
+- **Revisión por sección (B7, tolerancia 0,01):** los cargos de cada sección
+  suman su subtotal impreso (si lo trae).
+- **Un reintento (B7):** si la revisión por sección o la validación R4 (±1) no
+  cuadran, Python le pide a la IA **ese** recibo una vez más, diciéndole qué no
+  cuadró (sección, suma y subtotal impreso, o la diferencia del total) y que
+  copie los números tal como aparecen, sin ajustarlos. Si el segundo intento
+  cuadra, se usa ese. Si vuelve a fallar, la lectura de ese recibo falla con un
+  mensaje en español y no se guarda (en el pipeline la sede queda "a revisar").
+  Esto reemplaza el "solo avisa" de la revisión por sección. Cada intento se
+  registra (tokens, costo y qué no cuadró). La revisión ±0,01 de los totales y
+  el aviso de cantidad × precio siguen siendo solo avisos.
+- **Ajustes de Python a la lectura (B7), antes de validar y guardar:** se quitan
+  los cargos con monto 0 (la IA copia todo; no cambian ninguna suma) y
+  `demanda_coincidente_ts` queda sin zona horaria, con la hora que imprime el
+  recibo. El formato guardado (`BillData`, `recibos.json`) no cambia: las
+  secciones solo existen en la respuesta de la IA.
 - **Por tipo de cobro (pantalla de plata), en soles con IGV:** electricidad
   (cargos `energia`), demanda (cargos `demanda`: Potencia HP, Peaje Principal y
   VAD), multas (cargos `reactiva`) y otros = total − las tres anteriores (así la
@@ -316,7 +349,7 @@ Para comparar proveedores con la misma pregunta:
 | Agente | Entrada | Salida (validada con Pydantic) |
 | --- | --- | --- |
 | Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza. Referencia para probarlo: `backend/tests/fixtures/plano_referencia.md` (lectura manual, F3) |
-| Lector de recibos | Texto del PDF (o imagen si no hay texto) | Recibo: mes, totales, energía, demandas, lista de cargos |
+| Lector de recibos | Texto del PDF e imagen de cada página (150 ppp) | `BillReadout`: los datos de `BillData` sin `lleva_igv`, más las secciones del recibo (nombre, moneda, subtotal, IGV y total impresos), la sección de cada cargo y la unidad de su precio (`unidad_precio`). Python lo convierte a `BillData` (§5); si las secciones o el total no cuadran, un reintento con lo que no cuadró (§5) |
 | Asesor | Hallazgos con sus cifras, glosario, reglas de lenguaje | Título, explicación y acción por hallazgo |
 | Revisor de claridad | Textos del asesor + reglas | OK o lista de problemas |
 | Chat | Pregunta + historial + herramientas | Respuesta + fuentes |

@@ -42,11 +42,16 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   caro, validación de suma de cargos. *R4, CA6.2. D§5.*
 - [x] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
   salida estructurada con Pydantic y registro de tokens. *NF4, NF7. D§7.*
-- [ ] **B7. Lector de recibos.** Prompt + agente + validación; guarda
+- [x] **B7. Lector de recibos.** Prompt + agente + validación; guarda
   `recibos.json`. Probar con los 6 recibos. Hasta que exista, hay un
   `data/procesado/salaverry/recibos.json` provisional creado desde
   `tests/fixtures/recibos_referencia.json`: la salida del lector se compara
   contra él y luego lo reemplaza. *R4, CA4.1, CA4.2. D§2, D§7.*
+  Hecho: `python -m scripts.leer_recibos` con `gemini-3.5-flash-lite` (6 recibos,
+  1 reintento, USD 0,064); 0 diferencias que bloquean; cifras de detectores y
+  `ejemplos_api` iguales antes y después de reemplazar.
+- [ ] **precio_energia:** revisar el cálculo del precio de energía de julio a
+  septiembre (pendiente aparte).
 - [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*

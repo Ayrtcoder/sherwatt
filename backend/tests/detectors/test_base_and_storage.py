@@ -12,11 +12,13 @@ from app.config import BACKEND_DIR
 from app.db import build_engine, create_tables
 from app.models import Action, Finding, Site
 from app.models.enums import FindingCertainty, Screen, Urgency
+from app.services.agents.bill_reader import drop_zero_charges
 from app.services.billing.processed import BILLS_FILE, load_bills, save_bills
 from app.services.detectors import ActionData, HallazgoData, SedeContext, run_all
 from app.services.detectors.base import month_name, period_text
 from app.services.detectors.precio_energia import PrecioEnergia
 from app.services.detectors.storage import save_findings
+from scripts.leer_recibos import compare_bills
 from tests.billing.reference import reference_bills
 
 PROCESSED_DIR = BACKEND_DIR.parent / "data" / "procesado" / "salaverry"
@@ -35,16 +37,22 @@ def _finding(**changes: object) -> HallazgoData:
     return HallazgoData(**values)
 
 
-# --- recibos.json provisional ---------------------------------------------------------
+# --- recibos.json (escrito por el lector, B7) ----------------------------------------
 
 
-def test_provisional_bills_file_matches_reference() -> None:
-    """recibos.json sale de recibos_referencia.json (D§2) y no se desincroniza."""
-    assert load_bills(PROCESSED_DIR) == reference_bills()
+def test_bills_file_matches_reference_where_it_must() -> None:
+    """recibos.json lo escribe el lector (B7) y cumple el criterio de B7 frente a
+    recibos_referencia.json: monto, categoría y lleva_igv de cada cargo, totales,
+    subtotales y fechas exactos. Se aceptan el texto del concepto, cantidad,
+    unidad o precio impresos donde la referencia tiene null, y el proveedor."""
+    reference = {b.mes: drop_zero_charges(b) for b in reference_bills()}
+    rows = compare_bills(load_bills(PROCESSED_DIR), [reference])
+    assert [r for r in rows if not r.expected] == []
 
 
-def test_bills_round_trip(tmp_path: Path) -> None:
-    save_bills(reference_bills(), tmp_path)
+def test_bills_file_round_trip(tmp_path: Path) -> None:
+    """El formato del archivo es estable: leer y volver a guardar da los mismos bytes."""
+    save_bills(load_bills(PROCESSED_DIR), tmp_path)
     assert (tmp_path / BILLS_FILE).read_bytes() == (PROCESSED_DIR / BILLS_FILE).read_bytes()
 
 
