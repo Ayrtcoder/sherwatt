@@ -86,6 +86,22 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   CA9.2.*
 - [ ] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
   (`LLM_PROVIDER`). Revisar costos (NF4) y tiempos (NF3).
+  Lector de recibos (B7), comparación del 2026-11-30 con los 6 recibos
+  (`python -m scripts.leer_recibos`). Por ahora queda `gemini-3.5-flash-lite`
+  por defecto y Claude como respaldo; la decisión final es de esta tarea.
+
+  | | `gemini-3.5-flash-lite` | `claude-sonnet-5-5` |
+  | --- | --- | --- |
+  | Criterio B7 (diferencias que bloquean) | cumple (0) | cumple (0) |
+  | Reintentos | 1 de 6 recibos | 0 |
+  | Llamadas | 7 | 6 |
+  | Tokens de entrada / salida | 33 666 / 21 545 | 66 680 / 20 261 |
+  | Costo total | USD 0,064 | USD 0,336 |
+  | Tiempo total | 55 s | 106 s |
+
+  Las dos lecturas coinciden en montos, categoría, IGV, totales y fechas.
+  Claude sigue mejor el prompt en cantidad y precio de cargos sin esas columnas.
+  Con esquemas grandes, Claude responde con JSON en las instrucciones (D§7).
 - [ ] **B18 (si sobra tiempo). Plano en DWG.** Convertir a DXF y extraer textos.
   *CA3.3.*
 

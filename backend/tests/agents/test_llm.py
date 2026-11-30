@@ -369,6 +369,91 @@ def test_claude_structured_output_and_images() -> None:
     assert text == {"type": "text", "text": "Mira"}
 
 
+# --- Claude con esquemas que pasan los límites de su salida estructurada (D§7) ----------
+
+
+class Big(BaseModel):
+    """17 campos que aceptan null (> 16): pasa el límite de Claude."""
+
+    nombre: str
+    a1: float | None = None
+    a2: float | None = None
+    a3: float | None = None
+    a4: float | None = None
+    a5: float | None = None
+    a6: float | None = None
+    a7: float | None = None
+    a8: float | None = None
+    a9: float | None = None
+    a10: float | None = None
+    a11: float | None = None
+    a12: float | None = None
+    a13: float | None = None
+    a14: float | None = None
+    a15: float | None = None
+    a16: float | None = None
+    a17: float | None = None
+
+
+def test_schema_complexity_counts_optional_and_union_fields() -> None:
+    from anthropic import transform_schema
+
+    assert llm.schema_complexity(transform_schema(Answer)) == (0, 0)
+    assert llm.schema_complexity(transform_schema(Big)) == (17, 17)
+
+
+def test_claude_large_schema_asks_for_json_in_the_prompt() -> None:
+    payload = '```json\n{"nombre": "recibo", "a1": 1.5}\n```'
+    client, endpoint = claude(claude_reply(payload))
+    result = client.complete("Lee el recibo.", ask("Aquí está"), response_model=Big)
+
+    assert result.parsed == Big(nombre="recibo", a1=1.5)
+    [request] = endpoint.requests
+    assert "output_config" not in request
+    assert request["system"].startswith("Lee el recibo.")
+    assert "Responde solo con un objeto JSON válido" in request["system"]
+    assert '"a17"' in request["system"]  # el esquema va en las instrucciones
+
+
+def test_claude_large_schema_without_fence_also_works() -> None:
+    client, _ = claude(claude_reply('{"nombre": "x"}'))
+    assert client.complete("", ask(), response_model=Big).parsed == Big(nombre="x")
+
+
+def test_claude_small_schema_keeps_structured_output() -> None:
+    payload = json.dumps({"capital": "Lima", "poblacion_millones": 10.1})
+    client, endpoint = claude(claude_reply(payload))
+    client.complete("Responde.", ask(), response_model=Answer)
+    [request] = endpoint.requests
+    assert request["output_config"]["format"]["type"] == "json_schema"
+    assert request["system"] == "Responde."
+
+
+def test_claude_large_schema_invalid_json_is_a_retryable_error() -> None:
+    client, _ = claude(claude_reply('{"a1": "no es número"}', tokens=(300, 40)))
+    with pytest.raises(llm.LLMInvalidOutputError) as raised:
+        client.complete("", ask(), response_model=Big)
+    error = raised.value
+    assert error.message == llm.MSG_INVALID_OUTPUT
+    assert "nombre" in error.details and "a1" in error.details
+    assert "no es número" not in error.details  # nunca el contenido
+    # La llamada se cobró: sus tokens viajan en el error y quedan registrados.
+    assert error.result.usage.input_tokens == 300
+    assert error.result.message.role == "assistant"
+    assert len(client.calls) == 1
+
+
+def test_gemini_large_schema_is_unchanged() -> None:
+    client, endpoint = gemini(gemini_reply('{"nombre": "x"}'))
+    assert client.complete("", ask(), response_model=Big).parsed == Big(nombre="x")
+    assert endpoint.requests[0]["response_format"]["schema"] == Big.model_json_schema()
+
+    client, _ = gemini(gemini_reply("no es json"))
+    with pytest.raises(LLMError) as raised:
+        client.complete("", ask(), response_model=Big)
+    assert not isinstance(raised.value, llm.LLMInvalidOutputError)
+
+
 def test_claude_tool_round_trip() -> None:
     tool_use = {"id": "toolu_1", "name": "gasto_por_mes", "input": {"mes": "2026-08"}}
     client, endpoint = claude(

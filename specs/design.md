@@ -206,7 +206,7 @@ Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
 - **Revisión por sección (B7, tolerancia 0,01):** los cargos de cada sección
   suman su subtotal impreso (si lo trae).
 - **Un reintento (B7):** si la revisión por sección o la validación R4 (±1) no
-  cuadran, Python le pide a la IA **ese** recibo una vez más, diciéndole qué no
+  cuadran (o Claude, sin salida estructurada, devuelve un JSON inválido, §7), Python le pide a la IA **ese** recibo una vez más, diciéndole qué no
   cuadró (sección, suma y subtotal impreso, o la diferencia del total) y que
   copie los números tal como aparecen, sin ajustarlos. Si el segundo intento
   cuadra, se usa ese. Si vuelve a fallar, la lectura de ese recibo falla con un
@@ -309,6 +309,16 @@ predeterminado del proveedor.
   adjuntan al último mensaje del usuario.
 - **Salida estructurada.** Se envía el esquema JSON del modelo Pydantic al
   proveedor y la respuesta se valida con ese modelo. Si no cumple, error.
+  - **Claude con esquemas grandes.** La salida estructurada de Claude tiene
+    límites documentados por solicitud: hasta 24 campos opcionales y hasta 16
+    campos que aceptan más de un tipo (`anyOf`, por ejemplo número o null). Si
+    el esquema los supera, `ClaudeClient` no envía `output_config.format`: agrega
+    al `system` el esquema JSON y la instrucción de responder solo con ese JSON,
+    quita un bloque de código \`\`\`json si la respuesta lo trae y valida con el
+    mismo modelo Pydantic. Si no es válido, lanza `LLMInvalidOutputError` (con
+    qué campos fallaron, sin el contenido, y con los tokens de la llamada); el
+    lector de recibos lo trata como un intento que no cuadra y usa su único
+    reintento (§5). Gemini y los esquemas dentro de los límites no cambian.
 - **Herramientas.** El cliente no ejecuta herramientas: devuelve las llamadas y
   quien lo usa (el chat) envía los resultados en el siguiente mensaje. El turno
   del asistente guarda el contenido original del proveedor (por ejemplo, las

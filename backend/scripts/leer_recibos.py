@@ -208,52 +208,39 @@ def compare_bills(
     return rows
 
 
-def reference_sources(
-    processed: list[BillData] | None,
-) -> tuple[list[str], list[dict[str, BillData]], list[str]]:
-    """Fuentes para comparar: el fixture verificado a mano y el provisional.
+def without_zero_charges(
+    name: str, bills: list[BillData], dropped: list[str]
+) -> dict[str, BillData]:
+    """{mes: recibo} con la misma regla que el lector (`drop_zero_charges`); anota
+    en `dropped` los cargos en 0 quitados, para el informe."""
+    result: dict[str, BillData] = {}
+    for bill in bills:
+        dropped.extend(f"{name} {bill.mes}: {c.concepto}" for c in bill.cargos if c.monto == 0)
+        result[bill.mes] = drop_zero_charges(bill)
+    return result
 
-    A las dos se les aplica la misma regla que al lector (`drop_zero_charges`).
-    Devuelve también la lista de cargos en 0 quitados, para el informe.
-    """
+
+def reference_source(dropped: list[str]) -> dict[str, BillData]:
+    """La referencia verificada a mano (tests/fixtures/recibos_referencia.json):
+    la única fuente del criterio de B7."""
     from tests.billing.reference import raw_reference, to_bill
 
-    dropped: list[str] = []
-
-    def prepared(name: str, bills: list[BillData]) -> dict[str, BillData]:
-        result = {}
-        for bill in bills:
-            dropped.extend(f"{name} {bill.mes}: {c.concepto}" for c in bill.cargos if c.monto == 0)
-            result[bill.mes] = drop_zero_charges(bill)
-        return result
-
-    names = ["Referencia"]
-    sources = [prepared("Referencia", [to_bill(raw) for raw in raw_reference()["recibos"]])]
-    if processed is not None:
-        names.append("Provisional")
-        sources.append(prepared("Provisional", processed))
-    return names, sources, dropped
+    bills = [to_bill(raw) for raw in raw_reference()["recibos"]]
+    return without_zero_charges("Referencia", bills, dropped)
 
 
-def soles_rows(
-    candidate: list[BillData],
-    processed: list[BillData] | None,
-    exchange_rate: float,
-) -> list[DiffRow]:
-    """Total en soles (D§5) = total_usd × TIPO_CAMBIO + total_pen, a 2 decimales
-    (la referencia lo trae redondeado al céntimo)."""
+def soles_rows(candidate: list[BillData], exchange_rate: float) -> list[DiffRow]:
+    """Total en soles (D§5) = total_usd × TIPO_CAMBIO + total_pen, a 2 decimales,
+    frente a la referencia (que lo trae redondeado al céntimo)."""
     from tests.billing.reference import raw_reference
 
     reference = {r["mes"]: r["total_soles_con_tc_referencia"] for r in raw_reference()["recibos"]}
-    provisional = {b.mes: round(total_in_soles(b, exchange_rate), 2) for b in processed or []}
     rows: list[DiffRow] = []
     for bill in candidate:
         mine = round(total_in_soles(bill, exchange_rate), 2)
-        others = [reference.get(bill.mes, ABSENT)]
-        if processed is not None:
-            others.append(provisional.get(bill.mes, ABSENT))
-        if any(v != mine for v in others):
-            rows.append(DiffRow(bill.mes, "total_soles (2 decimales)", mine, tuple(others)))
+        theirs = reference.get(bill.mes, ABSENT)
+        if theirs != mine:
+            rows.append(DiffRow(bill.mes, "total_soles (2 decimales)", mine, (theirs,)))
     return rows
 
 
@@ -388,7 +375,7 @@ def log_diffs(rows: list[DiffRow], names: list[str]) -> None:
     blocking = [r for r in rows if not r.expected]
     expected = [r for r in rows if r.expected]
     logger.info("")
-    logger.info("Comparación con %s:", " y ".join(names))
+    logger.info("Comparación con %s (criterio B7):", " y ".join(names))
     logger.info("")
     logger.info("Diferencias que bloquean: %d", len(blocking))
     if blocking:
@@ -456,19 +443,40 @@ def report(
     settings: Settings,
     readings: dict[str, BillReading] | None = None,
 ) -> bool:
-    """Revisiones, comparación y criterio de B7. Devuelve True si se cumple."""
+    """Revisiones, comparación y criterio de B7. Devuelve True si se cumple.
+
+    El criterio y la clasificación esperada/bloquea usan solo la referencia
+    verificada a mano. La comparación con data/procesado/<sede>/recibos.json
+    (hoy, la salida de una lectura anterior) va aparte y no cuenta.
+    """
     checks_ok = log_checks(candidate, readings)
-    processed = load_bills(processed_dir) if (processed_dir / BILLS_FILE).exists() else None
-    names, sources, dropped = reference_sources(processed)
+    dropped: list[str] = []
+    reference = reference_source(dropped)
+    processed = None
+    if (processed_dir / BILLS_FILE).exists():
+        processed = without_zero_charges("Procesado", load_bills(processed_dir), dropped)
     if dropped:
         logger.info("")
         logger.info("Cargos en 0 quitados también de las fuentes (misma regla que el lector):")
         for item in dropped:
             logger.info("- %s", item)
-    rows = compare_bills(candidate, sources)
-    rows += soles_rows(candidate, processed, settings.tipo_cambio)
-    log_diffs(rows, names)
+
+    rows = compare_bills(candidate, [reference])
+    rows += soles_rows(candidate, settings.tipo_cambio)
+    log_diffs(rows, ["Referencia"])
     blocking = sum(1 for r in rows if not r.expected)
+
+    if processed is not None:
+        info = compare_bills(candidate, [processed])
+        logger.info("")
+        logger.info(
+            "Comparación informativa con %s (no cuenta para el criterio): %d diferencia(s)",
+            processed_dir / BILLS_FILE,
+            len(info),
+        )
+        if info:
+            _log_rows(info, ["Procesado"])
+
     ok = checks_ok and blocking == 0
     logger.info("")
     logger.info(

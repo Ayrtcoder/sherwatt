@@ -18,7 +18,13 @@ from app.services.agents.bill_reader import (
     read_bills,
 )
 from app.services.agents.bill_readout import BillReadout, ChargeRead, SectionRead
-from app.services.agents.llm import LLMError, LLMResult, Message, TokenUsage
+from app.services.agents.llm import (
+    LLMError,
+    LLMInvalidOutputError,
+    LLMResult,
+    Message,
+    TokenUsage,
+)
 from app.services.agents.pdf_pages import pdf_pages
 from app.services.billing.calculations import (
     check_bill_reading,
@@ -433,6 +439,54 @@ def test_two_failed_attempts_are_an_error_with_both_attempts() -> None:
     assert [a.number for a in raised.value.attempts] == [1, 2]
     assert all(a.problems for a in raised.value.attempts)
     assert "Revísalo a mano" in raised.value.message
+
+
+def invalid_json(tokens: int = 1000) -> LLMInvalidOutputError:
+    """Lo que lanza el cliente de Claude si su JSON no cumple el formato (D§7)."""
+    result = LLMResult(
+        text='{"mes": "2026-04"}',
+        usage=TokenUsage(input_tokens=tokens, output_tokens=50, cost_usd=0.001),
+        provider="claude",
+        model="claude-sonnet-5-5",
+        latency_ms=9.0,
+        message=Message(role="assistant", text='{"mes": "2026-04"}'),
+    )
+    return LLMInvalidOutputError(
+        "La IA devolvió una respuesta con un formato inesperado; intenta de nuevo.",
+        details="cargos: Field required",
+        result=result,
+    )
+
+
+def test_invalid_json_is_retried_and_the_second_attempt_is_used() -> None:
+    good = reference_bills()[0]
+    client = FakeClient(invalid_json(), good)
+    reading = read_bill(blank_pdf(), client, source="x.pdf")
+
+    assert reading.bill == good
+    retry = client.requests[1]["messages"]
+    assert [m.role for m in retry] == ["user", "assistant", "user"]
+    assert "no es un JSON válido" in retry[-1].text
+    assert "cargos: Field required" in retry[-1].text
+    first = reading.attempts[0]
+    assert first.usage.input_tokens == 1000  # la llamada fallida queda registrada
+    assert "no es un JSON válido" in first.problems[0]
+    assert reading.usage.cost_usd == pytest.approx(0.001 + 0.0024)
+
+
+def test_invalid_json_twice_is_an_error_with_both_attempts() -> None:
+    client = FakeClient(invalid_json(), invalid_json())
+    with pytest.raises(BillReaderError, match="x.pdf: después de 2 intentos") as raised:
+        read_bill(blank_pdf(), client, source="x.pdf")
+    assert len(client.requests) == 2
+    assert len(raised.value.attempts) == 2
+
+
+def test_other_ai_errors_are_not_retried() -> None:
+    client = FakeClient(LLMError("Se agotó la cuota diaria de la IA; intenta mañana."))
+    with pytest.raises(LLMError):
+        read_bill(blank_pdf(), client)
+    assert len(client.requests) == 1
 
 
 def test_good_first_attempt_is_not_retried() -> None:

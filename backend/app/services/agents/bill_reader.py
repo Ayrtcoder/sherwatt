@@ -18,7 +18,7 @@ from app.services.agents.bill_readout import (
     check_sections,
     to_bill_data,
 )
-from app.services.agents.llm import LLMClient, Message, TokenUsage
+from app.services.agents.llm import LLMClient, LLMInvalidOutputError, Message, TokenUsage
 from app.services.agents.pdf_pages import pdf_pages
 from app.services.billing.calculations import (
     TOLERANCE_PEN,
@@ -49,6 +49,11 @@ RETRY_TEXT = (
     "Corrige a qué sección pertenece cada cargo y las cifras de cierre de cada sección. "
     "Copia los números tal como aparecen en el recibo: no cambies ningún monto para "
     "que las sumas cuadren."
+)
+RETRY_INVALID_JSON = (
+    "Tu respuesta anterior no es un JSON válido para el formato pedido: {details}.\n\n"
+    "Revisa otra vez el recibo y devuelve solo el JSON completo, con todos los campos "
+    "obligatorios y sin texto antes ni después. Copia los números tal como aparecen."
 )
 
 
@@ -163,12 +168,28 @@ def read_bill(pdf: bytes, client: LLMClient, source: str = "recibo") -> BillRead
     messages = [Message(role="user", text=_user_text([p.text for p in pages]))]
     attempts: list[Attempt] = []
     for number in range(1, MAX_ATTEMPTS + 1):
-        result = client.complete(
-            load_prompt(),
-            messages,
-            images=[p.png for p in pages],
-            response_model=BillReadout,
-        )
+        try:
+            result = client.complete(
+                load_prompt(),
+                messages,
+                images=[p.png for p in pages],
+                response_model=BillReadout,
+            )
+        except LLMInvalidOutputError as error:
+            # Claude sin salida estructurada devolvió un JSON que no cumple el
+            # formato (D§7): cuenta como un intento que no cuadró.
+            problem = f"la respuesta no es un JSON válido para el formato pedido ({error.details})"
+            failed = error.result
+            attempts.append(Attempt(number, failed.usage, failed.latency_ms, [problem]))
+            logger.warning("Recibo %s, intento %d: %s", source, number, problem)
+            if number == MAX_ATTEMPTS:
+                raise BillReaderError(
+                    MSG_STILL_WRONG.format(name=source, attempts=MAX_ATTEMPTS, problems=problem),
+                    attempts,
+                ) from None
+            retry = RETRY_INVALID_JSON.format(details=error.details)
+            messages = [*messages, failed.message, Message(role="user", text=retry)]
+            continue
         readout = result.parsed
         if not isinstance(readout, BillReadout):
             attempts.append(Attempt(number, result.usage, result.latency_ms))

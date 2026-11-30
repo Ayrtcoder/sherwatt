@@ -208,6 +208,52 @@ def test_retry_and_failed_bill_are_recorded_and_failed_bill_is_not_saved(
     assert "Costo total estimado: USD 0.019200" in caplog.text
 
 
+def reader_like(bill: BillData) -> BillData:
+    """Como lo guarda el lector: concepto con el texto del recibo y cantidad,
+    unidad y precio impresos donde la referencia tiene null."""
+    charges = [
+        c.model_copy(
+            update={
+                "concepto": f"Cargo por {c.concepto}",
+                "cantidad": 1.0 if c.cantidad is None else c.cantidad,
+                "unidad": "-" if c.unidad is None else c.unidad,
+                "precio_unitario": c.monto if c.precio_unitario is None else c.precio_unitario,
+            }
+        )
+        for c in bill.cargos
+    ]
+    return bill.model_copy(update={"cargos": charges, "proveedor": "Proveedor S.A."})
+
+
+def test_criterion_uses_only_the_reference_and_processed_file_is_informative(
+    data_dir: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """data/procesado/<sede>/recibos.json ya es la salida de una lectura anterior:
+    sus datos impresos no deben volver "bloqueantes" las diferencias esperadas."""
+    previous = [reader_like(drop_zero_charges(b)) for b in reference_bills()]
+    save_bills(previous, data_dir / "procesado" / SEDE)
+    candidate_dir = data_dir / "crudo" / "lector_recibos" / SEDE
+    caplog.set_level(logging.INFO, logger="leer_recibos")
+
+    # El nuevo candidato lee lo mismo que la lectura anterior.
+    save_bills(previous, candidate_dir)
+    assert run(data_dir, "--solo-comparar") == 0
+    assert "Comparación con Referencia (criterio B7):" in caplog.text
+    assert "Diferencias que bloquean: 0" in caplog.text
+    assert "(no cuenta para el criterio): 0 diferencia(s)" in caplog.text
+    assert "Criterio B7: CUMPLE" in caplog.text
+
+    # Un candidato igual a la referencia también cumple; las diferencias con el
+    # archivo procesado solo se informan.
+    caplog.clear()
+    save_bills([drop_zero_charges(b) for b in reference_bills()], candidate_dir)
+    assert run(data_dir, "--solo-comparar") == 0
+    assert "Diferencias que bloquean: 0" in caplog.text
+    assert "(no cuenta para el criterio): 0 diferencia(s)" not in caplog.text
+    assert "| Mes | Campo | Lector | Procesado |" in caplog.text
+    assert "Criterio B7: CUMPLE" in caplog.text
+
+
 def test_compare_only_and_replace_do_not_call_the_ai(
     data_dir: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
