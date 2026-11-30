@@ -8,29 +8,33 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ## Compartidas (los dos, domingo)
 
-- [ ] **S1. Repositorio base.** Repo público con licencia MIT, `AGENTS.md`,
+- [x] **S1. Repositorio base.** Repo público con licencia MIT, `AGENTS.md`,
   `CLAUDE.md`, `specs/`, `.gitignore` (`.env`, `*.db`, `data/crudo/`,
   `node_modules/`, `.venv/`), `.env.example`, carpetas `backend/`, `frontend/`,
   `data/procesado/`, `data/crudo/`. Ramas `backend` y `frontend`.
-- [ ] **S2. Revisar juntos el contrato de la API** (D§8) y acordar cambios antes
+- [x] **S2. Revisar juntos el contrato de la API** (D§8) y acordar cambios antes
   de programar.
 
 ## Backend (Ayrthon, con Claude Code)
 
 ### Domingo noche
 
-- [ ] **B1. Esqueleto FastAPI.** `app/main.py`, `config.py` (pydantic-settings,
+- [x] **B1. Esqueleto FastAPI.** `app/main.py`, `config.py` (pydantic-settings,
   variables de D§11), `db.py` (SQLModel, WAL en SQLite), CORS, prefijo
   `/api/v1`, `GET /health`. *NF6, NF7. D§1, D§11.*
-- [ ] **B2. Modelos de datos.** Tablas de D§3 con SQLModel e índice de
+- [x] **B2. Modelos de datos.** Tablas de D§3 con SQLModel e índice de
   `consumo_15min`. Script que crea las tablas. *D§3.*
-- [ ] **B3. Ingesta y limpieza del consumo.** `ingestion/`: leer CSV o ZIP por
+- [x] **B3. Ingesta y limpieza del consumo.** `ingestion/`: leer CSV o ZIP por
   partes, duplicados, unidades, medidores duplicados, jerarquía, promedios de 15
   minutos, horarios de la sede. Pruebas con el recorte de `tests/fixtures/`.
   *R5, CA5.1, CA5.2. D§4.*
-- [ ] **B4. Datos procesados de Salaverry.** Correr B3 sobre el CSV completo y
-  guardar `data/procesado/salaverry/consumo_15min.csv.gz` (≈ 3,6 MB) y
-  `medidores.json`. *NF8.*
+- [x] **B4. Datos procesados de Salaverry.** Correr B3 sobre el CSV completo con
+  `python -m scripts.procesar_consumo` y guardar en `data/procesado/salaverry/`:
+  `consumo_15min.csv.gz` (≈ 2,2 MB), `medidores.json`, `energia_mensual.csv` e
+  `ingesta.json` (resumen: archivo de origen y su SHA-256, filas leídas, filas
+  repetidas eliminadas y pares de medidores duplicados). Pruebas que verifican
+  los valores del CSV completo solo con esos archivos, más una que compara con
+  el CSV crudo si existe (si no, se salta). *R5, CA5.1, CA5.2, NF8. D§2, D§4.*
 
 ### Lunes
 
@@ -44,7 +48,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
 - [ ] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
-  `causa_horario_caro`, `factor_potencia` + registro. *R6, CA4.3, CA6.1, NF9. D§6.*
+  `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
+  rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte
+  (regla 4 de AGENTS.md). *R6, CA4.3, CA6.1, NF9. D§6.*
 - [ ] **B10. Detectores de fallas.** `banco_condensadores`, `equipo_apagado`,
   `noches_anomalas`, `limite_contrato`, `cobro_vad`. *R7, CA7.1–CA7.5. D§6.*
 - [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,

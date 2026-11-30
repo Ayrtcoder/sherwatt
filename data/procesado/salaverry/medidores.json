@@ -1,0 +1,164 @@
+[
+  {
+    "nombre": "Chiller 1",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Chiller 2",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Llave General TGE-TR1",
+    "tablero": "Tableros TGE-TR1",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": true,
+    "padre": null,
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Llave general TG-TR1",
+    "tablero": "Tableros TG-TR1 Iluminación",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": true,
+    "padre": null,
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Red de emergencia",
+    "tablero": "TTA-TR1",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": true,
+    "padre": null,
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Red normal",
+    "tablero": "TTA-TR1",
+    "unidad_original": "MW",
+    "duplicado_de": "Llave General TGE-TR1",
+    "es_general": false,
+    "padre": null,
+    "grupo_completo": false
+  },
+  {
+    "nombre": "SUBTD TG-TR2 (TF-AA1)",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "TF-BAHP",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "TF-BAHS",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "TF-UMAS 1",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "TF-UMAS 2",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "TF-VM",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "TG-TR2 (TF-AA)",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "TG-TR2 (TF-AA)",
+    "tablero": "TG-TR2 (TF-AA) - HVAC",
+    "unidad_original": "MW",
+    "duplicado_de": null,
+    "es_general": true,
+    "padre": null,
+    "grupo_completo": true
+  },
+  {
+    "nombre": "Tablero TD-A1 (Alumbrado Primer Piso)",
+    "tablero": "Tableros TG-TR1 Iluminación",
+    "unidad_original": "kW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "Llave general TG-TR1",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Tablero TD-A2 (Alumbrado Segundo Piso)",
+    "tablero": "Tableros TG-TR1 Iluminación",
+    "unidad_original": "kW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "Llave general TG-TR1",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Tablero TD-A3 (Alumbrado  Tercer Piso)",
+    "tablero": "Tableros TG-TR1 Iluminación",
+    "unidad_original": "kW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "Llave general TG-TR1",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Tablero TD-A4 (Alumbrado Cuarto Piso)",
+    "tablero": "Tableros TG-TR1 Iluminación",
+    "unidad_original": "kW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "Llave general TG-TR1",
+    "grupo_completo": false
+  },
+  {
+    "nombre": "Tablero TD-FE",
+    "tablero": "Tableros TGE-TR1",
+    "unidad_original": "kW",
+    "duplicado_de": null,
+    "es_general": false,
+    "padre": "Llave General TGE-TR1",
+    "grupo_completo": false
+  }
+]

@@ -52,6 +52,18 @@ Si una etapa falla, `sedes.estado = "error"` y `sedes.error` guarda un mensaje
 en lenguaje simple. Si existe caché en `data/procesado/<sede>/`, las etapas 2 y
 3 la usan y no llaman a la IA.
 
+**Consumo procesado** (`data/procesado/<sede>/`, va al repositorio; lo escribe
+`python -m scripts.procesar_consumo` y lo lee `cargar_demo`). Los medidores se
+nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
+3 decimales; una celda vacía es null.
+
+| Archivo | Contenido |
+| --- | --- |
+| `consumo_15min.csv.gz` | `medidor`, `ts` (AAAA-MM-DD HH:MM, inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` |
+| `medidores.json` | Lista con `nombre`, `tablero`, `unidad_original`, `duplicado_de`, `es_general`, `padre`, `grupo_completo` |
+| `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
+| `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
+
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
 `pipeline.py` no cambia.
@@ -64,18 +76,38 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | Tabla | Columnas principales |
 | --- | --- |
 | `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN") |
-| `medidores` | `sede_id`, `nombre` (como en el CSV), `tablero` (columna Tablero del CSV), `unidad_original` (MW/kW), `duplicado_de` (id o null) |
+| `medidores` | `sede_id`, `nombre` (como en el CSV), `tablero` (columna Tablero del CSV), `unidad_original` (MW/kW), `duplicado_de` (id o null), `es_general` (bool), `padre_id` (el medidor general de su grupo; null si es general o duplicado), `grupo_completo` (bool; solo tiene sentido en el general) |
 | `equipos` | `sede_id`, `nombre`, `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
 | `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
+| `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
 | `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto`, `moneda` (USD/PEN), `incluye_igv` (bool) |
 | `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
-| `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar) |
+| `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
-Índice obligatorio: `consumo_15min (sede_id, medidor_id, ts)`.
+Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
+
+Restricciones únicas:
+
+- `recibos (sede_id, mes)`: un recibo por mes en cada sede.
+- `medidores (sede_id, nombre)`: un medidor con el mismo nombre por sede.
+- `energia_mensual (sede_id, medidor_id, mes)`: un valor por medidor y mes.
+
+Fechas y horas:
+
+- `consumo_15min.ts` se guarda sin zona horaria y siempre en hora de Lima. Perú
+  no cambia de hora en el año, así que no hay ambigüedad.
+- `creado_en` se guarda en UTC.
+
+Quién llena cada campo de `acciones`:
+
+- `urgencia` la decide el detector en Python y es obligatoria: el orden de las
+  acciones (CA8.1) no depende de la IA.
+- `que_hacer`, `quien` y `costo` pueden quedar vacíos hasta que los redacte el
+  asesor (D§2, paso 5).
 
 El motor se configura solo con `DATABASE_URL`. Nada de SQL específico de SQLite.
-En SQLite se activa el modo WAL al conectar.
+En SQLite se activan el modo WAL y las claves foráneas al conectar.
 
 ## 4. Limpieza del consumo (formato de exportación de Zeia)
 
@@ -94,16 +126,40 @@ Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
 4. **Medidores duplicados:** para cada par de medidores de distinto `Tablero`,
    si la correlación de la potencia cada 15 minutos es ≥ 0,99 y la diferencia
    media es < 10 % del promedio, el de menor promedio se marca `duplicado_de`
-   el otro. (Salaverry: "Red normal" es duplicado de "Llave General TGE-TR1".)
+   el otro. Ambas se calculan solo en los intervalos con dato de los dos
+   medidores; diferencia media = promedio de |a − b| ÷ promedio del medidor
+   mayor. (Salaverry: "Red normal" es duplicado de "Llave General TGE-TR1".)
 5. **Jerarquía:** en cada grupo de `Tablero`, sin contar los medidores marcados
    como duplicados en el paso 4, el medidor de mayor consumo promedio es el general y los demás son sus hijos. Si los hijos suman casi lo
    mismo que el general (diferencia < 5 %), el grupo es "completo" (sirve para
-   el detector del banco de condensadores). Si suman más del 105 %, se registra
-   en `calidad_datos`. (Salaverry: TG-TR2 es completo con sus 8 hijos; los 4
+   el detector del banco de condensadores). Si suman más del 105 %, el detector
+   `calidad_datos` lo reporta (sus notas no se guardan: las recalcula a partir
+   de esta jerarquía). Se guarda en `medidores`: `es_general`, `padre_id` y
+   `grupo_completo`. (Salaverry: TG-TR2 es completo con sus 8 hijos; los 4
    tableros de alumbrado suman 8 % más que TG-TR1 en promedio, entre 2 % y 13 %
    según el mes; "Red de emergencia" marca casi 0 kW.)
    Totales de la sede = suma de los generales no duplicados.
 6. Promediar a 15 minutos (`muestras` = minutos con dato). No rellenar vacíos.
+7. **Energía del mes (contadores acumulados):** las columnas `Consumo de energía
+   activa hacia adelante` y `Consumo de energía reactiva hacia adelante` vienen
+   en kWh y kVArh. El contador de reactiva solo cuenta la reactiva inductiva
+   (Q > 0), que es la que cobra el recibo. Un 0 es dato faltante. Por medidor,
+   en orden de `ts`, la energía del mes es la suma de las diferencias positivas
+   entre lecturas válidas consecutivas; una diferencia negativa (reinicio del
+   contador) se ignora. Cada diferencia cuenta en el mes de la lectura
+   posterior. Se guarda en `energia_mensual`.
+
+   **Validación del contador**, por medidor y mes, contra los intervalos de
+   15 minutos (integral = Σ valor × 0,25 h, solo intervalos con dato):
+   - Reactiva: si la integral de max(Q, 0) es menor que 1 % de la integral de
+     |Q|, el contador vale aunque dé casi 0 (casi no hubo reactiva inductiva).
+     Si no, y el contador da menos de la mitad de la integral de max(Q, 0),
+     `kvarh = null` (contador no confiable; lo reporta `calidad_datos`).
+   - Activa: el mismo criterio con P en lugar de Q (`kwh = null` si no es
+     confiable).
+   (Salaverry: `kvarh = null` solo en TD-A3 en abril, mayo y junio; los demás
+   meses y medidores son válidos, y la activa es válida en todos. Los
+   contadores válidos coinciden con la integral entre 99,9 % y 106 %.)
 
 **Horarios de la sede** (se calculan de los datos, nunca se fijan en el código):
 
@@ -151,6 +207,8 @@ class Detector(Protocol):
 `SedeContext` da acceso a consumo, medidores, equipos, recibos, horarios y
 valores de facturación. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
 y `datos` (cifras), pero **no** textos finales: esos los redacta el asesor.
+Si el hallazgo lleva acción, el detector también decide su `urgencia`; la regla
+de urgencia de cada detector se anota en su fila de la tabla al implementarlo.
 Los detectores se registran en `detectors/__init__.py` (lista `REGISTRY`).
 Agregar uno nuevo = un archivo + una línea en el registro.
 
@@ -209,6 +267,14 @@ el glosario de la sección 10.
 Base: `/api/v1`. JSON en español. Montos en soles salvo que el campo diga otra
 cosa. Fechas ISO 8601. Errores: `{"error": "mensaje simple"}` con el código HTTP
 adecuado.
+
+### `GET /health`
+
+Comprueba que la API está levantada. Responde `200`:
+
+```json
+{ "estado": "ok" }
+```
 
 ### `GET /sedes`
 
@@ -404,7 +470,14 @@ Rutas (React Router):
 | `ANTHROPIC_API_KEY` | — | Clave de Claude |
 | `TIPO_CAMBIO` | `3.45` | S/ por USD |
 | `DATA_DIR` | `../data` | Carpeta de datos procesados y crudos |
-| `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido |
+| `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido (varios, separados por coma) |
+
+`LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
+ellas vacías (NF8). Si `DATA_DIR` es una ruta relativa, se resuelve respecto a la
+carpeta `backend/`, no a la carpeta desde donde se ejecuta el comando. Lo mismo
+vale para una ruta relativa de SQLite en `DATABASE_URL` (por ejemplo
+`sqlite:///./sherwatt.db` queda en `backend/sherwatt.db`); las rutas absolutas,
+la base en memoria y las URL de otros motores no cambian.
 
 Frontend (`frontend/.env`): `VITE_API_URL=http://localhost:8000/api/v1`,
 `VITE_USE_MOCK=true`.
