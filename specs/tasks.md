@@ -22,7 +22,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 - [x] **B1. Esqueleto FastAPI.** `app/main.py`, `config.py` (pydantic-settings,
   variables de D§11), `db.py` (SQLModel, WAL en SQLite), CORS, prefijo
   `/api/v1`, `GET /health`. *NF6, NF7. D§1, D§11.*
-- [ ] **B2. Modelos de datos.** Tablas de D§3 con SQLModel e índice de
+- [x] **B2. Modelos de datos.** Tablas de D§3 con SQLModel e índice de
   `consumo_15min`. Script que crea las tablas. *D§3.*
 - [ ] **B3. Ingesta y limpieza del consumo.** `ingestion/`: leer CSV o ZIP por
   partes, duplicados, unidades, medidores duplicados, jerarquía, promedios de 15

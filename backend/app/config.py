@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 # Carpeta backend/: base para resolver rutas relativas sin importar desde dónde
 # se ejecute el comando.
@@ -46,6 +47,26 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return value.strip().lower()
         return value
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _resolve_sqlite_path(cls, value: str) -> str:
+        """Una ruta relativa de SQLite se resuelve respecto a backend/.
+
+        Las rutas absolutas, la base en memoria y otros motores no cambian.
+        """
+        url = make_url(value)
+        if url.get_backend_name() != "sqlite":
+            return value
+        database = url.database
+        if not database or database == ":memory:" or database.startswith("file:"):
+            return value
+        path = Path(database)
+        if path.is_absolute():
+            return value
+        return url.set(database=str((BACKEND_DIR / path).resolve())).render_as_string(
+            hide_password=False
+        )
 
     @field_validator("data_dir", mode="after")
     @classmethod

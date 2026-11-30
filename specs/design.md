@@ -72,10 +72,21 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
 | `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar) |
 
-Índice obligatorio: `consumo_15min (sede_id, medidor_id, ts)`.
+Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
+
+Restricciones únicas:
+
+- `recibos (sede_id, mes)`: un recibo por mes en cada sede.
+- `medidores (sede_id, nombre)`: un medidor con el mismo nombre por sede.
+
+Fechas y horas:
+
+- `consumo_15min.ts` se guarda sin zona horaria y siempre en hora de Lima. Perú
+  no cambia de hora en el año, así que no hay ambigüedad.
+- `creado_en` se guarda en UTC.
 
 El motor se configura solo con `DATABASE_URL`. Nada de SQL específico de SQLite.
-En SQLite se activa el modo WAL al conectar.
+En SQLite se activan el modo WAL y las claves foráneas al conectar.
 
 ## 4. Limpieza del consumo (formato de exportación de Zeia)
 
@@ -416,7 +427,10 @@ Rutas (React Router):
 
 `LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
 ellas vacías (NF8). Si `DATA_DIR` es una ruta relativa, se resuelve respecto a la
-carpeta `backend/`, no a la carpeta desde donde se ejecuta el comando.
+carpeta `backend/`, no a la carpeta desde donde se ejecuta el comando. Lo mismo
+vale para una ruta relativa de SQLite en `DATABASE_URL` (por ejemplo
+`sqlite:///./sherwatt.db` queda en `backend/sherwatt.db`); las rutas absolutas,
+la base en memoria y las URL de otros motores no cambian.
 
 Frontend (`frontend/.env`): `VITE_API_URL=http://localhost:8000/api/v1`,
 `VITE_USE_MOCK=true`.
