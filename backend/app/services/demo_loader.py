@@ -1,0 +1,198 @@
+"""Carga en la base una sede ya procesada en DATA_DIR/procesado/<carpeta>/ (B12).
+
+No llama a la IA: usa el consumo procesado, los recibos ya leídos y corre los
+detectores. Lo usa scripts/cargar_demo.py.
+"""
+
+import json
+import logging
+import math
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+from sqlalchemy import insert
+from sqlmodel import Session, select
+
+from app.models import (
+    Bill,
+    BillCharge,
+    Consumption15Min,
+    Meter,
+    MonthlyEnergy,
+    Site,
+    SiteStage,
+    SiteStatus,
+)
+from app.models.base import utc_now
+from app.services.billing import validate_bill
+from app.services.billing.models import BillData
+from app.services.billing.processed import load_bills
+from app.services.detectors import SedeContext, run_all
+from app.services.detectors.storage import save_findings
+from app.services.ingestion.processed import ProcessedConsumption, load_processed
+from app.services.site_folder import processed_root, site_folder
+
+logger = logging.getLogger(__name__)
+
+SITE_FILE = "sede.json"
+
+
+class SiteInfo(BaseModel):
+    """Contenido de sede.json (D§2)."""
+
+    nombre: str
+
+
+def demo_folders(data_dir: Path) -> list[str]:
+    """Carpetas de DATA_DIR/procesado/ que tienen sede.json, en orden alfabético."""
+    root = processed_root(data_dir)
+    if not root.is_dir():
+        return []
+    return sorted(p.name for p in root.iterdir() if p.is_dir() and (p / SITE_FILE).exists())
+
+
+def _number(value: Any) -> float | None:
+    """NaN (celda vacía) → None."""
+    if value is None:
+        return None
+    number = float(value)
+    return None if math.isnan(number) else number
+
+
+def _save_meters(session: Session, site_id: int, processed: ProcessedConsumption) -> dict[str, int]:
+    """Guarda los medidores y devuelve su id por nombre."""
+    rows = {
+        m.name: Meter(
+            sede_id=site_id,
+            nombre=m.name,
+            tablero=m.board,
+            unidad_original=m.unit,
+            es_general=m.is_general,
+            grupo_completo=m.group_complete,
+        )
+        for m in processed.meters
+    }
+    session.add_all(rows.values())
+    session.flush()
+    ids = {name: row.id for name, row in rows.items() if row.id is not None}
+    # Las referencias a otros medidores van por nombre en medidores.json.
+    for m in processed.meters:
+        row = rows[m.name]
+        row.duplicado_de = ids[m.duplicate_of] if m.duplicate_of else None
+        row.padre_id = ids[m.parent] if m.parent else None
+    session.flush()
+    return ids
+
+
+def _save_consumption(
+    session: Session, site_id: int, meter_ids: dict[str, int], processed: ProcessedConsumption
+) -> None:
+    created = utc_now()
+    consumption = [
+        {
+            "sede_id": site_id,
+            "medidor_id": meter_ids[row.meter],
+            "ts": row.ts.to_pydatetime(),
+            "kw": float(row.kw),
+            "kvar": _number(row.kvar),
+            "muestras": int(row.muestras),
+            "creado_en": created,
+        }
+        for row in processed.consumption.itertuples(index=False)
+    ]
+    if consumption:
+        session.execute(insert(Consumption15Min), consumption)
+    energy = [
+        {
+            "sede_id": site_id,
+            "medidor_id": meter_ids[row.meter],
+            "mes": row.mes,
+            "kwh": _number(row.kwh),
+            "kvarh": _number(row.kvarh),
+            "creado_en": created,
+        }
+        for row in processed.monthly_energy.itertuples(index=False)
+    ]
+    if energy:
+        session.execute(insert(MonthlyEnergy), energy)
+
+
+def _save_bills(session: Session, site_id: int, bills: list[BillData]) -> None:
+    for data in bills:
+        bill = Bill(
+            sede_id=site_id,
+            mes=data.mes,
+            proveedor=data.proveedor,
+            energia_mwh=data.energia_mwh,
+            precio_energia_usd_mwh=data.precio_energia_usd_mwh,
+            demanda_coincidente_kw=data.demanda_coincidente_kw,
+            demanda_coincidente_ts=data.demanda_coincidente_ts,
+            demanda_max_punta_kw=data.demanda_max_punta_kw,
+            demanda_max_fuera_punta_kw=data.demanda_max_fuera_punta_kw,
+            potencia_contratada_punta_kw=data.potencia_contratada_punta_kw,
+            potencia_contratada_fuera_punta_kw=data.potencia_contratada_fuera_punta_kw,
+            total_usd=data.total_usd,
+            total_pen=data.total_pen,
+            valido=validate_bill(data).valid,
+        )
+        session.add(bill)
+        session.flush()
+        session.add_all(
+            BillCharge(
+                recibo_id=bill.id,
+                concepto=charge.concepto,
+                categoria=charge.categoria,
+                cantidad=charge.cantidad,
+                unidad=charge.unidad,
+                precio_unitario=charge.precio_unitario,
+                monto=charge.monto,
+                moneda=charge.moneda,
+                lleva_igv=charge.lleva_igv,
+            )
+            for charge in data.cargos
+        )
+
+
+def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: float) -> Site:
+    """Carga una sede procesada y corre los detectores. Queda "lista".
+
+    Los títulos y explicaciones quedan vacíos hasta que exista el asesor (B14).
+    """
+    source = site_folder(data_dir, carpeta)
+    info = SiteInfo.model_validate(json.loads((source / SITE_FILE).read_text(encoding="utf-8")))
+    processed = load_processed(source)
+    bills = sorted(load_bills(source), key=lambda bill: bill.mes)
+
+    site = Site(nombre=info.nombre, carpeta=carpeta)
+    session.add(site)
+    session.flush()
+    if site.id is None:  # para el verificador de tipos
+        raise RuntimeError("La base no asignó id a la sede.")
+
+    meter_ids = _save_meters(session, site.id, processed)
+    _save_consumption(session, site.id, meter_ids, processed)
+    _save_bills(session, site.id, bills)
+
+    context = SedeContext.from_processed(processed, bills, exchange_rate=exchange_rate)
+    findings = run_all(context)
+    save_findings(session, site.id, findings)  # hace commit
+
+    site.estado = SiteStatus.READY
+    site.etapa = SiteStage.DONE
+    session.add(site)
+    session.commit()
+    session.refresh(site)
+    logger.info(
+        "Sede %r cargada: %d medidores, %d recibos, %d hallazgos",
+        site.nombre,
+        len(meter_ids),
+        len(bills),
+        len(findings),
+    )
+    return site
+
+
+def has_sites(session: Session) -> bool:
+    """True si la base ya tiene alguna sede."""
+    return session.exec(select(Site.id).limit(1)).first() is not None

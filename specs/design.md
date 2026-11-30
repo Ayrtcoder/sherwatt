@@ -67,6 +67,7 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
 | `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Salaverry:** escrito por el lector (B7) el 2026-11-30 y verificado contra `backend/tests/fixtures/recibos_referencia.json` (lectura manual): monto, categoría y `lleva_igv` de cada cargo, totales, subtotales y fechas exactos; el concepto es el texto original del recibo. `python -m scripts.leer_recibos` guarda primero un candidato en `data/crudo/lector_recibos/<sede>/` (no va al repositorio; incluye `llamadas.json` con tokens y costo) y solo con `--reemplazar` lo copia aquí |
+| `sede.json` | Datos de la sede que no salen de los archivos: `nombre` (el que ve el gerente). `cargar_demo` carga cada carpeta de `data/procesado/` que lo tenga |
 | `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. Lo escribirá el lector de plano (B8) al vincular plano y medidores. **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
@@ -80,9 +81,9 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 
 | Tabla | Columnas principales |
 | --- | --- |
-| `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN") |
+| `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN"), `carpeta` (nombre de su carpeta en `data/procesado/`, o null) |
 | `medidores` | `sede_id`, `nombre` (como en el CSV), `tablero` (columna Tablero del CSV), `unidad_original` (MW/kW), `duplicado_de` (id o null), `es_general` (bool), `padre_id` (el medidor general de su grupo; null si es general o duplicado), `grupo_completo` (bool; solo tiene sentido en el general) |
-| `equipos` | `sede_id`, `nombre`, `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
+| `equipos` | `sede_id`, `codigo` (como aparece en el plano, por ejemplo un código de tablero; es el `id` de `/plano`), `nombre` (para mostrar), `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
 | `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
@@ -103,6 +104,14 @@ Fechas y horas:
 - `consumo_15min.ts` se guarda sin zona horaria y siempre en hora de Lima. Perú
   no cambia de hora en el año, así que no hay ambigüedad.
 - `creado_en` se guarda en UTC.
+
+**`sedes.carpeta` (seguridad).** La genera siempre el backend (`cargar_demo`
+usa el nombre de una carpeta que ya existe; `POST /sedes`, B15, la generará él
+mismo) y **nunca** se toma de un texto del usuario. Toda ruta de una sede se
+arma con `services/site_folder.py` (`site_folder`), que resuelve
+`DATA_DIR/procesado/<carpeta>` y falla con un error claro si la ruta queda
+fuera de `DATA_DIR/procesado/` (por ejemplo con `../`, una ruta absoluta o un
+nombre vacío).
 
 Quién llena cada campo de `acciones`:
 

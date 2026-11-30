@@ -65,9 +65,12 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   capacidad del banco que sale del plano). *R7, CA7.1. D§6.*
 - [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
   `sin_medir`, `calidad_datos`. *R8, CA8.3. D§6.*
-- [ ] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
+- [x] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
   Salaverry desde `data/procesado/salaverry/` sin llamar a la IA (usa los JSON
   guardados) y corre los detectores. *NF5, NF8.*
+  Hecho: carga cada carpeta de `data/procesado/` con `sede.json`; si la base ya
+  tiene sedes se detiene, salvo con `--reiniciar`. Agrega `sedes.carpeta` (con
+  `site_folder`) y `equipos.codigo` (D§3).
 - [ ] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
   `/fallas`, `/acciones`, `/evidencia/{id}`, `/plano`, exactamente como D§8.
   `/acciones` se ordena por urgencia (ya → este mes → planificar) y, dentro de

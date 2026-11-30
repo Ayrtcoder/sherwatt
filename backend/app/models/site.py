@@ -19,3 +19,6 @@ class Site(TableBase, table=True):
     error: str | None = None
     potencia_contratada_kw: float | None = None
     moneda_base: str = "PEN"
+    # Carpeta en data/procesado/. La genera el backend, nunca el usuario (D§3);
+    # se lee solo con services/site_folder.py.
+    carpeta: str | None = None
