@@ -1,0 +1,12 @@
+{
+  "id": 1,
+  "nombre": "Oechsle Salaverry",
+  "estado": "lista",
+  "etapa": "listo",
+  "error": null,
+  "periodo": {
+    "desde": "2026-04",
+    "hasta": "2026-09"
+  },
+  "tipo_cambio": 3.45
+}

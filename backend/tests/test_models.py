@@ -69,7 +69,8 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
         "demanda_coincidente_ts",
         "demanda_max_punta_kw",
         "demanda_max_fuera_punta_kw",
-        "potencia_contratada_kw",
+        "potencia_contratada_punta_kw",
+        "potencia_contratada_fuera_punta_kw",
         "total_usd",
         "total_pen",
         "valido",
@@ -83,7 +84,7 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
         "precio_unitario",
         "monto",
         "moneda",
-        "incluye_igv",
+        "lleva_igv",
     },
     "hallazgos": {
         "sede_id",
@@ -305,7 +306,7 @@ def test_full_chain_round_trip(engine: Engine, site: Site) -> None:
                 categoria=ChargeCategory.REACTIVE,
                 monto=12.3,
                 moneda=Currency.PEN,
-                incluye_igv=False,
+                lleva_igv=True,
             )
         )
         finding = Finding(

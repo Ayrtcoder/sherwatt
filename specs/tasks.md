@@ -38,21 +38,26 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ### Lunes
 
-- [ ] **B5. Facturación.** `billing/`: total en soles, valor del kW en horario
+- [x] **B5. Facturación.** `billing/`: total en soles, valor del kW en horario
   caro, validación de suma de cargos. *R4, CA6.2. D§5.*
-- [ ] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
+- [x] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
   salida estructurada con Pydantic y registro de tokens. *NF4, NF7. D§7.*
 - [ ] **B7. Lector de recibos.** Prompt + agente + validación; guarda
-  `recibos.json`. Probar con los 6 recibos. *R4, CA4.1, CA4.2. D§7.*
+  `recibos.json`. Probar con los 6 recibos. Hasta que exista, hay un
+  `data/procesado/salaverry/recibos.json` provisional creado desde
+  `tests/fixtures/recibos_referencia.json`: la salida del lector se compara
+  contra él y luego lo reemplaza. *R4, CA4.1, CA4.2. D§2, D§7.*
 - [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
-- [ ] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
+- [x] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
   `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
   rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte
   (regla 4 de AGENTS.md). *R6, CA4.3, CA6.1, NF9. D§6.*
-- [ ] **B10. Detectores de fallas.** `banco_condensadores`, `equipo_apagado`,
-  `noches_anomalas`, `limite_contrato`, `cobro_vad`. *R7, CA7.1–CA7.5. D§6.*
+- [x] **B10. Detectores de fallas.** `equipo_apagado`, `noches_anomalas`,
+  `limite_contrato`, `cobro_vad`. *R7, CA7.2–CA7.5. D§6.*
+- [ ] **B10b. Detector `banco_condensadores`** (después de B8: necesita la
+  capacidad del banco que sale del plano). *R7, CA7.1. D§6.*
 - [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
   `sin_medir`, `calidad_datos`. *R8, CA8.3. D§6.*
 - [ ] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
@@ -60,7 +65,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   guardados) y corre los detectores. *NF5, NF8.*
 - [ ] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
   `/fallas`, `/acciones`, `/evidencia/{id}`, `/plano`, exactamente como D§8.
-  *R1, R6, R7, R8. D§8.*
+  `/acciones` se ordena por urgencia (ya → este mes → planificar) y, dentro de
+  cada urgencia, por `ahorro_soles_anio` de mayor a menor, con las de ahorro
+  desconocido al final. *R1, R6, R7, R8, CA8.1. D§8.*
 
 ### Martes (hasta el corte)
 
@@ -102,8 +109,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   Los mocks permiten simular, con una opción fácil de cambiar: espera de 1–2 s
   (cargando), respuesta de error, sede sin fallas (vacío) y sede en estado
   "procesando" en cada etapa. *D§8, D§9.*
-- [ ] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
-  transformadores y bancos de condensadores (apoya a B8).
+- [x] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
+  transformadores y bancos de condensadores (apoya a B8). Hecha por Ayrthon:
+  `backend/tests/fixtures/plano_referencia.md`.
 
 ### Lunes
 

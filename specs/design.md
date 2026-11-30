@@ -36,7 +36,9 @@ Se dispara al crear una sede (`POST /sedes`) y corre en segundo plano
    limpiar (sección 4) → guardar en `consumo_15min`.
 2. **Plano** (`agents/plan_reader.py`): PDF/imagen → páginas a imagen → el agente
    devuelve un árbol (JSON validado con Pydantic) → guardar en `equipos` y en
-   `data/procesado/<sede>/plano.json` → vincular equipos con medidores.
+   `data/procesado/<sede>/plano.json` → vincular equipos con medidores. En
+   Salaverry, la salida se compara contra
+   `backend/tests/fixtures/plano_referencia.md` (lectura manual del plano, F3).
 3. **Recibos** (`agents/bill_reader.py`): PDF → texto (o imagen si es escaneado)
    → el agente devuelve los cargos (JSON validado) → `billing/` valida que sumen
    el total → guardar en `recibos` y `cargos_recibo`, y en
@@ -63,6 +65,8 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `medidores.json` | Lista con `nombre`, `tablero`, `unidad_original`, `duplicado_de`, `es_general`, `padre`, `grupo_completo` |
 | `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
+| `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Provisional en Salaverry:** creado desde `backend/tests/fixtures/recibos_referencia.json` (verificado a mano); la salida de B7 se compara contra él |
+| `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. Lo escribirá el lector de plano (B8) al vincular plano y medidores. **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
@@ -80,9 +84,9 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | `equipos` | `sede_id`, `nombre`, `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
 | `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
-| `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
-| `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto`, `moneda` (USD/PEN), `incluye_igv` (bool) |
-| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
+| `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
+| `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto` (sin IGV), `moneda` (USD/PEN), `lleva_igv` (bool: si al monto se le suma IGV; por ejemplo LER y FISE no lo llevan) |
+| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes` (vacío si el hallazgo no tiene monto propio), `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
 | `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
 Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
@@ -177,12 +181,30 @@ Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
 - `IGV = 0,18` en `config.py`.
 - **Total del recibo en soles** = `total_usd × TIPO_CAMBIO + total_pen`, donde
   `total_usd` y `total_pen` son los "Total a pagar" del recibo (ya incluyen IGV).
+- **Monto de un cargo en soles con IGV** = `monto × (TIPO_CAMBIO si es USD) ×
+  (1,18 si lleva_igv)`.
+- **Validación del recibo (R4):** en USD, Σ cargos con IGV = `total_usd`; en
+  S/, Σ cargos con IGV = `total_pen`; tolerancia USD 1 y S/ 1. Si no cuadra,
+  `valido = false` ("a revisar").
 - **Por tipo de cobro (pantalla de plata), en soles con IGV:** electricidad
-  (energía), demanda (Potencia HP, Peaje Principal y VAD), multas (energía
-  reactiva) y otros = total − las tres anteriores (así la suma siempre cuadra).
+  (cargos `energia`), demanda (cargos `demanda`: Potencia HP, Peaje Principal y
+  VAD), multas (cargos `reactiva`) y otros = total − las tres anteriores (así la
+  suma siempre cuadra). Con céntimos, Salaverry abril: 35 604,48 / 49 460,49 /
+  1 354,63 / 15 049,00 / 101 468,60.
+  **En soles enteros (para la API):** se redondean al entero más cercano (,5
+  sube) el total y las tres primeras partes, y otros = total redondeado − las
+  tres; así la suma siempre cuadra. (Salaverry, abril: 35 604 / 49 460 / 1 355 /
+  15 050 / 101 469, igual que el ejemplo de la sección 8.)
 - **Valor de 1 kW de demanda en horario caro, al mes** =
   `(precio Potencia HP en USD × TIPO_CAMBIO + precio Peaje Principal en S/) × 1,18`.
-  (Salaverry: unos S/ 68–71.)
+  Los dos cargos se reconocen por palabras del concepto, sin mayúsculas ni
+  tildes (términos de la tarifa peruana, no de una sede):
+  - Potencia de punta: contiene "potencia" y ("hp" o "punta"), y no contiene
+    "fuera" ni "hfp".
+  - Peaje: contiene "peaje" y "principal".
+  Si no se encuentra exactamente uno de cada uno (o falta su precio unitario),
+  el valor queda en `None` (sin dato); no se inventa.
+  (Salaverry: entre S/ 68,02 y S/ 71,29.)
 - **Reparto por área (estimado):** cada tablero general paga:
   - energía, otros cargos y cargos fijos: según su parte de la energía facturada
     (energía del tablero en el mes = diferencia de su contador acumulado);
@@ -214,15 +236,15 @@ Agregar uno nuevo = un archivo + una línea en el registro.
 
 | id | Pantalla | Regla | Salaverry (prueba) |
 | --- | --- | --- | --- |
-| `reparto_por_area` | plata | Sección 5 | CA6.1 |
-| `precio_energia` | plata | Precio por MWh de cada mes; hallazgo si sube > 50 % frente al promedio de los 3 primeros meses. Monto = (precio del mes − ese promedio) × MWh del mes × tipo de cambio × 1,18 | CA4.2, CA4.3 |
-| `causa_horario_caro` | plata | Parte de cada tablero general en la demanda coincidente | Aire acondicionado 44–52 % |
-| `factor_potencia` | plata | Factor de potencia por medidor en horario de tienda, solo medidores con promedio ≥ 1 kW; hallazgo si < 0,90 | Aire acondicionado 0,80–0,84 por mes; también TD-FE 0,43 |
+| `reparto_por_area` | plata | Sección 5, por mes; el área es el nombre del medidor general (el nombre amigable lo pone después el plano o el asesor). Multa: todos los cargos `reactiva` con IGV al general con más `kvarh` del mes. Porcentaje de los 6 meses = Σ soles del área ÷ Σ total. No se listan generales con menos de S/ 1 al mes. Un hallazgo; `soles_mes` = gasto mensual promedio; certeza: probable (estimado); por área y mes en `datos` | CA6.1 (TG-TR2 S/ 62 740 43,63 % · TG-TR1 S/ 39 330 27,35 % · sin medir S/ 23 665 16,46 % · TGE-TR1 S/ 18 064 12,56 %) |
+| `precio_energia` | plata | Precio por MWh de cada mes; hallazgo si sube > 50 % frente al promedio de los 3 primeros meses. Monto = (precio del mes − ese promedio) × MWh del mes × tipo de cambio × 1,18. Con menos de 4 recibos no se evalúa. Un hallazgo; `soles_mes` = promedio de los meses afectados; certeza: confirmado. **Acción:** "Revisa con tu proveedor el precio de la energía de tu contrato"; quién: Gerencia / compras; costo: "Bajo (negociación)"; ahorro desconocido (vacío). **Urgencia:** `este_mes` | CA4.2, CA4.3 (jul 60 317 · ago 64 026 · set 76 981; promedio 67 108) |
+| `causa_horario_caro` | plata | Parte de cada tablero general en la demanda coincidente = kW del general en el intervalo que empieza 15 minutos antes de `demanda_coincidente_ts` ÷ `demanda_coincidente_kw` del recibo. Un hallazgo; `soles_mes` = promedio mensual de los cargos `demanda` × la parte del general con mayor parte; certeza: confirmado | TG-TR2: abr 46,7 · may 48,5 · jun 45,1 · jul 52,0 · ago 46,8 · set 44,3 % |
+| `factor_potencia` | plata | Factor de potencia por medidor en horario de tienda: FP = P ÷ √(P² + Q²), con P y Q promedio del período en ese horario; solo medidores no duplicados con P promedio ≥ 1 kW; hallazgo si < 0,90. Un hallazgo con la lista; `soles_mes` vacío (la multa ya la muestra `banco_condensadores`, B10; `datos` lo indica); certeza: confirmado | Chiller 1 0,73 · Chiller 2 0,76 · TF-BAHP 0,84 · TF-UMAS 1 0,44 · TF-UMAS 2 0,51 · TF-VM 0,14 · TG-TR2 0,82 · TD-FE 0,43 |
 | `banco_condensadores` | fallas | Para un tablero general con banco en el plano, con grupo "completo" (sección 4) y factor de potencia < 0,96: compensación = Σ kVAr de hijos − kVAr del general, en horario de tienda. Capacidad = suma de los escalones del plano (si no hay, la del título; si las cifras del plano no coinciden, se usa la menor y se anota en `nota_certeza`). Hallazgo si la mediana < 60 % de la capacidad y el recibo cobra reactiva. Si el grupo no es completo, no se evalúa (se anota en `calidad_datos`). Monto = multa mensual promedio con IGV | CA7.1 |
-| `equipo_apagado` | fallas | Equipos con consumo típico (mediana de los promedios diarios en horario de tienda) > 20 kW; días con al menos 85 % de datos y promedio < 5 kW en ese horario | CA7.2 |
-| `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18 | CA7.3 |
-| `limite_contrato` | fallas | Meses con demanda máxima del recibo ≥ 95 % de la potencia contratada; un solo hallazgo con la lista de meses | CA7.4 |
-| `cobro_vad` | fallas | Por mes: kW cobrados en VAD de horario caro > 105 % de la demanda máxima en ese horario. Certeza: probable | CA7.5 (abril y mayo) |
+| `equipo_apagado` | fallas | Medidores no duplicados con consumo típico (mediana de los promedios diarios en horario de tienda) > 20 kW; días con al menos 85 % de datos y promedio < 5 kW en ese horario. Un hallazgo por equipo; `soles_mes` vacío (el costo es menos frío, no plata); certeza: confirmado. **Acción:** "Pide a mantenimiento revisar por qué se apaga {medidor}" (el asesor lo pasa a lenguaje simple); quién: Mantenimiento; ahorro vacío. **Urgencia:** `este_mes` | CA7.2 (solo Chiller 2, 14 días) |
+| `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado; la noche pertenece al día en que empieza), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18. `soles_mes` = ese ahorro; certeza: confirmado, con `nota_certeza` de que es el máximo posible (cada noche como las mejores, con el percentil 10 y la parte de noches buenas de los últimos 3 meses calculados de los datos). En `datos`, el porcentaje de noches de 10 kW o menos por mes. **Acción:** "Revisa qué queda prendido con la tienda cerrada"; quién: Mantenimiento; ahorro al año = `soles_mes` × 12. **Urgencia:** `ya` | CA7.3 (183 noches válidas, mediana 37,3 kW, percentil 10 7,3 kW, 28 anómalas, peor 18 de mayo 153,7 kW; ahorro jul 2 544 · ago 2 793 · set 1 909; promedio 2 415) |
+| `limite_contrato` | fallas | Meses con alguna demanda máxima del recibo ≥ 95 % de su propia potencia contratada: la de punta contra `potencia_contratada_punta_kw` y la de fuera de punta contra `potencia_contratada_fuera_punta_kw`; un solo hallazgo con la lista de meses; `soles_mes` vacío; certeza: confirmado. **Acción:** "Evalúa con tu proveedor si conviene ampliar la potencia contratada"; quién: Gerencia; ahorro vacío. **Urgencia:** `este_mes` | CA7.4 (676,52 kW en septiembre y 667,90 kW en junio son demandas máximas fuera de punta, frente a 686 kW contratados fuera de punta) |
+| `cobro_vad` | fallas | Por mes: kW cobrados en el VAD de horario caro > 105 % de la demanda máxima de punta del recibo. El cargo se reconoce por palabras del concepto, sin mayúsculas ni tildes: "vad" y ("hp" o "punta"), sin "fuera" ni "hfp"; precio por kW = precio unitario o, si no viene, monto ÷ cantidad. Monto del mes = (kW cobrados − demanda máxima de punta) × precio por kW × 1,18. `soles_mes` = promedio de los meses afectados; total cobrado de más en `datos`. Certeza: probable. **Acción:** "Pide a tu proveedor que revise el cobro de {meses}"; quién: Gerencia; ahorro vacío (es una devolución, no un ahorro anual). **Urgencia:** `este_mes` | CA7.5 (abril 647 vs 559,46 kW, +15,6 %, S/ 1 575,28; mayo 647 vs 589,44 kW, +9,8 %, S/ 1 054,13; total S/ 2 629,41) |
 | `equipos_en_paralelo` | acciones | Dos equipos del mismo tipo bajo el mismo tablero, encendidos a la vez (> 20 kW cada uno) en > 75 % de los intervalos del horario de tienda con dato de ambos, cada uno con promedio < 40 % de su potencia de diseño. Certeza: probable | CA8.3 (chillers juntos 82 % del horario; promedios de 89 y 77 kW frente a 275 kW de diseño) |
 | `plano_vs_real` | acciones | Potencia de diseño > 2 × máximo medido | Aire acondicionado 1 005 kW vs 394 kW |
 | `sin_medir` | acciones | 1 − medido/facturado > 10 % | 17–20 % |
@@ -242,14 +264,58 @@ class LLMClient(Protocol):
                  response_model: type[BaseModel] | None = None) -> LLMResult: ...
 ```
 
-Implementaciones: `GeminiClient`, `ClaudeClient`. Se elige con `LLM_PROVIDER`.
-Modelo con `LLM_MODEL`. Registro de tokens usados por llamada (para NF4).
+Implementaciones: `GeminiClient`, `ClaudeClient`. Se elige con `LLM_PROVIDER`
+(`get_llm_client(settings)`). Modelo con `LLM_MODEL`; si está vacío, se usa el
+predeterminado del proveedor.
+
+- **Tipos.** `Message` (rol `user` o `assistant`, texto, llamadas a herramientas
+  y sus resultados), `ToolSpec` (nombre, descripción y esquema JSON de los
+  parámetros), `ToolCall`, `TokenUsage` y `LLMResult` (texto, objeto validado si
+  se pidió `response_model`, llamadas a herramientas, tokens, modelo, duración y
+  el turno del asistente listo para agregarlo al historial). Las imágenes se
+  adjuntan al último mensaje del usuario.
+- **Salida estructurada.** Se envía el esquema JSON del modelo Pydantic al
+  proveedor y la respuesta se valida con ese modelo. Si no cumple, error.
+- **Herramientas.** El cliente no ejecuta herramientas: devuelve las llamadas y
+  quien lo usa (el chat) envía los resultados en el siguiente mensaje. El turno
+  del asistente guarda el contenido original del proveedor (por ejemplo, las
+  firmas de razonamiento) para reenviarlo tal cual.
+- **Sin estado en el proveedor.** Cada llamada envía todo el historial (Gemini:
+  `store=False`).
+- **Tiempo y reintentos.** Tiempo máximo `LLM_TIMEOUT_S` por llamada y hasta
+  `LLM_MAX_RETRIES` reintentos con espera creciente, solo ante errores
+  temporales (demasiadas consultas por minuto, servidor ocupado o caído, red).
+  Una cuota diaria agotada, una clave inválida o una solicitud mal formada no se
+  reintentan. Los reintentos los hace `llm.py`, no los SDK.
+- **Errores.** Todo error del proveedor se convierte en `LLMError` con un mensaje
+  en español sin trazas, por ejemplo: "Se agotó la cuota diaria de la IA; intenta
+  mañana o activa la facturación". Si falta la clave, el error aparece al llamar,
+  no al arrancar la app (NF8).
+- **Registro de tokens (NF4).** Cada llamada deja una línea en el log (proveedor,
+  modelo, tokens de entrada, salida y razonamiento, duración y costo estimado en
+  USD) y se acumula en el cliente (`calls`, `total_cost_usd()`). Nunca se
+  registra la clave ni el contenido de los mensajes.
+
+SDK oficiales: `google-genai` (API Interactions, `client.interactions.create`) y
+`anthropic` (`client.messages.create` con `output_config.format`).
+
+Modelos (precios estándar en USD por millón de tokens, entrada / salida;
+revisados el 2026-11-30 en la documentación oficial):
+
+| Proveedor | Modelo | Precio | Uso |
+| --- | --- | --- | --- |
+| `gemini` | `gemini-3.5-flash-lite` | 0,30 / 2,50 | **Predeterminado.** Desarrollo: el nivel gratuito permite 500 consultas al día. |
+| `gemini` | `gemini-3.8-flash` | 0,75 / 3,75 hasta el 2026-12-31; 1,50 / 7,50 desde 2027 | Opción para la demo si se activa la facturación (el nivel gratuito permite solo 20 consultas al día). |
+| `claude` | `claude-sonnet-5-5` | 2 / 10 | **Predeterminado** con `LLM_PROVIDER=claude` (unos USD 0,45 por sede). |
+
+Para comparar proveedores con la misma pregunta:
+`python -m scripts.probar_llm --proveedor gemini --modelo gemini-3.8-flash`.
 
 ### Agentes
 
 | Agente | Entrada | Salida (validada con Pydantic) |
 | --- | --- | --- |
-| Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza |
+| Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza. Referencia para probarlo: `backend/tests/fixtures/plano_referencia.md` (lectura manual, F3) |
 | Lector de recibos | Texto del PDF (o imagen si no hay texto) | Recibo: mes, totales, energía, demandas, lista de cargos |
 | Asesor | Hallazgos con sus cifras, glosario, reglas de lenguaje | Título, explicación y acción por hallazgo |
 | Revisor de claridad | Textos del asesor + reglas | OK o lista de problemas |
@@ -268,6 +334,56 @@ Base: `/api/v1`. JSON en español. Montos en soles salvo que el campo diga otra
 cosa. Fechas ISO 8601. Errores: `{"error": "mensaje simple"}` con el código HTTP
 adecuado.
 
+Ejemplos completos con las cifras reales de Salaverry, uno por respuesta:
+`specs/ejemplos_api/` (su `README.md` dice de dónde sale cada número y qué
+textos son de ejemplo). Los modelos de respuesta están en
+`backend/app/schemas/`; un campo que no esté en el contrato es error.
+`backend/tests/test_ejemplos_api.py` comprueba que los ejemplos cumplen esta
+sección.
+
+**Números.** Montos en soles enteros (`round_soles`: al entero más cercano, ,5
+sube); `porcentaje`, entero. Un monto anual se calcula con el monto mensual sin
+redondear × 12 y recién después se redondea. Los puntos de la evidencia llevan
+hasta 2 decimales.
+
+**Montos que pueden faltar (`null`).** Solo estos campos:
+
+| Campo | Cuándo es `null` | El frontend muestra |
+| --- | --- | --- |
+| `Hallazgo.soles_mes` | El hallazgo no tiene monto propio (por ejemplo `factor_potencia`, `equipo_apagado`, `limite_contrato`) | "Sin costo directo" |
+| `Accion.ahorro_soles_anio` | No se conoce el ahorro | "Ahorro por estimar" |
+| `Accion.costo` | Nadie lo estimó todavía | "Por cotizar" |
+| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3); con la sede "lista" siempre vienen | — |
+| `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa | Nada (se muestra el estado) |
+
+**Nombres de áreas.** Un área es un medidor general (`reparto_por_area`) o
+"Sin medir". En la API cada área tiene:
+
+- `area`: nombre para mostrar; es lo que ve el gerente;
+- `tablero`: código del tablero como aparece en el plano; `null` en "Sin medir"
+  y en un general que no está en el plano.
+
+Salaverry:
+
+| `tablero` | `area` | Medidor general |
+| --- | --- | --- |
+| `TG-TR2` | Aire acondicionado | `TG-TR2 (TF-AA)` |
+| `TG-TR1` | Tienda | `Llave general TG-TR1` |
+| `TGE-TR1` | Emergencia | `Llave General TGE-TR1` |
+| `null` | Sin medir | — |
+
+Reglas:
+
+- El mapeo de medidor a `tablero` y `area` está en
+  `data/procesado/<sede>/areas.json` (§2) y lo aplica una sola función,
+  `services/areas.py` (`area_for`), al armar la respuesta. Los detectores no
+  cambian: siguen usando el nombre del medidor, también en `datos`.
+- Un general sin mapeo: `area` = nombre del medidor, `tablero` = `null`.
+- No se listan generales con menos de S/ 1 al mes (Salaverry: "Red de
+  emergencia"). "Sin medir" siempre aparece.
+- En la evidencia de un hallazgo, la serie o barra de un área se llama con su
+  `area`.
+
 ### `GET /health`
 
 Comprueba que la API está levantada. Responde `200`:
@@ -284,17 +400,17 @@ Comprueba que la API está levantada. Responde `200`:
     "id": 1,
     "nombre": "Oechsle Salaverry",
     "estado": "lista",
-    "gasto_mensual_promedio": 143800,
-    "recuperable_anio": 15400,
-    "fallas": 5
+    "gasto_mensual_promedio": 143799,
+    "recuperable_anio": 28985,
+    "fallas": 4
   }
 ]
 ```
 
 Ordenado por `recuperable_anio` descendente. `recuperable_anio` = suma de
 `ahorro_soles_anio` de las acciones de la sede (las de ahorro desconocido no
-suman). `fallas` = número de hallazgos de la pantalla "fallas". Los valores del
-ejemplo son ilustrativos.
+suman). `fallas` = número de hallazgos de la pantalla "fallas". Valores reales
+de hoy (sin `banco_condensadores`, B10b).
 
 ### `POST /sedes` (multipart/form-data)
 
@@ -325,25 +441,33 @@ Campos: `nombre` (texto), `consumo` (CSV o ZIP), `plano` (uno o más PDF/PNG/JPG
 
 ```json
 {
-  "total_periodo": 862800,
-  "promedio_mensual": 143800,
+  "total_periodo": 862792,
+  "promedio_mensual": 143799,
   "por_area": [
-    { "area": "Aire acondicionado", "soles_mes": 62500, "porcentaje": 43 },
-    { "area": "Tienda (TG-TR1)", "soles_mes": 39300, "porcentaje": 27 },
-    { "area": "Sin medir", "soles_mes": 23900, "porcentaje": 17 },
-    { "area": "Emergencia (TGE-TR1)", "soles_mes": 18100, "porcentaje": 13 }
+    { "area": "Aire acondicionado", "tablero": "TG-TR2", "soles_mes": 62740, "porcentaje": 44 },
+    { "area": "Tienda", "tablero": "TG-TR1", "soles_mes": 39330, "porcentaje": 27 },
+    { "area": "Sin medir", "tablero": null, "soles_mes": 23665, "porcentaje": 16 },
+    { "area": "Emergencia", "tablero": "TGE-TR1", "soles_mes": 18064, "porcentaje": 13 }
   ],
   "por_mes": [
     { "mes": "2026-04", "electricidad": 35604, "demanda": 49460, "multas": 1355, "otros": 15050, "total": 101469 }
   ],
-  "hallazgos": [ /* objetos Hallazgo con pantalla = "plata" */ ],
+  "hallazgos": [ /* objetos Hallazgo (ver /fallas) */ ],
   "es_estimado": true
 }
 ```
 
+- `por_area`: de `reparto_por_area`, de mayor a menor `soles_mes`; nombres según
+  "Nombres de áreas".
+- `por_mes`: un elemento por recibo (D§5, en soles enteros).
+- `hallazgos`: los de pantalla "plata" **menos `reparto_por_area`** (sus cifras
+  ya son `por_area` y `por_mes`; no se muestra como tarjeta). Mismo orden que
+  `/fallas`.
+
 ### `GET /sedes/{id}/fallas`
 
-Lista de `Hallazgo` ordenada por `soles_mes` descendente:
+Lista de `Hallazgo` ordenada por `soles_mes` descendente; los de `soles_mes`
+`null` van al final:
 
 ```json
 [
@@ -376,6 +500,10 @@ Lista de `Hallazgo` ordenada por `soles_mes` descendente:
 ]
 ```
 
+Orden (CA8.1): por urgencia (`ya` → `este_mes` → `planificar`) y, dentro de
+cada urgencia, por `ahorro_soles_anio` de mayor a menor; las de ahorro
+desconocido (`null`) van al final de su urgencia.
+
 ### `GET /sedes/{id}/evidencia/{hallazgo_id}`
 
 Datos para graficar la prueba de un hallazgo:
@@ -394,6 +522,61 @@ Datos para graficar la prueba de un hallazgo:
 ```
 
 `tipo`: `serie` | `barras` | `recibo` (líneas del recibo) | `plano` (elementos del árbol).
+Todos llevan `tipo`, `titulo` y `fuente`. Lo técnico (kW, kVAr) puede ir en
+`unidad`: es el detalle, no el título de la tarjeta.
+
+- **`serie`** (líneas en el tiempo) y **`barras`** (valores con etiqueta):
+  mismo cuerpo. `unidad` es la de todos los `y`; cada serie tiene `nombre` y
+  `puntos`; `x` es la etiqueta (texto: fecha, mes, hora o nombre), `y` un
+  número (o `null` si falta el dato).
+
+  ```json
+  {
+    "tipo": "barras",
+    "titulo": "Sobre cuánta electricidad te cobraron el uso de la red en el horario caro",
+    "unidad": "kW",
+    "series": [
+      { "nombre": "Cobrado en el recibo", "puntos": [ { "x": "2026-04", "y": 647.0 }, { "x": "2026-05", "y": 647.0 } ] },
+      { "nombre": "Lo máximo que usaste", "puntos": [ { "x": "2026-04", "y": 559.46 }, { "x": "2026-05", "y": 589.44 } ] }
+    ],
+    "fuente": "Recibos de luz, abril a septiembre de 2026"
+  }
+  ```
+
+  (Recortado a abril y mayo; los 6 meses están en
+  `ejemplos_api/evidencia_barras.json`.)
+
+- **`recibo`**: líneas del recibo. `concepto` es el texto original del recibo;
+  `monto_soles`, el monto en soles con IGV (§5).
+
+  ```json
+  {
+    "tipo": "recibo",
+    "titulo": "El cargo por usar la red en el horario caro, en tu recibo",
+    "lineas": [
+      { "mes": "2026-04", "concepto": "VAD - Horas Punta", "monto_soles": 11642.77 },
+      { "mes": "2026-05", "concepto": "VAD - Horas Punta", "monto_soles": 11848.9 }
+    ],
+    "fuente": "Recibos de luz, abril y mayo de 2026"
+  }
+  ```
+
+- **`plano`**: elementos del plano frente a lo medido. `valor_diseno` sale del
+  plano; `valor_medido`, de `consumo_15min` (por ejemplo el máximo de 15
+  minutos), redondeado a 1 decimal (,05 sube); `null` si el elemento no tiene
+  sensor. `unidad` vale para los dos valores.
+
+  ```json
+  {
+    "tipo": "plano",
+    "titulo": "Lo que dice el plano frente a lo máximo que se usó",
+    "elementos": [
+      { "elemento": "Chiller 1", "valor_diseno": 275, "valor_medido": 191.5, "unidad": "kW" },
+      { "elemento": "Chiller 2", "valor_diseno": 275, "valor_medido": 193.9, "unidad": "kW" }
+    ],
+    "fuente": "Plano eléctrico (hoja IE-02) y consumo de Zeia, abril a septiembre de 2026"
+  }
+  ```
 
 ### `GET /sedes/{id}/plano`
 
@@ -401,16 +584,24 @@ Datos para graficar la prueba de un hallazgo:
 {
   "elementos": [
     { "id": "TR-2", "nombre": "Transformador del aire acondicionado", "tipo": "transformador",
-      "padre": null, "potencia_diseno_kw": null, "capacidad_kva": 1250, "certeza": "confirmado" }
+      "padre": null, "potencia_diseno_kw": null, "capacidad_kva": 1250, "capacidad_kvar": null,
+      "certeza": "confirmado" }
   ]
 }
 ```
+
+`capacidad_kva` solo en transformadores y `capacidad_kvar` solo en bancos de
+condensadores (D§3); en los demás, `null`. `certeza`: `confirmado` |
+`a_confirmar` (el plano trae dos cifras distintas o el elemento no se pudo leer
+bien).
 
 ### `POST /sedes/{id}/chat`
 
 ```json
 { "mensaje": "¿Por qué pagué más en septiembre?", "historial": [ { "rol": "usuario", "texto": "..." } ] }
 ```
+
+`rol`: `usuario` | `asistente`.
 
 Respuesta:
 
@@ -442,6 +633,12 @@ Rutas (React Router):
   de `AGENTS.md` (tarea F1b). Reglas fijas: las pantallas de esta sección,
   lenguaje simple, rojo = falla / ámbar = a verificar / verde = ahorro, y el
   monto en soles como lo más visible de cada tarjeta.
+- **Montos que faltan** (§8): si `soles_mes` es `null`, la tarjeta dice
+  **"Sin costo directo"**; si `ahorro_soles_anio` es `null`, **"Ahorro por
+  estimar"**; si `costo` es `null`, **"Por cotizar"**. Nunca se muestra 0, "null"
+  ni un espacio vacío en lugar del monto.
+- **Áreas** (§8): se muestra `area` y, en letra pequeña, `tablero` cuando no es
+  `null`.
 
 ## 10. Glosario para textos al gerente
 
@@ -465,7 +662,9 @@ Rutas (React Router):
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///./sherwatt.db` | Base de datos |
 | `LLM_PROVIDER` | `gemini` | `gemini` o `claude` |
-| `LLM_MODEL` | (según proveedor) | Modelo a usar |
+| `LLM_MODEL` | (vacío) | Modelo a usar; vacío = `gemini-3.5-flash-lite` o `claude-sonnet-5-5` según el proveedor (§7) |
+| `LLM_TIMEOUT_S` | `120` | Segundos máximos de espera por llamada a la IA |
+| `LLM_MAX_RETRIES` | `2` | Reintentos ante errores temporales de la IA |
 | `GEMINI_API_KEY` | — | Clave de Gemini |
 | `ANTHROPIC_API_KEY` | — | Clave de Claude |
 | `TIPO_CAMBIO` | `3.45` | S/ por USD |

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 6,
+    "detector": "noches_anomalas",
+    "titulo": "Algunas noches la tienda cerrada gasta como si estuviera abierta",
+    "explicacion": "En 28 noches la tienda cerrada usó más del doble de lo normal. La peor fue la del 18 de mayo. Si cada noche quedara como las mejores, ahorrarías hasta S/ 2 415 al mes.",
+    "soles_mes": 2415,
+    "certeza": "confirmado",
+    "nota_certeza": "El ahorro es el máximo posible: supone que cada noche quede como las mejores (unos 7 kW). Desde julio ya pasa en 1 de cada 3 noches.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/6"
+  },
+  {
+    "id": 8,
+    "detector": "cobro_vad",
+    "titulo": "Te cobraron el uso de la red sobre más electricidad de la que usaste",
+    "explicacion": "En abril y mayo el cargo por usar la red de la distribuidora se calculó sobre más de lo que usaste en el horario caro. Te cobraron de más unos S/ 2 629 en total.",
+    "soles_mes": 1315,
+    "certeza": "probable",
+    "nota_certeza": "A verificar con el proveedor.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/8"
+  },
+  {
+    "id": 5,
+    "detector": "equipo_apagado",
+    "titulo": "Un equipo de frío estuvo apagado 14 días en horario de tienda",
+    "explicacion": "El equipo de frío número 2 no funcionó 14 días con la tienda abierta: 3 días de mayo y 11 de agosto. El otro equipo tuvo que trabajar solo.",
+    "soles_mes": null,
+    "certeza": "confirmado",
+    "nota_certeza": null,
+    "evidencia_url": "/api/v1/sedes/1/evidencia/5"
+  },
+  {
+    "id": 7,
+    "detector": "limite_contrato",
+    "titulo": "Estás muy cerca del límite de electricidad de tu contrato",
+    "explicacion": "En junio y septiembre usaste casi todo lo que permite tu contrato (hasta 98,6 %). Si lo pasas, el proveedor puede cobrarte más.",
+    "soles_mes": null,
+    "certeza": "confirmado",
+    "nota_certeza": null,
+    "evidencia_url": "/api/v1/sedes/1/evidencia/7"
+  }
+]

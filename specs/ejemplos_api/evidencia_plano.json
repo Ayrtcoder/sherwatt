@@ -1,0 +1,25 @@
+{
+  "tipo": "plano",
+  "titulo": "Lo que dice el plano frente a lo máximo que se usó",
+  "elementos": [
+    {
+      "elemento": "Aire acondicionado (TG-TR2)",
+      "valor_diseno": 1005.47,
+      "valor_medido": 393.9,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Chiller 1",
+      "valor_diseno": 275,
+      "valor_medido": 191.5,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Chiller 2",
+      "valor_diseno": 275,
+      "valor_medido": 193.9,
+      "unidad": "kW"
+    }
+  ],
+  "fuente": "Plano eléctrico (hoja IE-02) y consumo de Zeia, abril a septiembre de 2026"
+}

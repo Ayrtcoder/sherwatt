@@ -1,0 +1,1022 @@
+[
+  {
+    "mes": "2026-04",
+    "proveedor": "Kallpa",
+    "potencia_contratada_punta_kw": 686.0,
+    "potencia_contratada_fuera_punta_kw": 686.0,
+    "demanda_max_punta_kw": 559.46,
+    "demanda_max_fuera_punta_kw": 614.91,
+    "demanda_coincidente_kw": 536.0,
+    "demanda_coincidente_ts": "2026-04-14T19:00:00",
+    "energia_mwh": 226.64,
+    "energia_punta_mwh": 48.433,
+    "energia_fuera_punta_mwh": 178.203,
+    "precio_energia_usd_mwh": 38.59,
+    "cargos": [
+      {
+        "concepto": "Energía Horas Punta (HP)",
+        "categoria": "energia",
+        "cantidad": 48.433,
+        "unidad": "MWh",
+        "precio_unitario": 38.59,
+        "monto": 1869.03,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "categoria": "energia",
+        "cantidad": 178.203,
+        "unidad": "MWh",
+        "precio_unitario": 38.59,
+        "monto": 6876.85,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Potencia HP",
+        "categoria": "demanda",
+        "cantidad": 536.0,
+        "unidad": "kW",
+        "precio_unitario": 6.06,
+        "monto": 3248.16,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Principal",
+        "categoria": "demanda",
+        "cantidad": 536.0,
+        "unidad": "kW",
+        "precio_unitario": 37.945,
+        "monto": 20338.52,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 647.0,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 9866.75,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Fuera de Punta",
+        "categoria": "demanda",
+        "cantidad": 32.2,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 504.25,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 23572.7,
+        "unidad": "kVArh",
+        "precio_unitario": null,
+        "monto": 1147.99,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD15",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 289.36,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD6",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 4905.49,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 13.54,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Mantenimiento",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 74.83,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 1520.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "FOSE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2035.31,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "LER",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2493.0,
+        "moneda": "PEN",
+        "lleva_igv": false
+      },
+      {
+        "concepto": "FISE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2126.53,
+        "moneda": "PEN",
+        "lleva_igv": false
+      }
+    ],
+    "subtotal_usd": 11994.04,
+    "subtotal_peajes_pen": 38660.73,
+    "total_usd": 14152.97,
+    "total_pen": 52640.85
+  },
+  {
+    "mes": "2026-05",
+    "proveedor": "Kallpa",
+    "potencia_contratada_punta_kw": 686.0,
+    "potencia_contratada_fuera_punta_kw": 686.0,
+    "demanda_max_punta_kw": 589.44,
+    "demanda_max_fuera_punta_kw": 644.48,
+    "demanda_coincidente_kw": 552.0,
+    "demanda_coincidente_ts": "2026-05-06T18:45:00",
+    "energia_mwh": 242.0,
+    "energia_punta_mwh": 52.603,
+    "energia_fuera_punta_mwh": 189.393,
+    "precio_energia_usd_mwh": 39.15,
+    "cargos": [
+      {
+        "concepto": "Energía Horas Punta (HP)",
+        "categoria": "energia",
+        "cantidad": 52.603,
+        "unidad": "MWh",
+        "precio_unitario": 39.15,
+        "monto": 2059.41,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "categoria": "energia",
+        "cantidad": 189.393,
+        "unidad": "MWh",
+        "precio_unitario": 39.15,
+        "monto": 7414.74,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Potencia HP",
+        "categoria": "demanda",
+        "cantidad": 552.0,
+        "unidad": "kW",
+        "precio_unitario": 6.51,
+        "monto": 3593.52,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Principal",
+        "categoria": "demanda",
+        "cantidad": 552.0,
+        "unidad": "kW",
+        "precio_unitario": 37.726,
+        "monto": 20824.75,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 647.0,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 10041.44,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Fuera de Punta",
+        "categoria": "demanda",
+        "cantidad": 32.2,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 512.95,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 24657.71,
+        "unidad": "kVArh",
+        "precio_unitario": null,
+        "monto": 1213.16,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD15",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 442.71,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD6",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 8562.96,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 13.32,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Mantenimiento",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 73.6,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 1600.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "FOSE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2068.93,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "LER",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2661.96,
+        "moneda": "PEN",
+        "lleva_igv": false
+      },
+      {
+        "concepto": "FISE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2151.34,
+        "moneda": "PEN",
+        "lleva_igv": false
+      }
+    ],
+    "subtotal_usd": 13067.67,
+    "subtotal_peajes_pen": 43284.89,
+    "total_usd": 15419.85,
+    "total_pen": 58330.81
+  },
+  {
+    "mes": "2026-06",
+    "proveedor": "Kallpa",
+    "potencia_contratada_punta_kw": 686.0,
+    "potencia_contratada_fuera_punta_kw": 686.0,
+    "demanda_max_punta_kw": 591.91,
+    "demanda_max_fuera_punta_kw": 667.9,
+    "demanda_coincidente_kw": 541.0,
+    "demanda_coincidente_ts": "2026-06-15T18:45:00",
+    "energia_mwh": 240.29,
+    "energia_punta_mwh": 52.467,
+    "energia_fuera_punta_mwh": 187.827,
+    "precio_energia_usd_mwh": 39.2,
+    "cargos": [
+      {
+        "concepto": "Energía Horas Punta (HP)",
+        "categoria": "energia",
+        "cantidad": 52.467,
+        "unidad": "MWh",
+        "precio_unitario": 39.2,
+        "monto": 2056.71,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "categoria": "energia",
+        "cantidad": 187.827,
+        "unidad": "MWh",
+        "precio_unitario": 39.2,
+        "monto": 7362.82,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Potencia HP",
+        "categoria": "demanda",
+        "cantidad": 541.0,
+        "unidad": "kW",
+        "precio_unitario": 6.53,
+        "monto": 3532.73,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Principal",
+        "categoria": "demanda",
+        "cantidad": 541.0,
+        "unidad": "kW",
+        "precio_unitario": 37.787,
+        "monto": 20442.77,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 607.8,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 9445.21,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Fuera de Punta",
+        "categoria": "demanda",
+        "cantidad": 0.0,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 0.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 26282.25,
+        "unidad": "kVArh",
+        "precio_unitario": null,
+        "monto": 1293.09,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD15",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 444.81,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD6",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 8317.17,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 13.07,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Mantenimiento",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 72.25,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 1600.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "FOSE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2020.81,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "LER",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2643.23,
+        "moneda": "PEN",
+        "lleva_igv": false
+      },
+      {
+        "concepto": "FISE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2103.53,
+        "moneda": "PEN",
+        "lleva_igv": false
+      }
+    ],
+    "subtotal_usd": 12952.26,
+    "subtotal_peajes_pen": 41628.37,
+    "total_usd": 15283.67,
+    "total_pen": 56252.8
+  },
+  {
+    "mes": "2026-07",
+    "proveedor": "Kallpa",
+    "potencia_contratada_punta_kw": 686.0,
+    "potencia_contratada_fuera_punta_kw": 686.0,
+    "demanda_max_punta_kw": 610.39,
+    "demanda_max_fuera_punta_kw": 644.48,
+    "demanda_coincidente_kw": 601.0,
+    "demanda_coincidente_ts": "2026-07-03T18:45:00",
+    "energia_mwh": 228.4,
+    "energia_punta_mwh": 50.307,
+    "energia_fuera_punta_mwh": 178.089,
+    "precio_energia_usd_mwh": 103.85,
+    "cargos": [
+      {
+        "concepto": "Energía Horas Punta (HP)",
+        "categoria": "energia",
+        "cantidad": 50.307,
+        "unidad": "MWh",
+        "precio_unitario": 103.85,
+        "monto": 6286.73,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "categoria": "energia",
+        "cantidad": 178.089,
+        "unidad": "MWh",
+        "precio_unitario": 103.85,
+        "monto": 18192.38,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Potencia HP",
+        "categoria": "demanda",
+        "cantidad": 601.0,
+        "unidad": "kW",
+        "precio_unitario": 6.56,
+        "monto": 3942.56,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Principal",
+        "categoria": "demanda",
+        "cantidad": 601.0,
+        "unidad": "kW",
+        "precio_unitario": 37.787,
+        "monto": 22709.99,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 596.8,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 9178.78,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Fuera de Punta",
+        "categoria": "demanda",
+        "cantidad": 67.6,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 1067.4,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 23189.05,
+        "unidad": "kVArh",
+        "precio_unitario": null,
+        "monto": 1108.44,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD15",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 422.78,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD6",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 7905.33,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 13.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Mantenimiento",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 71.87,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 1880.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "FOSE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 3316.23,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "LER",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2512.36,
+        "moneda": "PEN",
+        "lleva_igv": false
+      },
+      {
+        "concepto": "FISE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 3439.42,
+        "moneda": "PEN",
+        "lleva_igv": false
+      }
+    ],
+    "subtotal_usd": 28421.67,
+    "subtotal_peajes_pen": 44357.59,
+    "total_usd": 33537.57,
+    "total_pen": 62206.89
+  },
+  {
+    "mes": "2026-08",
+    "proveedor": "Kallpa",
+    "potencia_contratada_punta_kw": 686.0,
+    "potencia_contratada_fuera_punta_kw": 686.0,
+    "demanda_max_punta_kw": 580.4,
+    "demanda_max_fuera_punta_kw": 628.87,
+    "demanda_coincidente_kw": 546.0,
+    "demanda_coincidente_ts": "2026-08-26T19:00:00",
+    "energia_mwh": 219.38,
+    "energia_punta_mwh": 51.223,
+    "energia_fuera_punta_mwh": 168.156,
+    "precio_energia_usd_mwh": 110.67,
+    "cargos": [
+      {
+        "concepto": "Energía Horas Punta (HP)",
+        "categoria": "energia",
+        "cantidad": 51.223,
+        "unidad": "MWh",
+        "precio_unitario": 110.67,
+        "monto": 6299.11,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "categoria": "energia",
+        "cantidad": 168.156,
+        "unidad": "MWh",
+        "precio_unitario": 110.67,
+        "monto": 17871.13,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Potencia HP",
+        "categoria": "demanda",
+        "cantidad": 546.0,
+        "unidad": "kW",
+        "precio_unitario": 6.62,
+        "monto": 3614.52,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Principal",
+        "categoria": "demanda",
+        "cantidad": 546.0,
+        "unidad": "kW",
+        "precio_unitario": 35.533,
+        "monto": 19401.02,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 596.8,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 9220.56,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Fuera de Punta",
+        "categoria": "demanda",
+        "cantidad": 67.6,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 1072.14,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 16875.05,
+        "unidad": "kVArh",
+        "precio_unitario": null,
+        "monto": 801.56,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD15",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 406.09,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD6",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 7593.2,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 13.2,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Mantenimiento",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 72.97,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2080.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "FOSE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 3040.9,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "LER",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2413.17,
+        "moneda": "PEN",
+        "lleva_igv": false
+      },
+      {
+        "concepto": "FISE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 3180.34,
+        "moneda": "PEN",
+        "lleva_igv": false
+      }
+    ],
+    "subtotal_usd": 27784.76,
+    "subtotal_peajes_pen": 40660.74,
+    "total_usd": 32786.02,
+    "total_pen": 57161.44
+  },
+  {
+    "mes": "2026-09",
+    "proveedor": "Kallpa",
+    "potencia_contratada_punta_kw": 686.0,
+    "potencia_contratada_fuera_punta_kw": 686.0,
+    "demanda_max_punta_kw": 577.12,
+    "demanda_max_fuera_punta_kw": 676.52,
+    "demanda_coincidente_kw": 534.0,
+    "demanda_coincidente_ts": "2026-09-15T19:00:00",
+    "energia_mwh": 213.57,
+    "energia_punta_mwh": 54.159,
+    "energia_fuera_punta_mwh": 159.406,
+    "precio_energia_usd_mwh": 127.52,
+    "cargos": [
+      {
+        "concepto": "Energía Horas Punta (HP)",
+        "categoria": "energia",
+        "cantidad": 54.159,
+        "unidad": "MWh",
+        "precio_unitario": 127.52,
+        "monto": 9102.5,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "categoria": "energia",
+        "cantidad": 159.406,
+        "unidad": "MWh",
+        "precio_unitario": 127.52,
+        "monto": 20665.7,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Potencia HP",
+        "categoria": "demanda",
+        "cantidad": 534.0,
+        "unidad": "kW",
+        "precio_unitario": 6.48,
+        "monto": 3460.32,
+        "moneda": "USD",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Principal",
+        "categoria": "demanda",
+        "cantidad": 534.0,
+        "unidad": "kW",
+        "precio_unitario": 35.291,
+        "monto": 18845.39,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 596.6,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 9223.44,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Fuera de Punta",
+        "categoria": "demanda",
+        "cantidad": 58.0,
+        "unidad": "kW",
+        "precio_unitario": null,
+        "monto": 920.46,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 20549.98,
+        "unidad": "kVArh",
+        "precio_unitario": null,
+        "monto": 976.12,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD15",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 395.33,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "AD6",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 7392.02,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 13.29,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Mantenimiento",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 73.46,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2200.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "FOSE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 3499.03,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "LER",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 2349.22,
+        "moneda": "PEN",
+        "lleva_igv": false
+      },
+      {
+        "concepto": "FISE",
+        "categoria": "otros",
+        "cantidad": null,
+        "unidad": null,
+        "precio_unitario": null,
+        "monto": 3629.75,
+        "moneda": "PEN",
+        "lleva_igv": false
+      }
+    ],
+    "subtotal_usd": 33228.52,
+    "subtotal_peajes_pen": 40039.51,
+    "total_usd": 39209.65,
+    "total_pen": 57354.45
+  }
+]

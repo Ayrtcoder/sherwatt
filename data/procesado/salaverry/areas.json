@@ -1,0 +1,17 @@
+[
+  {
+    "medidor": "TG-TR2 (TF-AA)",
+    "tablero": "TG-TR2",
+    "area": "Aire acondicionado"
+  },
+  {
+    "medidor": "Llave general TG-TR1",
+    "tablero": "TG-TR1",
+    "area": "Tienda"
+  },
+  {
+    "medidor": "Llave General TGE-TR1",
+    "tablero": "TGE-TR1",
+    "area": "Emergencia"
+  }
+]

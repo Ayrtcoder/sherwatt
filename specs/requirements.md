@@ -101,7 +101,8 @@ tolerancia indicada.
   cobro (electricidad, cargos por demanda, multas y otros), por mes.
 - Indica que el reparto por área es estimado.
 - **CA6.1:** en Salaverry, reparto de los 6 meses (±2 puntos): aire acondicionado
-  43 %, tienda (TG-TR1) 27 %, sin medir 17 %, emergencia (TGE-TR1) 13 %.
+  43,63 % (S/ 62 740 al mes), tienda (TG-TR1) 27,35 % (S/ 39 330), sin medir
+  16,46 % (S/ 23 665), emergencia (TGE-TR1) 12,56 % (S/ 18 064).
 - **CA6.2:** recibo total de septiembre: unos S/ 192 600 (±1 %).
 
 ### R7. Pantalla "Lo que está fallando" (H4)
@@ -136,8 +137,11 @@ tolerancia indicada.
 - Acciones derivadas de los hallazgos, cada una con: qué hacer, quién lo hace,
   costo estimado (o "por cotizar"), ahorro estimado en S/ y urgencia
   (ya / este mes / planificar).
-- **CA8.1:** en Salaverry, la primera acción por urgencia es revisar el banco de
-  condensadores del aire acondicionado.
+- **CA8.1:** las acciones se ordenan por urgencia y, dentro de cada urgencia,
+  por ahorro anual (las de ahorro desconocido al final). En Salaverry, las dos
+  primeras son revisar qué queda prendido con la tienda cerrada (hasta unos
+  S/ 29 000 al año) y revisar el equipo que evita la multa (unos S/ 15 400 al
+  año).
 - **CA8.2:** ninguna acción usa siglas sin explicar en su título.
 - **CA8.3:** en Salaverry aparece la acción de probar con un solo equipo de frío
   (chiller) en horas de poca carga: los dos funcionan juntos el 82 % del

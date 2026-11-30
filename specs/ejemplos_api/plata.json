@@ -1,0 +1,113 @@
+{
+  "total_periodo": 862792,
+  "promedio_mensual": 143799,
+  "por_area": [
+    {
+      "area": "Aire acondicionado",
+      "tablero": "TG-TR2",
+      "soles_mes": 62740,
+      "porcentaje": 44
+    },
+    {
+      "area": "Tienda",
+      "tablero": "TG-TR1",
+      "soles_mes": 39330,
+      "porcentaje": 27
+    },
+    {
+      "area": "Sin medir",
+      "tablero": null,
+      "soles_mes": 23665,
+      "porcentaje": 16
+    },
+    {
+      "area": "Emergencia",
+      "tablero": "TGE-TR1",
+      "soles_mes": 18064,
+      "porcentaje": 13
+    }
+  ],
+  "por_mes": [
+    {
+      "mes": "2026-04",
+      "electricidad": 35604,
+      "demanda": 49460,
+      "multas": 1355,
+      "otros": 15050,
+      "total": 101469
+    },
+    {
+      "mes": "2026-05",
+      "electricidad": 38569,
+      "demanda": 51657,
+      "multas": 1432,
+      "otros": 19871,
+      "total": 111529
+    },
+    {
+      "mes": "2026-06",
+      "electricidad": 38347,
+      "demanda": 49650,
+      "multas": 1526,
+      "otros": 19458,
+      "total": 108981
+    },
+    {
+      "mes": "2026-07",
+      "electricidad": 99654,
+      "demanda": 54938,
+      "multas": 1308,
+      "otros": 22012,
+      "total": 177912
+    },
+    {
+      "mes": "2026-08",
+      "electricidad": 98397,
+      "demanda": 49753,
+      "multas": 946,
+      "otros": 21177,
+      "total": 170273
+    },
+    {
+      "mes": "2026-09",
+      "electricidad": 121186,
+      "demanda": 48294,
+      "multas": 1152,
+      "otros": 21996,
+      "total": 192628
+    }
+  ],
+  "hallazgos": [
+    {
+      "id": 2,
+      "detector": "precio_energia",
+      "titulo": "Desde julio pagas casi el triple por cada unidad de electricidad",
+      "explicacion": "Entre abril y junio cada unidad de electricidad costaba unos 39 dólares. Desde julio cuesta entre 104 y 128. Solo por esa subida pagas unos S/ 67 108 más al mes.",
+      "soles_mes": 67108,
+      "certeza": "confirmado",
+      "nota_certeza": null,
+      "evidencia_url": "/api/v1/sedes/1/evidencia/2"
+    },
+    {
+      "id": 3,
+      "detector": "causa_horario_caro",
+      "titulo": "El aire acondicionado causa casi la mitad del cobro del horario caro",
+      "explicacion": "Entre 6 y 11 p.m. la electricidad que usas a la vez cuesta más. El aire acondicionado pone casi la mitad de ese uso, y eso equivale a unos S/ 23 955 al mes.",
+      "soles_mes": 23955,
+      "certeza": "confirmado",
+      "nota_certeza": null,
+      "evidencia_url": "/api/v1/sedes/1/evidencia/3"
+    },
+    {
+      "id": 4,
+      "detector": "factor_potencia",
+      "titulo": "Varios equipos desperdician electricidad",
+      "explicacion": "El aire acondicionado y algunos tableros aprovechan mal la electricidad que reciben. Ese desperdicio es lo que genera la multa del recibo.",
+      "soles_mes": null,
+      "certeza": "confirmado",
+      "nota_certeza": null,
+      "evidencia_url": "/api/v1/sedes/1/evidencia/4"
+    }
+  ],
+  "es_estimado": true
+}
