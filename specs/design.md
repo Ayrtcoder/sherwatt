@@ -210,6 +210,14 @@ Base: `/api/v1`. JSON en español. Montos en soles salvo que el campo diga otra
 cosa. Fechas ISO 8601. Errores: `{"error": "mensaje simple"}` con el código HTTP
 adecuado.
 
+### `GET /health`
+
+Comprueba que la API está levantada. Responde `200`:
+
+```json
+{ "estado": "ok" }
+```
+
 ### `GET /sedes`
 
 ```json
@@ -404,7 +412,11 @@ Rutas (React Router):
 | `ANTHROPIC_API_KEY` | — | Clave de Claude |
 | `TIPO_CAMBIO` | `3.45` | S/ por USD |
 | `DATA_DIR` | `../data` | Carpeta de datos procesados y crudos |
-| `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido |
+| `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido (varios, separados por coma) |
+
+`LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
+ellas vacías (NF8). Si `DATA_DIR` es una ruta relativa, se resuelve respecto a la
+carpeta `backend/`, no a la carpeta desde donde se ejecuta el comando.
 
 Frontend (`frontend/.env`): `VITE_API_URL=http://localhost:8000/api/v1`,
 `VITE_USE_MOCK=true`.
