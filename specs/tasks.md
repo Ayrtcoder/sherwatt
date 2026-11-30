@@ -1,0 +1,134 @@
+# Tareas — Sherwatt
+
+Una tarea a la vez. Al terminarla: pruebas pasando, linter limpio y `- [x]`.
+Cada tarea cita los requisitos (`R`, `CA`, `NF`) y la sección del diseño (`D§`).
+
+Corte de funciones: **martes 1 de diciembre en la noche**. El miércoles 2 solo
+video, láminas y entrega (hasta las 4:00 p.m.).
+
+## Compartidas (los dos, domingo)
+
+- [ ] **S1. Repositorio base.** Repo público con licencia MIT, `AGENTS.md`,
+  `CLAUDE.md`, `specs/`, `.gitignore` (`.env`, `*.db`, `data/crudo/`,
+  `node_modules/`, `.venv/`), `.env.example`, carpetas `backend/`, `frontend/`,
+  `data/procesado/`, `data/crudo/`. Ramas `backend` y `frontend`.
+- [ ] **S2. Revisar juntos el contrato de la API** (D§8) y acordar cambios antes
+  de programar.
+
+## Backend (Ayrthon, con Claude Code)
+
+### Domingo noche
+
+- [ ] **B1. Esqueleto FastAPI.** `app/main.py`, `config.py` (pydantic-settings,
+  variables de D§11), `db.py` (SQLModel, WAL en SQLite), CORS, prefijo
+  `/api/v1`, `GET /health`. *NF6, NF7. D§1, D§11.*
+- [ ] **B2. Modelos de datos.** Tablas de D§3 con SQLModel e índice de
+  `consumo_15min`. Script que crea las tablas. *D§3.*
+- [ ] **B3. Ingesta y limpieza del consumo.** `ingestion/`: leer CSV o ZIP por
+  partes, duplicados, unidades, medidores duplicados, jerarquía, promedios de 15
+  minutos, horarios de la sede. Pruebas con el recorte de `tests/fixtures/`.
+  *R5, CA5.1, CA5.2. D§4.*
+- [ ] **B4. Datos procesados de Salaverry.** Correr B3 sobre el CSV completo y
+  guardar `data/procesado/salaverry/consumo_15min.csv.gz` (≈ 3,6 MB) y
+  `medidores.json`. *NF8.*
+
+### Lunes
+
+- [ ] **B5. Facturación.** `billing/`: total en soles, valor del kW en horario
+  caro, validación de suma de cargos. *R4, CA6.2. D§5.*
+- [ ] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
+  salida estructurada con Pydantic y registro de tokens. *NF4, NF7. D§7.*
+- [ ] **B7. Lector de recibos.** Prompt + agente + validación; guarda
+  `recibos.json`. Probar con los 6 recibos. *R4, CA4.1, CA4.2. D§7.*
+- [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
+  vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
+  resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
+- [ ] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
+  `causa_horario_caro`, `factor_potencia` + registro. *R6, CA4.3, CA6.1, NF9. D§6.*
+- [ ] **B10. Detectores de fallas.** `banco_condensadores`, `equipo_apagado`,
+  `noches_anomalas`, `limite_contrato`, `cobro_vad`. *R7, CA7.1–CA7.5. D§6.*
+- [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
+  `sin_medir`, `calidad_datos`. *R8, CA8.3. D§6.*
+- [ ] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
+  Salaverry desde `data/procesado/salaverry/` sin llamar a la IA (usa los JSON
+  guardados) y corre los detectores. *NF5, NF8.*
+- [ ] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
+  `/fallas`, `/acciones`, `/evidencia/{id}`, `/plano`, exactamente como D§8.
+  *R1, R6, R7, R8. D§8.*
+
+### Martes (hasta el corte)
+
+- [ ] **B14. Asesor y revisor de claridad.** Redactan títulos, explicaciones y
+  acciones a partir de los hallazgos; máximo 2 vueltas de revisión. *R10,
+  CA8.2, CA10.1. D§7, D§10.*
+- [ ] **B15. Pipeline y "agregar sede".** `POST /sedes` con archivos, procesamiento
+  en segundo plano por etapas, uso de caché, errores en lenguaje simple.
+  *R2, CA2.1, CA2.2. D§2.*
+- [ ] **B16. Chat.** Herramientas de D§7 + `POST /sedes/{id}/chat`. *R9, CA9.1,
+  CA9.2.*
+- [ ] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
+  (`LLM_PROVIDER`). Revisar costos (NF4) y tiempos (NF3).
+- [ ] **B18 (si sobra tiempo). Plano en DWG.** Convertir a DXF y extraer textos.
+  *CA3.3.*
+
+## Frontend (compañero, con Codex)
+
+### Domingo noche
+
+- [ ] **F1. Esqueleto.** Vite + React + TypeScript estricto + Tailwind + shadcn/ui
+  + React Router + TanStack Query; rutas de D§9; layout con la marca Sherwatt.
+- [ ] **F1b. Estilo visual de Sherwatt.** Definir y aplicar la identidad:
+  - completar la sección "Estilo visual" de `AGENTS.md` (colores, tipografía,
+    tarjetas, uso de colores con significado, tono "detective");
+  - configurar el tema de Tailwind/shadcn con esos valores (variables CSS);
+  - crear los componentes base que usan todas las pantallas: `Layout` (barra
+    superior con logo y nombre), `MontoSoles` (número grande en S/),
+    `EtiquetaCerteza` (confirmado / a verificar), `Tarjeta`, `EstadoCarga`,
+    `EstadoError`, `EstadoVacio`;
+  - una página `/estilo` (solo en desarrollo) que muestre todos los componentes
+    para revisarlos de un vistazo;
+  - mostrarle `/estilo` a Ayrthon (5 minutos) antes de empezar las pantallas.
+  El estilo lo decide el responsable del frontend; puede pasarle a Codex bocetos
+  o referencias como imagen, indicando qué tomar de cada una.
+  *R10, NF1. D§9, D§10.*
+- [ ] **F2. Tipos y cliente de API.** `src/types/` según D§8; `src/api/` con
+  `VITE_USE_MOCK`; ejemplos en `src/api/mocks/` con las cifras de Salaverry.
+  Los mocks permiten simular, con una opción fácil de cambiar: espera de 1–2 s
+  (cargando), respuesta de error, sede sin fallas (vacío) y sede en estado
+  "procesando" en cada etapa. *D§8, D§9.*
+- [ ] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
+  transformadores y bancos de condensadores (apoya a B8).
+
+### Lunes
+
+- [ ] **F4. Mis sedes.** Lista ordenada por plata recuperable, estados y botón
+  "Agregar sede". *R1.*
+- [ ] **F5. "¿En qué se va tu plata?"** Gasto por área, gráfico mensual por tipo de
+  cobro, aviso de "estimado". *R6.*
+- [ ] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
+  certeza y botón de evidencia ("pistas") que abre `EvidenciaModal`. *R7.*
+- [ ] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
+  ahorro. *R8.*
+
+### Martes (hasta el corte)
+
+- [ ] **F8. Agregar sede.** Formulario de subida y avance por etapas. *R2.*
+- [ ] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
+- [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
+  pantalla con Salaverry.
+- [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
+  soles, estados de carga, error y vacío. *R10, NF1.*
+- [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.
+
+## Entrega (miércoles 2, hasta las 4:00 p.m.)
+
+- [ ] **E1. README.** Qué es Sherwatt, cómo correrlo (incluye `cargar_demo`),
+  qué hace cada agente, con qué se construyó (Claude Code, Codex, SDD) y por qué
+  la solución necesita agentes.
+- [ ] **E2. Video de 1 minuto.** Problema → la sede → plata → fallas → qué hacer →
+  pregunta en el chat.
+- [ ] **E3. Láminas (máximo 7, PDF).** Problema · datos cruzados · hallazgos ·
+  solución y agentes · demo · impacto y escalabilidad · equipo y siguiente paso.
+- [ ] **E4. Revisión final del repositorio.** Sin secretos, pruebas pasando,
+  `cargar_demo` funciona en una computadora limpia.
+- [ ] **E5. Entregar** en la página "Mi equipo".

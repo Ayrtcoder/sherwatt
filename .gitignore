@@ -1,0 +1,29 @@
+# Secretos
+.env
+**/.env
+!.env.example
+
+# Base de datos local (se genera con scripts.cargar_demo)
+*.db
+*.db-wal
+*.db-shm
+
+# Datos crudos (pesados; se comparten por Drive)
+data/crudo/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

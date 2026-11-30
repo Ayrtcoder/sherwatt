@@ -1,0 +1,431 @@
+# Diseño — Sherwatt
+
+Cómo se construye lo que pide `requirements.md`. Si una tarea obliga a cambiar
+este archivo, se cambia primero aquí y después el código.
+
+## 1. Arquitectura
+
+```
+Navegador (React)
+   │  HTTP JSON  /api/v1/...
+   ▼
+FastAPI (backend/app/api)          ← rutas delgadas, sin lógica
+   │
+   ▼
+Servicios (backend/app/services)
+   ├─ ingestion/   CSV de Zeia → consumo cada 15 min (Python)
+   ├─ agents/      lector de plano, lector de recibos, asesor, revisor, chat (IA)
+   ├─ billing/     valor de cada kW, tipo de cambio, IGV (Python)
+   ├─ detectors/   un detector por archivo, todos con la misma interfaz (Python)
+   └─ pipeline.py  orquesta el procesamiento de una sede
+   │
+   ▼
+Base de datos (SQLModel)  ← SQLite en el prototipo; PostgreSQL en producción
+data/procesado/<sede>/    ← resultados de los lectores de IA (caché, va al repo)
+```
+
+Principio central: **la IA lee y explica; Python calcula.**
+
+## 2. Procesamiento de una sede (pipeline)
+
+Se dispara al crear una sede (`POST /sedes`) y corre en segundo plano
+(`BackgroundTasks` de FastAPI en el prototipo). Cada etapa actualiza
+`sedes.estado` y `sedes.etapa` para que el frontend muestre el avance.
+
+1. **Consumo** (`ingestion/`): descomprimir si es ZIP → leer CSV por partes →
+   limpiar (sección 4) → guardar en `consumo_15min`.
+2. **Plano** (`agents/plan_reader.py`): PDF/imagen → páginas a imagen → el agente
+   devuelve un árbol (JSON validado con Pydantic) → guardar en `equipos` y en
+   `data/procesado/<sede>/plano.json` → vincular equipos con medidores.
+3. **Recibos** (`agents/bill_reader.py`): PDF → texto (o imagen si es escaneado)
+   → el agente devuelve los cargos (JSON validado) → `billing/` valida que sumen
+   el total → guardar en `recibos` y `cargos_recibo`, y en
+   `data/procesado/<sede>/recibos.json`.
+4. **Análisis** (`detectors/`): correr todos los detectores registrados →
+   guardar `hallazgos` y `acciones`.
+5. **Textos** (`agents/advisor.py` + `agents/clarity_reviewer.py`): el asesor
+   redacta títulos y explicaciones a partir de los hallazgos (sin cambiar
+   números); el revisor los valida (máximo 2 vueltas) → guardar.
+6. `sedes.estado = "lista"`.
+
+Si una etapa falla, `sedes.estado = "error"` y `sedes.error` guarda un mensaje
+en lenguaje simple. Si existe caché en `data/procesado/<sede>/`, las etapas 2 y
+3 la usan y no llaman a la IA.
+
+**Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
+Celery) y los archivos a un almacenamiento de objetos. La interfaz de
+`pipeline.py` no cambia.
+
+## 3. Modelo de datos
+
+Nombres de tablas y columnas en español (son conceptos del negocio); el código
+Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
+
+| Tabla | Columnas principales |
+| --- | --- |
+| `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN") |
+| `medidores` | `sede_id`, `nombre` (como en el CSV), `tablero` (columna Tablero del CSV), `unidad_original` (MW/kW), `duplicado_de` (id o null) |
+| `equipos` | `sede_id`, `nombre`, `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
+| `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
+| `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
+| `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto`, `moneda` (USD/PEN), `incluye_igv` (bool) |
+| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
+| `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar) |
+
+Índice obligatorio: `consumo_15min (sede_id, medidor_id, ts)`.
+
+El motor se configura solo con `DATABASE_URL`. Nada de SQL específico de SQLite.
+En SQLite se activa el modo WAL al conectar.
+
+## 4. Limpieza del consumo (formato de exportación de Zeia)
+
+Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
+`Potencia activa total`, `Potencia reactiva total`,
+`Consumo de energía activa hacia adelante`,
+`Consumo de energía reactiva hacia adelante`.
+
+1. Leer por partes (`chunksize`) solo esas columnas; `Tablero` y `Punto de
+   Medicion` como categorías.
+2. `ts = Fecha + Hora`. Eliminar filas duplicadas por (`Punto de Medicion`, `ts`).
+3. **Unidades:** por medidor, si el máximo de la potencia activa es < 5, la
+   unidad es MW → potencia ×1000 a kW. La potencia reactiva de esos medidores
+   ya viene en kVAr; la de los medidores en kW viene en VAr → ÷1000.
+   (Regla verificada con Salaverry; registrar en `medidores.unidad_original`.)
+4. **Medidores duplicados:** para cada par de medidores de distinto `Tablero`,
+   si la correlación de la potencia cada 15 minutos es ≥ 0,99 y la diferencia
+   media es < 10 % del promedio, el de menor promedio se marca `duplicado_de`
+   el otro. (Salaverry: "Red normal" es duplicado de "Llave General TGE-TR1".)
+5. **Jerarquía:** en cada grupo de `Tablero`, sin contar los medidores marcados
+   como duplicados en el paso 4, el medidor de mayor consumo promedio es el general y los demás son sus hijos. Si los hijos suman casi lo
+   mismo que el general (diferencia < 5 %), el grupo es "completo" (sirve para
+   el detector del banco de condensadores). Si suman más del 105 %, se registra
+   en `calidad_datos`. (Salaverry: TG-TR2 es completo con sus 8 hijos; los 4
+   tableros de alumbrado suman 8 % más que TG-TR1 en promedio, entre 2 % y 13 %
+   según el mes; "Red de emergencia" marca casi 0 kW.)
+   Totales de la sede = suma de los generales no duplicados.
+6. Promediar a 15 minutos (`muestras` = minutos con dato). No rellenar vacíos.
+
+**Horarios de la sede** (se calculan de los datos, nunca se fijan en el código):
+
+- Perfil horario = consumo total promedio por hora del día.
+- **Horario de tienda:** horas con consumo ≥ 60 % del máximo del perfil.
+  (Salaverry: 9:00 a 21:00.)
+- **Horario cerrado:** horas con consumo < 15 % del máximo del perfil.
+  (Salaverry: 23:00 a 8:00.)
+- **Horario caro (hora punta):** 18:00 a 23:00. Es regla tarifaria peruana, va en
+  `config.py` (`HORA_PUNTA_INICIO`, `HORA_PUNTA_FIN`).
+
+## 5. Facturación (`billing/`)
+
+- `TIPO_CAMBIO` (S/ por USD) desde `.env`; por defecto 3,45.
+- `IGV = 0,18` en `config.py`.
+- **Total del recibo en soles** = `total_usd × TIPO_CAMBIO + total_pen`, donde
+  `total_usd` y `total_pen` son los "Total a pagar" del recibo (ya incluyen IGV).
+- **Por tipo de cobro (pantalla de plata), en soles con IGV:** electricidad
+  (energía), demanda (Potencia HP, Peaje Principal y VAD), multas (energía
+  reactiva) y otros = total − las tres anteriores (así la suma siempre cuadra).
+- **Valor de 1 kW de demanda en horario caro, al mes** =
+  `(precio Potencia HP en USD × TIPO_CAMBIO + precio Peaje Principal en S/) × 1,18`.
+  (Salaverry: unos S/ 68–71.)
+- **Reparto por área (estimado):** cada tablero general paga:
+  - energía, otros cargos y cargos fijos: según su parte de la energía facturada
+    (energía del tablero en el mes = diferencia de su contador acumulado);
+  - cargos por demanda: según su parte de la demanda en el intervalo de 15
+    minutos de la demanda coincidente de cada recibo (el que empieza 15 minutos
+    antes de la hora del recibo), o del pico en horario caro si el recibo no la
+    trae; la diferencia con la demanda del recibo va a "sin medir";
+  - multa por reactiva: el tablero con más reactiva no compensada.
+  - "Sin medir" = facturado − medido.
+
+## 6. Detectores
+
+Interfaz común (`detectors/base.py`):
+
+```python
+class Detector(Protocol):
+    id: str                 # "banco_condensadores"
+    pantalla: str           # "plata" | "fallas" | "acciones"
+    def run(self, ctx: SedeContext) -> list[HallazgoData]: ...
+```
+
+`SedeContext` da acceso a consumo, medidores, equipos, recibos, horarios y
+valores de facturación. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
+y `datos` (cifras), pero **no** textos finales: esos los redacta el asesor.
+Los detectores se registran en `detectors/__init__.py` (lista `REGISTRY`).
+Agregar uno nuevo = un archivo + una línea en el registro.
+
+| id | Pantalla | Regla | Salaverry (prueba) |
+| --- | --- | --- | --- |
+| `reparto_por_area` | plata | Sección 5 | CA6.1 |
+| `precio_energia` | plata | Precio por MWh de cada mes; hallazgo si sube > 50 % frente al promedio de los 3 primeros meses. Monto = (precio del mes − ese promedio) × MWh del mes × tipo de cambio × 1,18 | CA4.2, CA4.3 |
+| `causa_horario_caro` | plata | Parte de cada tablero general en la demanda coincidente | Aire acondicionado 44–52 % |
+| `factor_potencia` | plata | Factor de potencia por medidor en horario de tienda, solo medidores con promedio ≥ 1 kW; hallazgo si < 0,90 | Aire acondicionado 0,80–0,84 por mes; también TD-FE 0,43 |
+| `banco_condensadores` | fallas | Para un tablero general con banco en el plano, con grupo "completo" (sección 4) y factor de potencia < 0,96: compensación = Σ kVAr de hijos − kVAr del general, en horario de tienda. Capacidad = suma de los escalones del plano (si no hay, la del título; si las cifras del plano no coinciden, se usa la menor y se anota en `nota_certeza`). Hallazgo si la mediana < 60 % de la capacidad y el recibo cobra reactiva. Si el grupo no es completo, no se evalúa (se anota en `calidad_datos`). Monto = multa mensual promedio con IGV | CA7.1 |
+| `equipo_apagado` | fallas | Equipos con consumo típico (mediana de los promedios diarios en horario de tienda) > 20 kW; días con al menos 85 % de datos y promedio < 5 kW en ese horario | CA7.2 |
+| `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18 | CA7.3 |
+| `limite_contrato` | fallas | Meses con demanda máxima del recibo ≥ 95 % de la potencia contratada; un solo hallazgo con la lista de meses | CA7.4 |
+| `cobro_vad` | fallas | Por mes: kW cobrados en VAD de horario caro > 105 % de la demanda máxima en ese horario. Certeza: probable | CA7.5 (abril y mayo) |
+| `equipos_en_paralelo` | acciones | Dos equipos del mismo tipo bajo el mismo tablero, encendidos a la vez (> 20 kW cada uno) en > 75 % de los intervalos del horario de tienda con dato de ambos, cada uno con promedio < 40 % de su potencia de diseño. Certeza: probable | CA8.3 (chillers juntos 82 % del horario; promedios de 89 y 77 kW frente a 275 kW de diseño) |
+| `plano_vs_real` | acciones | Potencia de diseño > 2 × máximo medido | Aire acondicionado 1 005 kW vs 394 kW |
+| `sin_medir` | acciones | 1 − medido/facturado > 10 % | 17–20 % |
+| `calidad_datos` | (solo técnico) | Resultados de la limpieza (sección 4) | CA5.1, CA5.2 |
+
+## 7. Agentes de IA
+
+### Cliente (`agents/llm.py`)
+
+Una sola interfaz para todos los proveedores:
+
+```python
+class LLMClient(Protocol):
+    def complete(self, system: str, messages: list[Message],
+                 images: list[bytes] | None = None,
+                 tools: list[ToolSpec] | None = None,
+                 response_model: type[BaseModel] | None = None) -> LLMResult: ...
+```
+
+Implementaciones: `GeminiClient`, `ClaudeClient`. Se elige con `LLM_PROVIDER`.
+Modelo con `LLM_MODEL`. Registro de tokens usados por llamada (para NF4).
+
+### Agentes
+
+| Agente | Entrada | Salida (validada con Pydantic) |
+| --- | --- | --- |
+| Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza |
+| Lector de recibos | Texto del PDF (o imagen si no hay texto) | Recibo: mes, totales, energía, demandas, lista de cargos |
+| Asesor | Hallazgos con sus cifras, glosario, reglas de lenguaje | Título, explicación y acción por hallazgo |
+| Revisor de claridad | Textos del asesor + reglas | OK o lista de problemas |
+| Chat | Pregunta + historial + herramientas | Respuesta + fuentes |
+
+Herramientas del chat (funciones de Python): `resumen_sede`, `gasto_por_area`,
+`gasto_por_mes`, `consumo_equipo(equipo, desde, hasta)`, `listar_hallazgos`,
+`detalle_hallazgo(id)`, `cargos_recibo(mes)`.
+
+Instrucciones en `agents/prompts/*.md`. Las del asesor, revisor y chat incluyen
+el glosario de la sección 10.
+
+## 8. Contrato de la API
+
+Base: `/api/v1`. JSON en español. Montos en soles salvo que el campo diga otra
+cosa. Fechas ISO 8601. Errores: `{"error": "mensaje simple"}` con el código HTTP
+adecuado.
+
+### `GET /sedes`
+
+```json
+[
+  {
+    "id": 1,
+    "nombre": "Oechsle Salaverry",
+    "estado": "lista",
+    "gasto_mensual_promedio": 143800,
+    "recuperable_anio": 15400,
+    "fallas": 5
+  }
+]
+```
+
+Ordenado por `recuperable_anio` descendente. `recuperable_anio` = suma de
+`ahorro_soles_anio` de las acciones de la sede (las de ahorro desconocido no
+suman). `fallas` = número de hallazgos de la pantalla "fallas". Los valores del
+ejemplo son ilustrativos.
+
+### `POST /sedes` (multipart/form-data)
+
+Campos: `nombre` (texto), `consumo` (CSV o ZIP), `plano` (uno o más PDF/PNG/JPG),
+`recibos` (uno o más PDF). Responde `202`:
+
+```json
+{ "id": 2, "estado": "procesando", "etapa": "consumo" }
+```
+
+### `GET /sedes/{id}`
+
+```json
+{
+  "id": 1,
+  "nombre": "Oechsle Salaverry",
+  "estado": "lista",
+  "etapa": "listo",
+  "error": null,
+  "periodo": { "desde": "2026-04", "hasta": "2026-09" },
+  "tipo_cambio": 3.45
+}
+```
+
+`etapa`: `consumo` | `plano` | `recibos` | `analisis` | `textos` | `listo`.
+
+### `GET /sedes/{id}/plata`
+
+```json
+{
+  "total_periodo": 862800,
+  "promedio_mensual": 143800,
+  "por_area": [
+    { "area": "Aire acondicionado", "soles_mes": 62500, "porcentaje": 43 },
+    { "area": "Tienda (TG-TR1)", "soles_mes": 39300, "porcentaje": 27 },
+    { "area": "Sin medir", "soles_mes": 23900, "porcentaje": 17 },
+    { "area": "Emergencia (TGE-TR1)", "soles_mes": 18100, "porcentaje": 13 }
+  ],
+  "por_mes": [
+    { "mes": "2026-04", "electricidad": 35604, "demanda": 49460, "multas": 1355, "otros": 15050, "total": 101469 }
+  ],
+  "hallazgos": [ /* objetos Hallazgo con pantalla = "plata" */ ],
+  "es_estimado": true
+}
+```
+
+### `GET /sedes/{id}/fallas`
+
+Lista de `Hallazgo` ordenada por `soles_mes` descendente:
+
+```json
+[
+  {
+    "id": 11,
+    "detector": "banco_condensadores",
+    "titulo": "El equipo que evita la multa trabaja a menos de la mitad",
+    "explicacion": "Tu plano muestra un equipo para evitar la multa por desperdicio de electricidad en el aire acondicionado, pero solo rinde unos 59 de 129. Por eso pagas la multa todos los meses.",
+    "soles_mes": 1286,
+    "certeza": "confirmado",
+    "nota_certeza": "Rendimiento medido; la causa la confirma mantenimiento.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/11"
+  }
+]
+```
+
+### `GET /sedes/{id}/acciones`
+
+```json
+[
+  {
+    "id": 3,
+    "hallazgo_id": 11,
+    "que_hacer": "Pide a mantenimiento revisar el equipo que evita la multa del aire acondicionado",
+    "quien": "Mantenimiento",
+    "costo": "Bajo (revisión)",
+    "ahorro_soles_anio": 15400,
+    "urgencia": "ya"
+  }
+]
+```
+
+### `GET /sedes/{id}/evidencia/{hallazgo_id}`
+
+Datos para graficar la prueba de un hallazgo:
+
+```json
+{
+  "tipo": "serie",
+  "titulo": "Lo que piden los equipos vs. lo que compensa el equipo antimulta",
+  "unidad": "kVAr",
+  "series": [
+    { "nombre": "Piden los equipos", "puntos": [ { "x": "10:00", "y": 236 } ] },
+    { "nombre": "Compensa hoy", "puntos": [ { "x": "10:00", "y": 59 } ] }
+  ],
+  "fuente": "Consumo de Zeia, abril a septiembre de 2026"
+}
+```
+
+`tipo`: `serie` | `barras` | `recibo` (líneas del recibo) | `plano` (elementos del árbol).
+
+### `GET /sedes/{id}/plano`
+
+```json
+{
+  "elementos": [
+    { "id": "TR-2", "nombre": "Transformador del aire acondicionado", "tipo": "transformador",
+      "padre": null, "potencia_diseno_kw": null, "capacidad_kva": 1250, "certeza": "confirmado" }
+  ]
+}
+```
+
+### `POST /sedes/{id}/chat`
+
+```json
+{ "mensaje": "¿Por qué pagué más en septiembre?", "historial": [ { "rol": "usuario", "texto": "..." } ] }
+```
+
+Respuesta:
+
+```json
+{ "respuesta": "Porque desde julio cada unidad de electricidad cuesta casi el triple que entre abril y junio...", "fuentes": ["Recibos de julio a septiembre"] }
+```
+
+## 9. Frontend
+
+Rutas (React Router):
+
+| Ruta | Pantalla |
+| --- | --- |
+| `/` | Mis sedes (lista + botón "Agregar sede") |
+| `/sedes/nueva` | Formulario para subir archivos + avance del procesamiento |
+| `/sedes/:id` | Sede con 3 pestañas: "¿En qué se va tu plata?", "Lo que está fallando", "Qué hacer"; chat fijo en un panel lateral |
+| `/estilo` | Solo en desarrollo: muestra el estilo y los componentes base (tarea F1b) |
+
+- Datos: TanStack Query sobre las funciones de `src/api/`. Con
+  `VITE_USE_MOCK=true`, `src/api/` devuelve los ejemplos de `src/api/mocks/`
+  (mismo formato que la sección 8).
+- Componentes clave: `SedeCard`, `GastoPorArea`, `GastoPorMes` (Recharts),
+  `HallazgoCard` (con etiqueta de certeza), `EvidenciaModal`, `AccionItem`,
+  `ChatPanel`, `UploadForm`, `ProgresoProcesamiento`.
+- Estilo de detective (marca Sherwatt): las fallas se presentan como "casos" y la
+  evidencia como "pistas", sin perder claridad.
+- **El estilo visual lo decide el responsable del frontend** (colores, tipografía,
+  logo, imágenes, distribución) y lo deja escrito en la sección "Estilo visual"
+  de `AGENTS.md` (tarea F1b). Reglas fijas: las pantallas de esta sección,
+  lenguaje simple, rojo = falla / ámbar = a verificar / verde = ahorro, y el
+  monto en soles como lo más visible de cada tarjeta.
+
+## 10. Glosario para textos al gerente
+
+| Término técnico | Cómo decirlo |
+| --- | --- |
+| Energía reactiva (exceso) | Multa por equipos que desperdician electricidad |
+| Banco de condensadores | El equipo que evita esa multa |
+| Demanda coincidente / hora punta | Cuánta electricidad usas a la vez entre 6 y 11 p.m., el horario más caro |
+| HVAC, chiller, UMA | El aire acondicionado y sus equipos de frío |
+| Diagrama unifilar | El plano eléctrico de la tienda |
+| Potencia contratada | El límite de electricidad de tu contrato |
+| Precio en USD/MWh | Cuánto te cobran por cada unidad de electricidad |
+| Medidor / punto de medición | Sensor |
+| Cargo VAD | Cargo por usar la red de la distribuidora |
+| kW (demanda) | Cuánta electricidad usas a la vez |
+| kWh / MWh (energía) | Cuánta electricidad usas en total |
+
+## 11. Configuración (`.env`)
+
+| Variable | Ejemplo | Uso |
+| --- | --- | --- |
+| `DATABASE_URL` | `sqlite:///./sherwatt.db` | Base de datos |
+| `LLM_PROVIDER` | `gemini` | `gemini` o `claude` |
+| `LLM_MODEL` | (según proveedor) | Modelo a usar |
+| `GEMINI_API_KEY` | — | Clave de Gemini |
+| `ANTHROPIC_API_KEY` | — | Clave de Claude |
+| `TIPO_CAMBIO` | `3.45` | S/ por USD |
+| `DATA_DIR` | `../data` | Carpeta de datos procesados y crudos |
+| `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido |
+
+Frontend (`frontend/.env`): `VITE_API_URL=http://localhost:8000/api/v1`,
+`VITE_USE_MOCK=true`.
+
+## 12. Pruebas
+
+- **Unitarias (backend):** limpieza (unidades, duplicados, medidores duplicados),
+  facturación (total en soles, valor del kW) y cada detector, con los valores de
+  `requirements.md`.
+- **Datos de prueba:** un recorte del consumo de Salaverry (algunos días,
+  incluidos 2026-08-01 y la noche del 2026-05-18) en `backend/tests/fixtures/`
+  para pruebas rápidas; los valores completos se prueban contra la base de demo.
+- **Agentes:** pruebas con respuestas grabadas (no llaman a la IA); una prueba
+  manual con el proveedor real antes de la demo.
+- **Frontend:** que cada pantalla renderice los ejemplos de `mocks/` y maneje
+  carga, error y vacío.
+
+## 13. Camino a producción (para el pitch)
+
+- PostgreSQL gestionado (mismo código, otro `DATABASE_URL`).
+- Cola de trabajos para procesar sedes y almacenamiento de objetos para archivos.
+- Usuarios y permisos por empresa.
+- Conexión directa con la plataforma de Zeia en lugar de subir archivos.
+- Monitoreo continuo: correr los detectores cada día y avisar por correo o WhatsApp.
