@@ -28,9 +28,13 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   partes, duplicados, unidades, medidores duplicados, jerarquía, promedios de 15
   minutos, horarios de la sede. Pruebas con el recorte de `tests/fixtures/`.
   *R5, CA5.1, CA5.2. D§4.*
-- [ ] **B4. Datos procesados de Salaverry.** Correr B3 sobre el CSV completo y
-  guardar `data/procesado/salaverry/consumo_15min.csv.gz` (≈ 3,6 MB),
-  `medidores.json` y `energia_mensual.csv`. *NF8.*
+- [x] **B4. Datos procesados de Salaverry.** Correr B3 sobre el CSV completo con
+  `python -m scripts.procesar_consumo` y guardar en `data/procesado/salaverry/`:
+  `consumo_15min.csv.gz` (≈ 2,2 MB), `medidores.json`, `energia_mensual.csv` e
+  `ingesta.json` (resumen: archivo de origen y su SHA-256, filas leídas, filas
+  repetidas eliminadas y pares de medidores duplicados). Pruebas que verifican
+  los valores del CSV completo solo con esos archivos, más una que compara con
+  el CSV crudo si existe (si no, se salta). *R5, CA5.1, CA5.2, NF8. D§2, D§4.*
 
 ### Lunes
 

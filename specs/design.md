@@ -52,6 +52,18 @@ Si una etapa falla, `sedes.estado = "error"` y `sedes.error` guarda un mensaje
 en lenguaje simple. Si existe caché en `data/procesado/<sede>/`, las etapas 2 y
 3 la usan y no llaman a la IA.
 
+**Consumo procesado** (`data/procesado/<sede>/`, va al repositorio; lo escribe
+`python -m scripts.procesar_consumo` y lo lee `cargar_demo`). Los medidores se
+nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
+3 decimales; una celda vacía es null.
+
+| Archivo | Contenido |
+| --- | --- |
+| `consumo_15min.csv.gz` | `medidor`, `ts` (AAAA-MM-DD HH:MM, inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` |
+| `medidores.json` | Lista con `nombre`, `tablero`, `unidad_original`, `duplicado_de`, `es_general`, `padre`, `grupo_completo` |
+| `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
+| `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
+
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
 `pipeline.py` no cambia.

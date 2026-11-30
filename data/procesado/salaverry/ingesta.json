@@ -1,0 +1,14 @@
+{
+  "archivo": "Data Zeia Prueba - 2026-04-01 al 2026-09-30.csv",
+  "sha256": "40dfb9af8509e7cf4317126abeebb52aeb067d934176bb38c902f82e00128fa4",
+  "filas_leidas": 4508280,
+  "filas_repetidas_eliminadas": 795,
+  "pares_duplicados": [
+    {
+      "duplicado": "Red normal",
+      "original": "Llave General TGE-TR1",
+      "correlacion": 0.996895,
+      "diferencia_media": 0.054749
+    }
+  ]
+}

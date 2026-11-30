@@ -1,0 +1,4 @@
+# Los datos procesados se guardan byte a byte, sin convertir saltos de línea,
+# para que volver a generarlos dé archivos idénticos en cualquier sistema (NF8).
+data/procesado/** -text
+backend/tests/fixtures/** -text

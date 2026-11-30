@@ -47,6 +47,7 @@ class IngestionResult:
     schedule: SiteSchedule
     groups: list[GroupInfo]
     duplicate_pairs: list[DuplicatePair]
+    rows_read: int
     duplicate_rows_removed: int
 
     def meter(self, name: str) -> MeterInfo:
@@ -62,7 +63,7 @@ def _boards(minutes: pd.DataFrame) -> dict[str, str]:
     return {str(m): str(b) for m, b in zip(first["meter"], first["board"], strict=True)}
 
 
-def _site_total(consumption: pd.DataFrame, generals: list[str]) -> pd.Series:
+def site_total(consumption: pd.DataFrame, generals: list[str]) -> pd.Series:
     """Suma de los generales en los intervalos con dato de todos ellos."""
     wide = consumption[consumption["meter"].isin(generals)].pivot(
         index="ts", columns="meter", values="kw"
@@ -100,8 +101,8 @@ def ingest(path: str | Path) -> IngestionResult:
         )
         for name in sorted(boards)
     ]
-    site_total = _site_total(consumption, sorted(generals))
-    schedule = compute_schedule(site_total)
+    total = site_total(consumption, sorted(generals))
+    schedule = compute_schedule(total)
     logger.info(
         "Ingesta lista: %d medidores, %d intervalos de 15 minutos, %d duplicados",
         len(meters),
@@ -112,9 +113,10 @@ def ingest(path: str | Path) -> IngestionResult:
         meters=meters,
         consumption=consumption,
         monthly_energy=energy,
-        site_total_kw=site_total,
+        site_total_kw=total,
         schedule=schedule,
         groups=groups,
         duplicate_pairs=duplicate_pairs,
+        rows_read=len(raw),
         duplicate_rows_removed=removed,
     )
