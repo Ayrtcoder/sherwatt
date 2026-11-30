@@ -81,7 +81,7 @@ Estos campos traen **texto de ejemplo**: en la app real los escribe un agente de
 IA y pueden cambiar de redacción (nunca de cifras):
 
 - `titulo` y `explicacion` de cada hallazgo (`plata.json`, `fallas.json`):
-  el asesor (B14).
+  el asesor (B14). **Hasta B14 la API real los devuelve `null`.**
 - `que_hacer` de cada acción (`acciones.json`): el asesor lo pasa a lenguaje
   simple a partir del texto del detector. También el `costo` "Sin costo
   (reclamo)" de la acción 5; los `costo` en `null` se muestran como

@@ -71,11 +71,14 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   Hecho: carga cada carpeta de `data/procesado/` con `sede.json`; si la base ya
   tiene sedes se detiene, salvo con `--reiniciar`. Agrega `sedes.carpeta` (con
   `site_folder`) y `equipos.codigo` (D§3).
-- [ ] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
+- [x] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
   `/fallas`, `/acciones`, `/evidencia/{id}`, `/plano`, exactamente como D§8.
   `/acciones` se ordena por urgencia (ya → este mes → planificar) y, dentro de
   cada urgencia, por `ahorro_soles_anio` de mayor a menor, con las de ahorro
   desconocido al final. *R1, R6, R7, R8, CA8.1. D§8.*
+  Hecho: `tests/test_api_sedes.py` compara con `specs/ejemplos_api/` (salvo
+  textos de la IA). Hasta B14, `titulo` y `explicacion` vienen null (D§8);
+  `/plano` vacío hasta B8.
 
 ### Martes (hasta el corte)
 

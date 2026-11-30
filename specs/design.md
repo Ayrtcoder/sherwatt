@@ -405,8 +405,21 @@ hasta 2 decimales.
 | `Hallazgo.soles_mes` | El hallazgo no tiene monto propio (por ejemplo `factor_potencia`, `equipo_apagado`, `limite_contrato`) | "Sin costo directo" |
 | `Accion.ahorro_soles_anio` | No se conoce el ahorro | "Ahorro por estimar" |
 | `Accion.costo` | Nadie lo estimó todavía | "Por cotizar" |
-| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3); con la sede "lista" siempre vienen | — |
-| `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa | Nada (se muestra el estado) |
+| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3) | — |
+| `Hallazgo.titulo`, `Hallazgo.explicacion` | El asesor (B14) aún no los redacta | Nada (la tarjeta muestra el monto y la certeza) |
+| `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa (o no tiene recibos) | Nada (se muestra el estado) |
+| `SedeDetalle.periodo` | La sede no tiene recibos todavía | Nada |
+
+**Mientras no exista el asesor (B14).** `cargar_demo` deja la sede "lista" sin
+textos: `titulo` y `explicacion` vienen `null`, y `que_hacer`, `quien` y `costo`
+traen lo que puso el detector (texto base o `null`). Con el asesor, una sede
+"lista" siempre trae `titulo`, `explicacion`, `que_hacer` y `quien`.
+
+**Errores de las rutas de una sede.** `404` si la sede no existe o el hallazgo
+no es de esa sede. `409` ("La sede todavía se está procesando.") en `/plata`,
+`/fallas`, `/acciones`, `/evidencia` y `/plano` si la sede no está "lista"
+(`/sedes/{id}` sí responde, para mostrar el avance). `POST /sedes` (B15) y
+`/chat` (B16) aún no existen.
 
 **Nombres de áreas.** Un área es un medidor general (`reparto_por_area`) o
 "Sin medir". En la API cada área tiene:

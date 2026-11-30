@@ -7,8 +7,8 @@ from app.schemas.base import ContractModel
 class Hallazgo(ContractModel):
     id: int
     detector: str
-    titulo: str
-    explicacion: str
+    titulo: str | None  # null hasta que lo redacte el asesor (B14)
+    explicacion: str | None
     soles_mes: int | None  # null: "Sin costo directo"
     certeza: FindingCertainty
     nota_certeza: str | None
