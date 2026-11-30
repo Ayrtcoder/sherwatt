@@ -34,6 +34,14 @@ def month_name(mes: str) -> str:
     return MONTH_NAMES[int(mes[5:7]) - 1]
 
 
+def months_text(months: list[str]) -> str:
+    """['2026-04', '2026-05', '2026-06'] → 'abril, mayo y junio'."""
+    names = [month_name(mes) for mes in sorted(months)]
+    if len(names) <= 1:
+        return "".join(names)
+    return ", ".join(names[:-1]) + " y " + names[-1]
+
+
 def period_text(months: list[str]) -> str:
     """'abril a septiembre de 2026' (o con los dos años si cambian)."""
     first, last = min(months), max(months)

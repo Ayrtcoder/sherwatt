@@ -119,7 +119,7 @@ def cost_by_type(bill: BillData, exchange_rate: float) -> CostByType:
     )
 
 
-def _words(text: str) -> set[str]:
+def concept_words(text: str) -> set[str]:
     """Palabras del texto, sin mayúsculas ni tildes."""
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
     return set(re.findall(r"[a-z0-9]+", plain.lower()))
@@ -127,13 +127,13 @@ def _words(text: str) -> set[str]:
 
 def is_peak_capacity_charge(concepto: str) -> bool:
     """Potencia de punta: "potencia" y ("hp" o "punta"), sin "fuera" ni "hfp"."""
-    words = _words(concepto)
+    words = concept_words(concepto)
     return "potencia" in words and bool(words & {"hp", "punta"}) and not words & {"fuera", "hfp"}
 
 
 def is_main_toll_charge(concepto: str) -> bool:
     """Peaje: "peaje" y "principal"."""
-    return {"peaje", "principal"} <= _words(concepto)
+    return {"peaje", "principal"} <= concept_words(concepto)
 
 
 def _single_unit_price(bill: BillData, matches: Callable[[str], bool]) -> float | None:

@@ -7,15 +7,25 @@ from app.services.detectors.base import (
     SedeContext,
 )
 from app.services.detectors.causa_horario_caro import CausaHorarioCaro
+from app.services.detectors.cobro_vad import CobroVad
+from app.services.detectors.equipo_apagado import EquipoApagado
 from app.services.detectors.factor_potencia import FactorPotencia
+from app.services.detectors.limite_contrato import LimiteContrato
+from app.services.detectors.noches_anomalas import NochesAnomalas
 from app.services.detectors.precio_energia import PrecioEnergia
 from app.services.detectors.reparto_por_area import RepartoPorArea
 
 REGISTRY: list[Detector] = [
+    # Plata (B9)
     RepartoPorArea(),
     PrecioEnergia(),
     CausaHorarioCaro(),
     FactorPotencia(),
+    # Fallas (B10)
+    EquipoApagado(),
+    NochesAnomalas(),
+    LimiteContrato(),
+    CobroVad(),
 ]
 
 
