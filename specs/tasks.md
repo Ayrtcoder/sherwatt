@@ -44,7 +44,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
 - [ ] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
-  `causa_horario_caro`, `factor_potencia` + registro. *R6, CA4.3, CA6.1, NF9. D§6.*
+  `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
+  rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte
+  (regla 4 de AGENTS.md). *R6, CA4.3, CA6.1, NF9. D§6.*
 - [ ] **B10. Detectores de fallas.** `banco_condensadores`, `equipo_apagado`,
   `noches_anomalas`, `limite_contrato`, `cobro_vad`. *R7, CA7.1–CA7.5. D§6.*
 - [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,

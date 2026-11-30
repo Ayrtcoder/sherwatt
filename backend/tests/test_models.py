@@ -308,3 +308,40 @@ def test_finding_requires_evidence(engine: Engine, site: Site) -> None:
         )
         with pytest.raises(IntegrityError):
             session.commit()
+
+
+def test_action_requires_urgency(engine: Engine, site: Site) -> None:
+    with Session(engine) as session:
+        finding = Finding(
+            sede_id=site.id,
+            detector="prueba",
+            pantalla=Screen.ACTIONS,
+            certeza=FindingCertainty.PROBABLE,
+            evidencia={"tipo": "barras"},
+        )
+        session.add(finding)
+        session.commit()
+        session.add(Action(sede_id=site.id, hallazgo_id=finding.id, urgencia=None))
+        with pytest.raises(IntegrityError):
+            session.commit()
+
+
+def test_action_texts_can_wait_for_advisor(engine: Engine, site: Site) -> None:
+    with Session(engine) as session:
+        finding = Finding(
+            sede_id=site.id,
+            detector="prueba",
+            pantalla=Screen.ACTIONS,
+            certeza=FindingCertainty.PROBABLE,
+            evidencia={"tipo": "barras"},
+        )
+        session.add(finding)
+        session.commit()
+        action = Action(sede_id=site.id, hallazgo_id=finding.id, urgencia=Urgency.PLAN)
+        session.add(action)
+        session.commit()
+        session.refresh(action)
+    assert action.que_hacer is None
+    assert action.quien is None
+    assert action.costo is None
+    assert action.urgencia == Urgency.PLAN

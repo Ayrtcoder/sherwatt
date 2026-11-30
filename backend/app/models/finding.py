@@ -34,9 +34,10 @@ class Action(TableBase, table=True):
 
     sede_id: int = Field(foreign_key="sedes.id", index=True)
     hallazgo_id: int = Field(foreign_key="hallazgos.id", index=True)
-    # Textos redactados por el asesor.
+    # La urgencia la decide el detector en Python (CA8.1 no depende de la IA).
+    urgencia: Urgency = Field(sa_type=enum_type(Urgency), nullable=False)
+    # Textos redactados por el asesor; vacíos hasta entonces.
     que_hacer: str | None = None
     quien: str | None = None
     costo: str | None = None  # texto o "por cotizar"
     ahorro_soles_anio: float | None = None  # null = ahorro desconocido
-    urgencia: Urgency | None = Field(default=None, sa_type=enum_type(Urgency))

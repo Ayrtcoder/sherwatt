@@ -70,7 +70,7 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
 | `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto`, `moneda` (USD/PEN), `incluye_igv` (bool) |
 | `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
-| `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar) |
+| `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
 Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
 
@@ -84,6 +84,13 @@ Fechas y horas:
 - `consumo_15min.ts` se guarda sin zona horaria y siempre en hora de Lima. Perú
   no cambia de hora en el año, así que no hay ambigüedad.
 - `creado_en` se guarda en UTC.
+
+Quién llena cada campo de `acciones`:
+
+- `urgencia` la decide el detector en Python y es obligatoria: el orden de las
+  acciones (CA8.1) no depende de la IA.
+- `que_hacer`, `quien` y `costo` pueden quedar vacíos hasta que los redacte el
+  asesor (D§2, paso 5).
 
 El motor se configura solo con `DATABASE_URL`. Nada de SQL específico de SQLite.
 En SQLite se activan el modo WAL y las claves foráneas al conectar.
@@ -162,6 +169,8 @@ class Detector(Protocol):
 `SedeContext` da acceso a consumo, medidores, equipos, recibos, horarios y
 valores de facturación. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
 y `datos` (cifras), pero **no** textos finales: esos los redacta el asesor.
+Si el hallazgo lleva acción, el detector también decide su `urgencia`; la regla
+de urgencia de cada detector se anota en su fila de la tabla al implementarlo.
 Los detectores se registran en `detectors/__init__.py` (lista `REGISTRY`).
 Agregar uno nuevo = un archivo + una línea en el registro.
 
