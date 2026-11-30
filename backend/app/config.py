@@ -14,6 +14,9 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 API_PREFIX = "/api/v1"
 
+# Impuesto General a las Ventas de Perú (D§5). Regla tributaria, no de una sede.
+IGV = 0.18
+
 
 class Settings(BaseSettings):
     """Variables de entorno de Sherwatt. Las de IA son opcionales (NF8)."""

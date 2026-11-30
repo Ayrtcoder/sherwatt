@@ -23,7 +23,8 @@ class Bill(TableBase, table=True):
     demanda_coincidente_ts: datetime | None = Field(default=None, sa_type=DateTime(timezone=False))
     demanda_max_punta_kw: float | None = None
     demanda_max_fuera_punta_kw: float | None = None
-    potencia_contratada_kw: float | None = None
+    potencia_contratada_punta_kw: float | None = None
+    potencia_contratada_fuera_punta_kw: float | None = None
     total_usd: float | None = None  # "Total a pagar" en USD, con IGV
     total_pen: float | None = None  # "Total a pagar" en S/, con IGV
     valido: bool = False
@@ -38,6 +39,6 @@ class BillCharge(TableBase, table=True):
     cantidad: float | None = None
     unidad: str | None = None
     precio_unitario: float | None = None
-    monto: float
+    monto: float  # sin IGV
     moneda: Currency = Field(sa_type=enum_type(Currency), nullable=False)
-    incluye_igv: bool
+    lleva_igv: bool  # si al monto se le suma IGV (LER y FISE, por ejemplo, no)

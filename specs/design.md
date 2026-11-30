@@ -80,8 +80,8 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | `equipos` | `sede_id`, `nombre`, `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
 | `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
-| `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
-| `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto`, `moneda` (USD/PEN), `incluye_igv` (bool) |
+| `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
+| `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto` (sin IGV), `moneda` (USD/PEN), `lleva_igv` (bool: si al monto se le suma IGV; por ejemplo LER y FISE no lo llevan) |
 | `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes`, `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
 | `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
@@ -177,12 +177,30 @@ Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
 - `IGV = 0,18` en `config.py`.
 - **Total del recibo en soles** = `total_usd × TIPO_CAMBIO + total_pen`, donde
   `total_usd` y `total_pen` son los "Total a pagar" del recibo (ya incluyen IGV).
+- **Monto de un cargo en soles con IGV** = `monto × (TIPO_CAMBIO si es USD) ×
+  (1,18 si lleva_igv)`.
+- **Validación del recibo (R4):** en USD, Σ cargos con IGV = `total_usd`; en
+  S/, Σ cargos con IGV = `total_pen`; tolerancia USD 1 y S/ 1. Si no cuadra,
+  `valido = false` ("a revisar").
 - **Por tipo de cobro (pantalla de plata), en soles con IGV:** electricidad
-  (energía), demanda (Potencia HP, Peaje Principal y VAD), multas (energía
-  reactiva) y otros = total − las tres anteriores (así la suma siempre cuadra).
+  (cargos `energia`), demanda (cargos `demanda`: Potencia HP, Peaje Principal y
+  VAD), multas (cargos `reactiva`) y otros = total − las tres anteriores (así la
+  suma siempre cuadra). Con céntimos, Salaverry abril: 35 604,48 / 49 460,49 /
+  1 354,63 / 15 049,00 / 101 468,60.
+  **En soles enteros (para la API):** se redondean al entero más cercano (,5
+  sube) el total y las tres primeras partes, y otros = total redondeado − las
+  tres; así la suma siempre cuadra. (Salaverry, abril: 35 604 / 49 460 / 1 355 /
+  15 050 / 101 469, igual que el ejemplo de la sección 8.)
 - **Valor de 1 kW de demanda en horario caro, al mes** =
   `(precio Potencia HP en USD × TIPO_CAMBIO + precio Peaje Principal en S/) × 1,18`.
-  (Salaverry: unos S/ 68–71.)
+  Los dos cargos se reconocen por palabras del concepto, sin mayúsculas ni
+  tildes (términos de la tarifa peruana, no de una sede):
+  - Potencia de punta: contiene "potencia" y ("hp" o "punta"), y no contiene
+    "fuera" ni "hfp".
+  - Peaje: contiene "peaje" y "principal".
+  Si no se encuentra exactamente uno de cada uno (o falta su precio unitario),
+  el valor queda en `None` (sin dato); no se inventa.
+  (Salaverry: entre S/ 68,02 y S/ 71,29.)
 - **Reparto por área (estimado):** cada tablero general paga:
   - energía, otros cargos y cargos fijos: según su parte de la energía facturada
     (energía del tablero en el mes = diferencia de su contador acumulado);
@@ -221,7 +239,7 @@ Agregar uno nuevo = un archivo + una línea en el registro.
 | `banco_condensadores` | fallas | Para un tablero general con banco en el plano, con grupo "completo" (sección 4) y factor de potencia < 0,96: compensación = Σ kVAr de hijos − kVAr del general, en horario de tienda. Capacidad = suma de los escalones del plano (si no hay, la del título; si las cifras del plano no coinciden, se usa la menor y se anota en `nota_certeza`). Hallazgo si la mediana < 60 % de la capacidad y el recibo cobra reactiva. Si el grupo no es completo, no se evalúa (se anota en `calidad_datos`). Monto = multa mensual promedio con IGV | CA7.1 |
 | `equipo_apagado` | fallas | Equipos con consumo típico (mediana de los promedios diarios en horario de tienda) > 20 kW; días con al menos 85 % de datos y promedio < 5 kW en ese horario | CA7.2 |
 | `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18 | CA7.3 |
-| `limite_contrato` | fallas | Meses con demanda máxima del recibo ≥ 95 % de la potencia contratada; un solo hallazgo con la lista de meses | CA7.4 |
+| `limite_contrato` | fallas | Meses con alguna demanda máxima del recibo ≥ 95 % de su propia potencia contratada: la de punta contra `potencia_contratada_punta_kw` y la de fuera de punta contra `potencia_contratada_fuera_punta_kw`; un solo hallazgo con la lista de meses | CA7.4 (676,52 kW en septiembre y 667,90 kW en junio son demandas máximas fuera de punta, frente a 686 kW contratados fuera de punta) |
 | `cobro_vad` | fallas | Por mes: kW cobrados en VAD de horario caro > 105 % de la demanda máxima en ese horario. Certeza: probable | CA7.5 (abril y mayo) |
 | `equipos_en_paralelo` | acciones | Dos equipos del mismo tipo bajo el mismo tablero, encendidos a la vez (> 20 kW cada uno) en > 75 % de los intervalos del horario de tienda con dato de ambos, cada uno con promedio < 40 % de su potencia de diseño. Certeza: probable | CA8.3 (chillers juntos 82 % del horario; promedios de 89 y 77 kW frente a 275 kW de diseño) |
 | `plano_vs_real` | acciones | Potencia de diseño > 2 × máximo medido | Aire acondicionado 1 005 kW vs 394 kW |
