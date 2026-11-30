@@ -12,7 +12,8 @@ def test_creates_all_tables(tmp_path: Path) -> None:
     tables = main(f"sqlite:///{tmp_path / 'demo.db'}")
     assert "sedes" in tables
     assert "consumo_15min" in tables
-    assert len(tables) == 8
+    assert "energia_mensual" in tables
+    assert len(tables) == 9
 
 
 def test_can_run_twice_without_losing_data(tmp_path: Path) -> None:

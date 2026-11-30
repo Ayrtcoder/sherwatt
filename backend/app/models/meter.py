@@ -16,3 +16,7 @@ class Meter(TableBase, table=True):
     tablero: str | None = None  # columna Tablero del CSV
     unidad_original: PowerUnit = Field(sa_type=enum_type(PowerUnit), nullable=False)
     duplicado_de: int | None = Field(default=None, foreign_key="medidores.id")
+    # Jerarquía del tablero (D§4 paso 5).
+    es_general: bool = False
+    padre_id: int | None = Field(default=None, foreign_key="medidores.id")
+    grupo_completo: bool = False  # solo tiene sentido en el general

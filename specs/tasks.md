@@ -24,13 +24,13 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   `/api/v1`, `GET /health`. *NF6, NF7. D§1, D§11.*
 - [x] **B2. Modelos de datos.** Tablas de D§3 con SQLModel e índice de
   `consumo_15min`. Script que crea las tablas. *D§3.*
-- [ ] **B3. Ingesta y limpieza del consumo.** `ingestion/`: leer CSV o ZIP por
+- [x] **B3. Ingesta y limpieza del consumo.** `ingestion/`: leer CSV o ZIP por
   partes, duplicados, unidades, medidores duplicados, jerarquía, promedios de 15
   minutos, horarios de la sede. Pruebas con el recorte de `tests/fixtures/`.
   *R5, CA5.1, CA5.2. D§4.*
 - [ ] **B4. Datos procesados de Salaverry.** Correr B3 sobre el CSV completo y
-  guardar `data/procesado/salaverry/consumo_15min.csv.gz` (≈ 3,6 MB) y
-  `medidores.json`. *NF8.*
+  guardar `data/procesado/salaverry/consumo_15min.csv.gz` (≈ 3,6 MB),
+  `medidores.json` y `energia_mensual.csv`. *NF8.*
 
 ### Lunes
 

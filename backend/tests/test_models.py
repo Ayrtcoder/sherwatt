@@ -24,6 +24,7 @@ from app.models import (
     Finding,
     FindingCertainty,
     Meter,
+    MonthlyEnergy,
     PowerUnit,
     Screen,
     Site,
@@ -34,7 +35,17 @@ from app.models import (
 
 EXPECTED_COLUMNS: dict[str, set[str]] = {
     "sedes": {"nombre", "estado", "etapa", "error", "potencia_contratada_kw", "moneda_base"},
-    "medidores": {"sede_id", "nombre", "tablero", "unidad_original", "duplicado_de"},
+    "medidores": {
+        "sede_id",
+        "nombre",
+        "tablero",
+        "unidad_original",
+        "duplicado_de",
+        "es_general",
+        "padre_id",
+        "grupo_completo",
+    },
+    "energia_mensual": {"sede_id", "medidor_id", "mes", "kwh", "kvarh"},
     "equipos": {
         "sede_id",
         "nombre",
@@ -189,6 +200,40 @@ def test_duplicate_meter_name_is_rejected(engine: Engine, site: Site) -> None:
         session.add(_meter(site.id))
         with pytest.raises(IntegrityError):
             session.commit()
+
+
+def test_duplicate_monthly_energy_is_rejected(engine: Engine, site: Site) -> None:
+    with Session(engine) as session:
+        meter = _meter(site.id)
+        session.add(meter)
+        session.commit()
+        session.add(MonthlyEnergy(sede_id=site.id, medidor_id=meter.id, mes="2026-04", kwh=1.0))
+        session.commit()
+        session.add(MonthlyEnergy(sede_id=site.id, medidor_id=meter.id, mes="2026-04", kwh=2.0))
+        with pytest.raises(IntegrityError):
+            session.commit()
+
+
+def test_meter_hierarchy_round_trip(engine: Engine, site: Site) -> None:
+    with Session(engine) as session:
+        general = _meter(site.id, "General")
+        general.es_general = True
+        general.grupo_completo = True
+        session.add(general)
+        session.commit()
+        child = _meter(site.id, "Hijo")
+        child.padre_id = general.id
+        session.add(child)
+        session.add(MonthlyEnergy(sede_id=site.id, medidor_id=general.id, mes="2026-04"))
+        session.commit()
+        general_id = general.id
+        session.refresh(child)
+        assert child.padre_id == general_id
+        assert child.es_general is False
+    with Session(engine) as session:
+        energy = session.exec(select(MonthlyEnergy)).one()
+    assert energy.kwh is None
+    assert energy.kvarh is None
 
 
 def test_same_meter_name_allowed_in_other_site(engine: Engine, site: Site) -> None:

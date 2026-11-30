@@ -2,6 +2,7 @@
 
 from app.models.bill import Bill, BillCharge
 from app.models.consumption import Consumption15Min
+from app.models.energy import MonthlyEnergy
 from app.models.enums import (
     ChargeCategory,
     Currency,
@@ -32,6 +33,7 @@ __all__ = [
     "Finding",
     "FindingCertainty",
     "Meter",
+    "MonthlyEnergy",
     "PowerUnit",
     "Screen",
     "Site",
