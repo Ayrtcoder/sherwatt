@@ -155,9 +155,9 @@ def test_unknown_finding(api: TestClient) -> None:
 
 
 def test_not_implemented_routes_are_clear(api: TestClient) -> None:
-    """POST /sedes (B15) y el chat (B16) aún no existen: error simple, sin IA."""
+    """POST /sedes (B15) aún no existe: error simple, sin IA. El chat (B16) se prueba
+    en test_api_chat.py."""
     assert api.post(f"{API}/sedes").json() == {"error": "Esta acción no está permitida aquí."}
-    assert api.post(f"{API}/sedes/1/chat").status_code == 404
 
 
 # --- Orden y sede en proceso con datos sintéticos -----------------------------------

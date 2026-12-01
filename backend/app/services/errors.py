@@ -17,3 +17,7 @@ class NotFoundError(ServiceError):
 
 class ConflictError(ServiceError):
     status_code = 409
+
+
+class ServiceUnavailableError(ServiceError):
+    status_code = 503
