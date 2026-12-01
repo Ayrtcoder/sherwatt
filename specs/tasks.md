@@ -108,7 +108,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 - [ ] **B15. Pipeline y "agregar sede".** `POST /sedes` con archivos, procesamiento
   en segundo plano por etapas, uso de caché, errores en lenguaje simple.
   *R2, CA2.1, CA2.2. D§2.*
-- [ ] **B16. Chat.** Herramientas de D§7 + `POST /sedes/{id}/chat`. *R9, CA9.1,
+- [x] **B16. Chat.** Herramientas de D§7 + `POST /sedes/{id}/chat`. *R9, CA9.1,
   CA9.2.*
 - [ ] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
   (`LLM_PROVIDER`). Revisar costos (NF4) y tiempos (NF3).

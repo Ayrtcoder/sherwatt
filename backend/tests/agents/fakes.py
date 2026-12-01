@@ -6,18 +6,45 @@ from typing import Any
 from PIL import Image, ImageDraw
 from pydantic import BaseModel
 
-from app.services.agents.llm import LLMResult, Message, TokenUsage
+from app.services.agents.llm import LLMResult, Message, TokenUsage, ToolCall
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
+def _result(text: str, calls: list[ToolCall]) -> LLMResult:
+    return LLMResult(
+        text=text,
+        tool_calls=calls,
+        stop_reason="tool_use" if calls else "end",
+        usage=TokenUsage(input_tokens=3_000, output_tokens=100, cost_usd=0.001),
+        provider="fake",
+        model="modelo-falso",
+        latency_ms=10.0,
+        message=Message(role="assistant", text=text, tool_calls=calls),
+    )
+
+
+def tool_reply(*calls: tuple[str, dict[str, Any]]) -> LLMResult:
+    """Respuesta grabada en la que la IA pide herramientas: (nombre, argumentos)."""
+    return _result(
+        "", [ToolCall(id=f"llamada-{i}", name=n, arguments=a) for i, (n, a) in enumerate(calls)]
+    )
+
+
+def text_reply(text: str) -> LLMResult:
+    """Respuesta grabada final, en texto."""
+    return _result(text, [])
+
+
 class FakeClient:
-    """Imita LLMClient: devuelve las respuestas grabadas en orden y guarda cada llamada."""
+    """Imita LLMClient: devuelve las respuestas grabadas en orden y guarda cada llamada.
+    Una respuesta puede ser un modelo (salida estructurada), un LLMResult completo
+    (herramientas o texto) o una excepción."""
 
     provider = "fake"
     model = "modelo-falso"
 
-    def __init__(self, *replies: BaseModel | Exception | None) -> None:
+    def __init__(self, *replies: BaseModel | LLMResult | Exception | None) -> None:
         self.replies = list(replies)
         self.requests: list[dict[str, Any]] = []
 
@@ -33,8 +60,9 @@ class FakeClient:
         self.requests.append(
             {
                 "system": system,
-                "messages": messages,
+                "messages": list(messages),
                 "images": images or [],
+                "tools": tools,
                 "response_model": response_model,
                 "detailed_images": detailed_images,
             }
@@ -42,6 +70,8 @@ class FakeClient:
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
+        if isinstance(reply, LLMResult):
+            return reply
         return LLMResult(
             text="{}",
             parsed=reply,

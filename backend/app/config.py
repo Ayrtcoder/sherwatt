@@ -36,13 +36,19 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     llm_timeout_s: float = Field(default=120.0, gt=0)
     llm_max_retries: int = Field(default=2, ge=0)
+    # El chat (B16) tiene su propio proveedor y modelo; vacío = el predeterminado
+    # del proveedor (claude-sonnet-5-5 con claude).
+    chat_llm_provider: Literal["gemini", "claude"] = "claude"
+    chat_llm_model: str | None = None
     gemini_api_key: str | None = None
     anthropic_api_key: str | None = None
     tipo_cambio: float = 3.45
     data_dir: Path = Path("../data")
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
-    @field_validator("llm_model", "gemini_api_key", "anthropic_api_key", mode="before")
+    @field_validator(
+        "llm_model", "chat_llm_model", "gemini_api_key", "anthropic_api_key", mode="before"
+    )
     @classmethod
     def _empty_to_none(cls, value: object) -> object:
         """Un valor vacío en .env equivale a no tenerlo."""
@@ -50,7 +56,7 @@ class Settings(BaseSettings):
             return None
         return value
 
-    @field_validator("llm_provider", mode="before")
+    @field_validator("llm_provider", "chat_llm_provider", mode="before")
     @classmethod
     def _normalize_provider(cls, value: object) -> object:
         if isinstance(value, str):

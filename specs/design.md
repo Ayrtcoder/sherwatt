@@ -492,6 +492,66 @@ Herramientas del chat (funciones de Python): `resumen_sede`, `gasto_por_area`,
 `gasto_por_mes`, `consumo_equipo(equipo, desde, hasta)`, `listar_hallazgos`,
 `detalle_hallazgo(id)`, `cargos_recibo(mes)`.
 
+**Chat (B16, `agents/chat.py` y `agents/chat_tools.py`).**
+
+- **Herramientas.** Cada una devuelve JSON con cifras ya redondeadas como en las
+  pantallas: soles enteros (`round_soles`), porcentajes enteros, precios con 2
+  decimales. Lo técnico lleva la unidad en el nombre (`energia_kwh`,
+  `precio_usd_mwh`, `promedio_kw`). Cada resultado trae su `fuente`.
+  - `resumen_sede`: nombre, periodo, gasto total y promedio mensual, recuperable
+    al año, número de fallas, tipo de cambio.
+  - `gasto_por_area`: `por_area` de `/plata` y `es_estimado`.
+  - `gasto_por_mes`: por recibo, electricidad, demanda, multas, otros y total en
+    S/, más `energia_kwh` y `precio_usd_mwh`.
+  - `consumo_equipo(equipo, desde, hasta)`: busca por nombre o código del plano,
+    nombre del sensor o área. Devuelve `energia_kwh` (contadores mensuales) y
+    `promedio_kw` y `maximo_kw` (intervalos de 15 minutos) entre los meses
+    pedidos (`AAAA-MM`; sin meses, todo el periodo).
+  - `listar_hallazgos`: id, título, S/ al mes, certeza y pantalla de cada
+    hallazgo, más la urgencia y el ahorro anual de su acción. No incluye los de
+    la pantalla técnica.
+  - `detalle_hallazgo(id)`: título, explicación, certeza y nota, acción y los
+    marcadores de B14. La evidencia va como resumen corto (la síntesis de B14),
+    nunca como puntos de las series. En `precio_energia` también trae el precio
+    base, el promedio de los meses afectados y cuántas `veces` es uno del otro.
+  - `cargos_recibo(mes)`: cada cargo con su monto en S/ con IGV y el detalle
+    técnico (cantidad, unidad, precio unitario, moneda), y el total del mes.
+
+  Un dato inexistente (mes sin recibo, equipo desconocido, id ajeno) devuelve
+  un error en lenguaje simple con lo que sí hay.
+- **Ciclo.** Historial + pregunta → la IA pide herramientas → Python las ejecuta y
+  devuelve los resultados → ... → respuesta en texto. Máximo **5 llamadas a la
+  IA por pregunta**, contando el reintento de NF1. Si se agotan, se usa la
+  respuesta segura.
+- **NF1.** Python extrae las cifras de la respuesta (formato `143 799`, `127,52`)
+  y comprueba que cada una aparezca en los resultados de las herramientas de esa
+  pregunta o en la pregunta misma. Redondear sí vale: «114» por 114,01. Una
+  cuenta nueva no vale. Las palabras doble, triple, mitad, etc. solo valen si
+  una herramienta devolvió `veces`. Las cifras del historial no cuentan, porque
+  las envía el cliente. Si falla, hay un reintento con la observación. Si vuelve
+  a fallar, la respuesta segura dice que no tiene ese dato y va con `fuentes: []`.
+- **Fuentes.** Las arma Python con la `fuente` de los resultados que aportaron
+  alguna cifra de la respuesta. Si la respuesta no tiene cifras, se usan las de
+  todas las herramientas consultadas sin error.
+- **Moneda.** Los montos van en S/. El precio por unidad de electricidad va en
+  dólares, como en el recibo (CA9.1).
+- **Lenguaje.** Ante un «¿por qué?», el chat consulta primero
+  `listar_hallazgos` y `detalle_hallazgo`. La electricidad usada se compara en
+  palabras, sin cifra; «unidad» solo se usa para el precio por unidad. Un cambio
+  de precio se explica con el promedio de los meses afectados frente al precio
+  base y las `veces` de `detalle_hallazgo`. Python revisa dos cosas: que la
+  respuesta tenga como máximo 4 frases (separadas por . ! ? … o salto de línea)
+  y que no use los términos técnicos kWh, kW, MWh, kVAr, VAD, HVAC, UMA ni
+  chiller. Si falla alguna, cuenta como una observación más del mismo reintento
+  de NF1.
+- **Modelo.** El chat tiene su propio proveedor y modelo: `CHAT_LLM_PROVIDER`
+  (por defecto `claude`) y `CHAT_LLM_MODEL` (vacío = el predeterminado del
+  proveedor, `claude-sonnet-5-5`). No usa `LLM_MODEL`. En la prueba real de B16,
+  `gemini-3.5-flash-lite` no cumplió CA9.1 y Claude sí, a unos USD 0,01–0,03 por
+  pregunta (NF4). Si falta la clave, responde 503 con el mensaje simple (§8).
+- **Fuera de tema (CA9.2).** El chat responde que solo puede ayudar con la
+  energía y los gastos de luz de las sedes.
+
 Modelo recomendado para el asesor y el revisor: `claude-sonnet-5-5`.
 Selección explícita: `redactar_textos --proveedor claude --modelo claude-sonnet-5-5`.
 Sin estas opciones se respeta la configuración del proveedor, como en el lector de plano.
@@ -551,8 +611,8 @@ de esa sede falla antes de guardarla. El responsable siempre viene del detector.
 **Errores de las rutas de una sede.** `404` si la sede no existe o el hallazgo
 no es de esa sede. `409` ("La sede todavía se está procesando.") en `/plata`,
 `/fallas`, `/acciones`, `/evidencia` y `/plano` si la sede no está "lista"
-(`/sedes/{id}` sí responde, para mostrar el avance). `POST /sedes` (B15) y
-`/chat` (B16) aún no existen.
+(`/sedes/{id}` sí responde, para mostrar el avance). `/chat` también devuelve
+`404` y `409`. `POST /sedes` (B15) aún no existe.
 
 **Nombres de áreas.** Un área es un medidor general (`reparto_por_area`) o
 "Sin medir". En la API cada área tiene:
@@ -807,6 +867,19 @@ Respuesta:
 { "respuesta": "Porque desde julio cada unidad de electricidad cuesta casi el triple que entre abril y junio...", "fuentes": ["Recibos de julio a septiembre"] }
 ```
 
+`fuentes` las arma Python (§7). El historial usa solo los últimos 10 mensajes,
+cada uno cortado a 1 000 caracteres. Errores:
+
+| Caso | Código | Mensaje |
+| --- | --- | --- |
+| La sede no existe | 404 | "No encontramos esa sede." |
+| La sede se está procesando | 409 | "La sede todavía se está procesando." |
+| Pregunta vacía o de más de 1 000 caracteres | 400 | "Escribe una pregunta de hasta 1 000 caracteres." |
+| La IA falla por un problema pasajero | 503 | "El chat está ocupado; intenta de nuevo en un minuto." |
+| La IA no está disponible (sin clave, sin saldo, cuota diaria) | 503 | "El chat no está disponible por ahora. Las demás pantallas siguen funcionando." |
+
+El detalle técnico del error de la IA solo queda en el log.
+
 ## 9. Frontend
 
 Rutas (React Router):
@@ -863,13 +936,15 @@ Rutas (React Router):
 | `LLM_MODEL` | (vacío) | Modelo a usar; vacío = `gemini-3.5-flash-lite` o `claude-sonnet-5-5` según el proveedor (§7) |
 | `LLM_TIMEOUT_S` | `120` | Segundos máximos de espera por llamada a la IA |
 | `LLM_MAX_RETRIES` | `2` | Reintentos ante errores temporales de la IA |
+| `CHAT_LLM_PROVIDER` | `claude` | Proveedor del chat: `gemini` o `claude` (§7) |
+| `CHAT_LLM_MODEL` | (vacío) | Modelo del chat; vacío = `claude-sonnet-5-5` o `gemini-3.5-flash-lite` según `CHAT_LLM_PROVIDER` |
 | `GEMINI_API_KEY` | — | Clave de Gemini |
 | `ANTHROPIC_API_KEY` | — | Clave de Claude |
 | `TIPO_CAMBIO` | `3.45` | S/ por USD |
 | `DATA_DIR` | `../data` | Carpeta de datos procesados y crudos |
 | `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido (varios, separados por coma) |
 
-`LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
+`LLM_MODEL`, `CHAT_LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
 ellas vacías (NF8). Si `DATA_DIR` es una ruta relativa, se resuelve respecto a la
 carpeta `backend/`, no a la carpeta desde donde se ejecuta el comando. Lo mismo
 vale para una ruta relativa de SQLite en `DATABASE_URL` (por ejemplo
