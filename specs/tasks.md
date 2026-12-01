@@ -52,7 +52,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   `ejemplos_api` iguales antes y después de reemplazar.
 - [ ] **precio_energia:** revisar el cálculo del precio de energía de julio a
   septiembre (pendiente aparte).
-- [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
+- [x] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
   B8a (respaldo): `services/plan/` (reglas y unión con medidores, D§2.1) y
@@ -60,6 +60,11 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   `tests/fixtures/plano_referencia.json`; `cargar_demo` lo carga en `equipos` y
   `/plano` responde. Funciona con el respaldo hasta que la lectura con IA (B8b)
   cumpla su criterio.
+  B8b (lectura con IA): el lector cumple el criterio con claude-sonnet-5-5 (45/45
+  en una corrida, USD 0,33 por sede; flash-lite no cumple, gemini-3.8-flash dio
+  error 500). Con su lectura los 13 hallazgos dan las mismas cifras. plano.json
+  de la demo sigue siendo el de la referencia verificada; reemplazarlo cambiaría
+  textos del contrato (pendiente).
 - [x] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
   `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
   rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte

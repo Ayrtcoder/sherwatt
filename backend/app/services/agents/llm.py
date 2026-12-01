@@ -42,6 +42,9 @@ PRICES: dict[str, list[tuple[date | None, float, float]]] = {
 }
 
 DEFAULT_MAX_OUTPUT_TOKENS = 16_000
+# Resolución de cada imagen en Gemini con detailed_images=True (D§7): 2 240 tokens
+# por imagen en lugar de 1 120, para que el texto chico de un plano se lea.
+GEMINI_DETAILED_RESOLUTION = "ultra_high"
 # Límites documentados de la salida estructurada de Claude, por solicitud (D§7).
 # Si el esquema los supera, se pide el JSON en las instrucciones y se valida aquí.
 CLAUDE_MAX_OPTIONAL = 24
@@ -176,6 +179,7 @@ class LLMClient(Protocol):
         images: list[bytes] | None = None,
         tools: list[ToolSpec] | None = None,
         response_model: type[BaseModel] | None = None,
+        detailed_images: bool = False,
     ) -> LLMResult: ...
 
 
@@ -341,6 +345,7 @@ class _BaseClient:
         images: list[bytes],
         tools: list[ToolSpec],
         response_model: type[BaseModel] | None,
+        detailed_images: bool = False,
     ) -> _Reply:
         raise NotImplementedError
 
@@ -351,10 +356,11 @@ class _BaseClient:
         images: list[bytes] | None = None,
         tools: list[ToolSpec] | None = None,
         response_model: type[BaseModel] | None = None,
+        detailed_images: bool = False,
     ) -> LLMResult:
         start = time.perf_counter()
         reply, attempts = self._send_with_retries(
-            system, messages, images or [], tools or [], response_model
+            system, messages, images or [], tools or [], response_model, detailed_images
         )
         latency_ms = (time.perf_counter() - start) * 1000
         usage = TokenUsage(
@@ -413,12 +419,14 @@ class _BaseClient:
         images: list[bytes],
         tools: list[ToolSpec],
         response_model: type[BaseModel] | None,
+        detailed_images: bool = False,
     ) -> tuple[_Reply, int]:
         attempt = 0
         while True:
             attempt += 1
             try:
-                return self._send(system, messages, images, tools, response_model), attempt
+                reply = self._send(system, messages, images, tools, response_model, detailed_images)
+                return reply, attempt
             except LLMError:
                 raise
             except Exception as exc:  # todo error del SDK se traduce a LLMError
@@ -527,8 +535,11 @@ class GeminiClient(_BaseClient):
         )
         return genai.Client(api_key=api_key, http_options=options)
 
-    def _steps(self, messages: list[Message], images: list[bytes]) -> list[dict[str, Any]]:
+    def _steps(
+        self, messages: list[Message], images: list[bytes], detailed_images: bool = False
+    ) -> list[dict[str, Any]]:
         last_user = _last_user_index(messages)
+        extra = {"resolution": GEMINI_DETAILED_RESOLUTION} if detailed_images else {}
         steps: list[dict[str, Any]] = []
         for i, msg in enumerate(messages):
             if msg.role == "assistant":
@@ -559,7 +570,12 @@ class GeminiClient(_BaseClient):
                 content.append({"type": "text", "text": msg.text})
             if i == last_user:
                 content.extend(
-                    {"type": "image", "data": _b64(img), "mime_type": image_mime_type(img)}
+                    {
+                        "type": "image",
+                        "data": _b64(img),
+                        "mime_type": image_mime_type(img),
+                        **extra,
+                    }
                     for img in images
                 )
             if content:
@@ -573,10 +589,11 @@ class GeminiClient(_BaseClient):
         images: list[bytes],
         tools: list[ToolSpec],
         response_model: type[BaseModel] | None,
+        detailed_images: bool = False,
     ) -> _Reply:
         request: dict[str, Any] = {
             "model": self.model,
-            "input": self._steps(messages, images),
+            "input": self._steps(messages, images, detailed_images),
             "store": False,
             "generation_config": {"max_output_tokens": self.max_output_tokens},
         }
@@ -700,6 +717,7 @@ class ClaudeClient(_BaseClient):
         images: list[bytes],
         tools: list[ToolSpec],
         response_model: type[BaseModel] | None,
+        detailed_images: bool = False,  # Claude cobra por tamaño: no cambia nada (D§7)
     ) -> _Reply:
         request: dict[str, Any] = {
             "model": self.model,
@@ -774,8 +792,12 @@ def get_llm_client(
     *,
     provider: str | None = None,
     model: str | None = None,
+    timeout_s: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> GeminiClient | ClaudeClient:
     """Cliente según LLM_PROVIDER y LLM_MODEL; `provider` y `model` los reemplazan.
+    `timeout_s` (por defecto LLM_TIMEOUT_S) y `max_output_tokens` son para un
+    agente que los necesite mayores (D§7).
 
     No falla si falta la clave: el error aparece al llamar a la IA (NF8).
     """
@@ -792,6 +814,7 @@ def get_llm_client(
     return cls(  # type: ignore[return-value]
         key,
         chosen_model,
-        timeout_s=settings.llm_timeout_s,
+        timeout_s=timeout_s or settings.llm_timeout_s,
         max_retries=settings.llm_max_retries,
+        max_output_tokens=max_output_tokens or DEFAULT_MAX_OUTPUT_TOKENS,
     )
