@@ -88,7 +88,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ### Domingo noche
 
-- [ ] **F1. Esqueleto.** Vite + React + TypeScript estricto + Tailwind + shadcn/ui
+- [x] **F1. Esqueleto.** Vite + React + TypeScript estricto + Tailwind + shadcn/ui
   + React Router + TanStack Query; rutas de D§9; layout con la marca Sherwatt.
 - [ ] **F1b. Estilo visual de Sherwatt.** Definir y aplicar la identidad:
   - completar la sección "Estilo visual" de `AGENTS.md` (colores, tipografía,

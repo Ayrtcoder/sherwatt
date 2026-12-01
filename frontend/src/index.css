@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme {
+  --color-background: var(--color-white);
+  --color-foreground: var(--color-neutral-950);
+  --color-primary: var(--color-neutral-900);
+  --color-primary-foreground: var(--color-white);
+  --color-muted: var(--color-neutral-100);
+  --color-muted-foreground: var(--color-neutral-600);
+  --color-border: var(--color-neutral-200);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground;
+  }
+}
