@@ -72,8 +72,14 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   129 kVAR (46 %), multa S/ 1 286 al mes, ahorro S/ 15 435 al año, urgencia
   `ya`. Va al final del registro (hallazgo 9, acción 6); los 8 detectores
   anteriores dan las mismas cifras.
-- [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
+- [x] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
   `sin_medir`, `calidad_datos`. *R8, CA8.3. D§6.*
+  Hecho con el plano provisional de B8a, al final del registro (hallazgos 10–13,
+  acciones 7–9); los 9 detectores anteriores dan las mismas cifras. Chillers juntos
+  82,3 % del horario de tienda, 89,2 y 77,4 kW frente a 275 (`este_mes`); 10
+  elementos del plano con diseño > 2 × lo medido (`planificar`); 17,56 % sin medir,
+  S/ 23 665 al mes (`planificar`; CA5.3 corregido a 81–84 %); `calidad_datos` en la
+  pantalla nueva `tecnico` (D§3), sin acción.
 - [x] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
   Salaverry desde `data/procesado/salaverry/` sin llamar a la IA (usa los JSON
   guardados) y corre los detectores. *NF5, NF8.*

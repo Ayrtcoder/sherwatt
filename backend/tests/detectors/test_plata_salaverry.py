@@ -26,10 +26,11 @@ def test_registry_has_the_four_money_detectors() -> None:
 
 def test_every_finding_has_evidence(salaverry: SedeContext) -> None:
     findings = run_all(salaverry)
-    assert len(findings) == 9
+    assert len(findings) == 13
     for finding in findings:
         assert finding.evidencia
-        assert finding.evidencia["series"]
+        # serie y barras traen series; plano trae elementos (D§8)
+        assert finding.evidencia.get("series") or finding.evidencia.get("elementos")
 
 
 # --- reparto_por_area (CA6.1) ---------------------------------------------------------

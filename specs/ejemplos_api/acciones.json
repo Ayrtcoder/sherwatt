@@ -52,5 +52,32 @@
     "costo": "Sin costo (reclamo)",
     "ahorro_soles_anio": null,
     "urgencia": "este_mes"
+  },
+  {
+    "id": 7,
+    "hallazgo_id": 10,
+    "que_hacer": "Prueba usar solo un equipo de frío cuando hay poca carga: hoy los dos trabajan juntos y a menos de la mitad",
+    "quien": "Mantenimiento",
+    "costo": "Bajo (prueba)",
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 8,
+    "hallazgo_id": 11,
+    "que_hacer": "Usa lo que de verdad consumes, no el plano, al cambiar equipos o contratar potencia",
+    "quien": "Gerencia / mantenimiento",
+    "costo": "Sin costo (planificación)",
+    "ahorro_soles_anio": null,
+    "urgencia": "planificar"
+  },
+  {
+    "id": 9,
+    "hallazgo_id": 12,
+    "que_hacer": "Pon sensores en los circuitos que hoy no se miden",
+    "quien": "Mantenimiento",
+    "costo": null,
+    "ahorro_soles_anio": null,
+    "urgencia": "planificar"
   }
 ]

@@ -88,7 +88,7 @@ def salaverry() -> SedeContext:
 
 @pytest.fixture(scope="module")
 def findings(salaverry: SedeContext) -> dict[int, HallazgoData]:
-    """Hallazgos con los ids del README: 1 a 9 en el orden del registro."""
+    """Hallazgos con los ids del README: 1 a 13 en el orden del registro."""
     found = [f for detector in REGISTRY for f in detector.run(salaverry)]
     return dict(enumerate(found, start=1))
 
@@ -185,14 +185,18 @@ def test_evidence_comes_from_detectors(findings: dict[int, HallazgoData]) -> Non
                 assert ex_point["y"] == pytest.approx(point["y"], abs=0.005)
 
 
+def test_plan_evidence_comes_from_plano_vs_real(findings: dict[int, HallazgoData]) -> None:
+    """evidencia_plano.json es /evidencia/11 (plano_vs_real, B11) tal cual."""
+    assert findings[11].detector == "plano_vs_real"
+    assert load("evidencia_plano.json") == findings[11].evidencia
+
+
 def test_plan_evidence_measured_values(salaverry: SedeContext) -> None:
     measured = {e["elemento"]: e["valor_medido"] for e in load("evidencia_plano.json")["elementos"]}
-    assert measured == {
-        "Aire acondicionado (TG-TR2)": 393.9,
-        "Chiller 1": 191.5,
-        "Chiller 2": 193.9,
-    }
-    assert salaverry.kw_wide["Chiller 1"].max() == pytest.approx(191.491)
+    assert measured["Tablero general del aire acondicionado"] == 393.9
+    assert salaverry.kw_wide["TG-TR2 (TF-AA)"].max() == pytest.approx(393.887)
+    assert measured["Fuerza de emergencia"] == 29.6
+    assert len(measured) == 10
 
 
 # --- Nombres de áreas -------------------------------------------------------------------

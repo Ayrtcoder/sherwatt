@@ -61,46 +61,85 @@ class _Bank:
         return self.median / self.capacity.kvar
 
 
+def _measure(
+    ctx: SedeContext,
+    element: PlanElement,
+    capacity: BankCapacity,
+    general: MeterInfo,
+    in_store: Any,
+) -> _Bank | None:
+    children = sorted(m.name for m in ctx.meters if m.parent == general.name and not m.duplicate_of)
+    columns = [general.name, *children]
+    if not children or any(c not in ctx.kvar_wide.columns for c in columns):
+        return None
+    kvar = ctx.kvar_wide.loc[in_store, columns].dropna()
+    if kvar.empty:
+        return None
+    p = float(ctx.kw_wide.loc[in_store, general.name].mean())
+    q = float(ctx.kvar_wide.loc[in_store, general.name].mean())
+    if math.isnan(p) or math.isnan(q) or math.hypot(p, q) == 0:
+        return None
+    demand = kvar[children].sum(axis=1)
+    return _Bank(
+        element=element,
+        capacity=capacity,
+        general=general.name,
+        children=children,
+        power_factor=p / math.hypot(p, q),
+        intervals=len(kvar),
+        demand=demand,
+        compensation=demand - kvar[general.name],
+    )
+
+
+def evaluate_banks(ctx: SedeContext) -> tuple[list[_Bank], list[dict[str, str]]]:
+    """Bancos del plano que se pueden evaluar (con sus cifras) y los que no (con el motivo).
+
+    Sin plano o sin horario de tienda, ninguno. La usan banco_condensadores y calidad_datos.
+    """
+    if ctx.plan is None:
+        return [], []
+    store_hours = set(ctx.schedule.store_hours)
+    if not store_hours:
+        return [], []
+    in_store = ctx.kvar_wide.index.hour.isin(store_hours)
+    meters = {m.name: m for m in ctx.meters}
+    by_code = {e.codigo: e for e in ctx.plan.elementos}
+
+    evaluated: list[_Bank] = []
+    skipped: list[dict[str, str]] = []
+    for position, element in enumerate(ctx.plan.elementos):
+        if element.tipo != ReadType.CAPACITOR_BANK:
+            continue
+        capacity = bank_capacity(ctx.plan.lectura.elementos[position])
+        parent = by_code.get(element.padre) if element.padre else None
+        general = meters.get(parent.medidor) if parent and parent.medidor else None
+        reason = None
+        if capacity is None:
+            reason = REASON_NO_CAPACITY
+        elif general is None or not general.is_general or general.duplicate_of:
+            reason = REASON_NO_METER
+        elif not general.group_complete:
+            reason = REASON_INCOMPLETE
+        bank = None
+        if reason is None and capacity is not None and general is not None:
+            bank = _measure(ctx, element, capacity, general, in_store)
+            if bank is None:
+                reason = REASON_NO_DATA
+        if reason is not None:
+            skipped.append({"banco": element.codigo, "motivo": reason})
+            logger.info("Banco %s no evaluado: %s", element.codigo, reason)
+        elif bank is not None:
+            evaluated.append(bank)
+    return evaluated, skipped
+
+
 class BancoCondensadores:
     id = "banco_condensadores"
     pantalla = Screen.FAULTS
 
     def run(self, ctx: SedeContext) -> list[HallazgoData]:
-        if ctx.plan is None:
-            return []
-        store_hours = set(ctx.schedule.store_hours)
-        if not store_hours:
-            return []
-        in_store = ctx.kvar_wide.index.hour.isin(store_hours)
-        meters = {m.name: m for m in ctx.meters}
-        by_code = {e.codigo: e for e in ctx.plan.elementos}
-
-        evaluated: list[_Bank] = []
-        skipped: list[dict[str, str]] = []
-        for position, element in enumerate(ctx.plan.elementos):
-            if element.tipo != ReadType.CAPACITOR_BANK:
-                continue
-            capacity = bank_capacity(ctx.plan.lectura.elementos[position])
-            parent = by_code.get(element.padre) if element.padre else None
-            general = meters.get(parent.medidor) if parent and parent.medidor else None
-            reason = None
-            if capacity is None:
-                reason = REASON_NO_CAPACITY
-            elif general is None or not general.is_general or general.duplicate_of:
-                reason = REASON_NO_METER
-            elif not general.group_complete:
-                reason = REASON_INCOMPLETE
-            bank = None
-            if reason is None and capacity is not None and general is not None:
-                bank = self._measure(ctx, element, capacity, general, in_store)
-                if bank is None:
-                    reason = REASON_NO_DATA
-            if reason is not None:
-                skipped.append({"banco": element.codigo, "motivo": reason})
-                logger.info("Banco %s no evaluado: %s", element.codigo, reason)
-            elif bank is not None:
-                evaluated.append(bank)
-
+        evaluated, skipped = evaluate_banks(ctx)
         failing = [
             b
             for b in evaluated
@@ -128,39 +167,6 @@ class BancoCondensadores:
     def _kvarh(ctx: SedeContext, meter: str) -> float:
         rows = ctx.monthly_energy[ctx.monthly_energy["meter"] == meter]["kvarh"]
         return float(rows.sum(skipna=True))
-
-    @staticmethod
-    def _measure(
-        ctx: SedeContext,
-        element: PlanElement,
-        capacity: BankCapacity,
-        general: MeterInfo,
-        in_store: Any,
-    ) -> _Bank | None:
-        children = sorted(
-            m.name for m in ctx.meters if m.parent == general.name and not m.duplicate_of
-        )
-        columns = [general.name, *children]
-        if not children or any(c not in ctx.kvar_wide.columns for c in columns):
-            return None
-        kvar = ctx.kvar_wide.loc[in_store, columns].dropna()
-        if kvar.empty:
-            return None
-        p = float(ctx.kw_wide.loc[in_store, general.name].mean())
-        q = float(ctx.kvar_wide.loc[in_store, general.name].mean())
-        if math.isnan(p) or math.isnan(q) or math.hypot(p, q) == 0:
-            return None
-        demand = kvar[children].sum(axis=1)
-        return _Bank(
-            element=element,
-            capacity=capacity,
-            general=general.name,
-            children=children,
-            power_factor=p / math.hypot(p, q),
-            intervals=len(kvar),
-            demand=demand,
-            compensation=demand - kvar[general.name],
-        )
 
     def _finding(
         self,

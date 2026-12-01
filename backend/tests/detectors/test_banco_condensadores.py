@@ -30,9 +30,10 @@ def bank(salaverry: SedeContext) -> dict:
     return finding.model_dump()
 
 
-def test_is_last_in_registry() -> None:
-    assert REGISTRY[-1].id == "banco_condensadores"
-    assert len(REGISTRY) == 9
+def test_keeps_its_place_in_registry() -> None:
+    """Hallazgo 9: los detectores de B11 van después (D§6, orden del registro)."""
+    assert REGISTRY[8].id == "banco_condensadores"
+    assert len(REGISTRY) == 13
 
 
 def test_air_conditioning_bank_underperforms(bank: dict) -> None:

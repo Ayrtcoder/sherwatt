@@ -115,7 +115,8 @@ def test_acciones_same_order_and_numbers(api: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    ("finding_id", "name"), [(6, "evidencia_serie.json"), (8, "evidencia_barras.json")]
+    ("finding_id", "name"),
+    [(6, "evidencia_serie.json"), (8, "evidencia_barras.json"), (11, "evidencia_plano.json")],
 )
 def test_evidencia(api: TestClient, finding_id: int, name: str) -> None:
     response = api.get(f"{API}/sedes/1/evidencia/{finding_id}")
@@ -130,8 +131,22 @@ def test_evidence_uses_area_names(api: TestClient) -> None:
 
 
 def test_every_evidence_matches_contract(api: TestClient) -> None:
-    for finding_id in range(1, 10):
+    for finding_id in range(1, 14):
         assert api.get(f"{API}/sedes/1/evidencia/{finding_id}").status_code == 200
+
+
+def test_technical_finding_is_not_listed(api: TestClient) -> None:
+    """calidad_datos (hallazgo 13, pantalla tecnico) no sale en ninguna lista (D§3)."""
+    listed = {h["id"] for h in api.get(f"{API}/sedes/1/fallas").json()}
+    listed |= {h["id"] for h in api.get(f"{API}/sedes/1/plata").json()["hallazgos"]}
+    listed |= {a["hallazgo_id"] for a in api.get(f"{API}/sedes/1/acciones").json()}
+    assert 13 not in listed
+    evidence = api.get(f"{API}/sedes/1/evidencia/13").json()
+    assert [s["nombre"] for s in evidence["series"]] == [
+        "Emergencia",
+        "Tienda",
+        "Aire acondicionado",
+    ]
 
 
 def test_plano_matches_example(api: TestClient) -> None:

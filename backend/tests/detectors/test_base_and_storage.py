@@ -118,13 +118,14 @@ def test_save_finding_with_action(engine: Engine, site_id: int) -> None:
 def test_save_all_salaverry_findings(engine: Engine, site_id: int, salaverry: SedeContext) -> None:
     with Session(engine) as session:
         saved = save_findings(session, site_id, run_all(salaverry))
-        assert len(saved) == 9  # 4 de plata + 5 de fallas
+        assert len(saved) == 13  # 4 de plata + 5 de fallas + 3 de acciones + 1 técnico
     with Session(engine) as session:
-        assert len(session.exec(select(Finding)).all()) == 9
-        # precio_energia, equipo_apagado, noches_anomalas, limite_contrato, cobro_vad
-        # y banco_condensadores
+        assert len(session.exec(select(Finding)).all()) == 13
+        assert session.exec(select(Finding).where(Finding.id == 13)).one().pantalla == "tecnico"
+        # precio_energia, equipo_apagado, noches_anomalas, limite_contrato, cobro_vad,
+        # banco_condensadores, equipos_en_paralelo, plano_vs_real y sin_medir
         actions = session.exec(select(Action)).all()
-        assert len(actions) == 6
+        assert len(actions) == 9
         assert all(action.urgencia is not None for action in actions)
 
 

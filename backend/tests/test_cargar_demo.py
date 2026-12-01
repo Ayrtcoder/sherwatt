@@ -79,16 +79,16 @@ def test_meter_references_use_ids(loaded: tuple[Settings, Engine]) -> None:
 
 
 def test_findings_in_registry_order(loaded: tuple[Settings, Engine]) -> None:
-    """Ids 1 a 9 en el orden del registro (specs/ejemplos_api/README.md)."""
+    """Ids 1 a 13 en el orden del registro (specs/ejemplos_api/README.md)."""
     _, engine = loaded
     with Session(engine) as session:
         findings = session.exec(select(Finding).order_by(Finding.id)).all()
-        assert [f.id for f in findings] == list(range(1, 10))
+        assert [f.id for f in findings] == list(range(1, 14))
         assert [f.detector for f in findings] == [d.id for d in REGISTRY]
         # Sin asesor (B14) todavía no hay textos.
         assert all(f.titulo is None and f.explicacion is None for f in findings)
         actions = session.exec(select(Action).order_by(Action.id)).all()
-        assert [a.hallazgo_id for a in actions] == [2, 5, 6, 7, 8, 9]
+        assert [a.hallazgo_id for a in actions] == [2, 5, 6, 7, 8, 9, 10, 11, 12]
 
 
 def test_stops_if_database_has_sites(
@@ -100,7 +100,7 @@ def test_stops_if_database_has_sites(
     assert cargar_demo.ALREADY_LOADED in caplog.text
     with Session(engine) as session:
         assert count(session, Site) == 1
-        assert count(session, Finding) == 9
+        assert count(session, Finding) == 13
 
 
 def test_reset_reloads_once(tmp_path: Path) -> None:
@@ -111,7 +111,7 @@ def test_reset_reloads_once(tmp_path: Path) -> None:
         assert cargar_demo.main(["--reiniciar"], settings=settings) == 0
         with Session(engine) as session:
             assert count(session, Site) == 1
-            assert count(session, Finding) == 9
+            assert count(session, Finding) == 13
             assert session.exec(select(Finding.id).order_by(Finding.id)).first() == 1
     finally:
         engine.dispose()

@@ -51,6 +51,7 @@ class Screen(StrEnum):
     MONEY = "plata"
     FAULTS = "fallas"
     ACTIONS = "acciones"
+    TECHNICAL = "tecnico"  # solo detalle técnico: no sale en ninguna pantalla de la API
 
 
 class FindingCertainty(StrEnum):

@@ -139,7 +139,7 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
 | `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto` (sin IGV), `moneda` (USD/PEN), `lleva_igv` (bool: si al monto se le suma IGV; por ejemplo LER y FISE no lo llevan) |
-| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes` (vacío si el hallazgo no tiene monto propio), `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
+| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones/tecnico; `tecnico` no sale en ninguna pantalla de la API, solo en `/evidencia/{id}`), `titulo`, `explicacion`, `soles_mes` (vacío si el hallazgo no tiene monto propio), `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
 | `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
 Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
@@ -315,15 +315,18 @@ Interfaz común (`detectors/base.py`):
 ```python
 class Detector(Protocol):
     id: str                 # "banco_condensadores"
-    pantalla: str           # "plata" | "fallas" | "acciones"
+    pantalla: str           # "plata" | "fallas" | "acciones" | "tecnico"
     def run(self, ctx: SedeContext) -> list[HallazgoData]: ...
 ```
 
 `SedeContext` da acceso a consumo, medidores, recibos, horarios, valores de
 facturación y el plano (`plan`: el `PlanData` de `plano.json`, o `None` si la
-sede no tiene plano; los detectores que lo necesitan no se evalúan sin él). La
-capacidad de un banco y sus cifras salen de `bank_capacity` (`services/plan/`,
-§2.1). `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
+sede no tiene plano; los detectores que lo necesitan no se evalúan sin él) y el
+resumen de la ingesta (`ingestion_summary`: el contenido de `ingesta.json`, o
+`None`). La capacidad de un banco y sus cifras salen de `bank_capacity`
+(`services/plan/`, §2.1); qué bancos se evalúan lo decide `evaluate_banks`
+(`detectors/banco_condensadores.py`), que usan `banco_condensadores` y
+`calidad_datos`. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
 y `datos` (cifras), pero **no** textos finales: esos los redacta el asesor.
 Si el hallazgo lleva acción, el detector también decide su `urgencia`; la regla
 de urgencia de cada detector se anota en su fila de la tabla al implementarlo.
@@ -341,10 +344,14 @@ Agregar uno nuevo = un archivo + una línea en el registro.
 | `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado; la noche pertenece al día en que empieza), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18. `soles_mes` = ese ahorro; certeza: confirmado, con `nota_certeza` de que es el máximo posible (cada noche como las mejores, con el percentil 10 y la parte de noches buenas de los últimos 3 meses calculados de los datos). En `datos`, el porcentaje de noches de 10 kW o menos por mes. **Acción:** "Revisa qué queda prendido con la tienda cerrada"; quién: Mantenimiento; ahorro al año = `soles_mes` × 12. **Urgencia:** `ya` | CA7.3 (183 noches válidas, mediana 37,3 kW, percentil 10 7,3 kW, 28 anómalas, peor 18 de mayo 153,7 kW; ahorro jul 2 544 · ago 2 793 · set 1 909; promedio 2 415) |
 | `limite_contrato` | fallas | Meses con alguna demanda máxima del recibo ≥ 95 % de su propia potencia contratada: la de punta contra `potencia_contratada_punta_kw` y la de fuera de punta contra `potencia_contratada_fuera_punta_kw`; un solo hallazgo con la lista de meses; `soles_mes` vacío; certeza: confirmado. **Acción:** "Evalúa con tu proveedor si conviene ampliar la potencia contratada"; quién: Gerencia; ahorro vacío. **Urgencia:** `este_mes` | CA7.4 (676,52 kW en septiembre y 667,90 kW en junio son demandas máximas fuera de punta, frente a 686 kW contratados fuera de punta) |
 | `cobro_vad` | fallas | Por mes: kW cobrados en el VAD de horario caro > 105 % de la demanda máxima de punta del recibo. El cargo se reconoce por palabras del concepto, sin mayúsculas ni tildes: "vad" y ("hp" o "punta"), sin "fuera" ni "hfp"; precio por kW = precio unitario o, si no viene, monto ÷ cantidad. Monto del mes = (kW cobrados − demanda máxima de punta) × precio por kW × 1,18. `soles_mes` = promedio de los meses afectados; total cobrado de más en `datos`. Certeza: probable. **Acción:** "Pide a tu proveedor que revise el cobro de {meses}"; quién: Gerencia; ahorro vacío (es una devolución, no un ahorro anual). **Urgencia:** `este_mes` | CA7.5 (abril 647 vs 559,46 kW, +15,6 %, S/ 1 575,28; mayo 647 vs 589,44 kW, +9,8 %, S/ 1 054,13; total S/ 2 629,41) |
-| `equipos_en_paralelo` | acciones | Dos equipos del mismo tipo bajo el mismo tablero, encendidos a la vez (> 20 kW cada uno) en > 75 % de los intervalos del horario de tienda con dato de ambos, cada uno con promedio < 40 % de su potencia de diseño. Certeza: probable | CA8.3 (chillers juntos 82 % del horario; promedios de 89 y 77 kW frente a 275 kW de diseño) |
-| `plano_vs_real` | acciones | Potencia de diseño > 2 × máximo medido | Aire acondicionado 1 005 kW vs 394 kW |
-| `sin_medir` | acciones | 1 − medido/facturado > 10 % | 17–20 % |
-| `calidad_datos` | (solo técnico) | Resultados de la limpieza (sección 4) | CA5.1, CA5.2 |
+| `equipos_en_paralelo` | acciones | Sin plano no se evalúa. Pares de elementos del plano de tipo `equipo` con el mismo `padre`, ambos unidos a un medidor no duplicado y con `potencia_diseno_kw`. En los intervalos del horario de tienda con dato de los dos: encendidos a la vez (> 20 kW cada uno) en > 75 % de ellos y cada uno con promedio < 40 % de su potencia de diseño. Un hallazgo por par; `soles_mes` vacío; certeza: probable, `nota_certeza` "A verificar con mantenimiento: puede que en las horas de más demanda se necesiten los dos." Evidencia `serie` por hora del horario de tienda: promedio de cada equipo y su potencia de diseño. **Acción:** "Prueba usar solo uno de estos equipos cuando hay poca carga: {nombres}"; quién: Mantenimiento; costo: "Bajo (prueba)"; ahorro vacío. **Urgencia:** `este_mes` | CA8.3 (Chiller 1 y 2: juntos 82,3 % de 8 702 intervalos; promedios 89,2 y 77,4 kW frente a 275 kW de diseño, 32,5 % y 28,1 %) |
+| `plano_vs_real` | acciones | Sin plano no se evalúa. Elementos del plano unidos a un medidor no duplicado y con `potencia_diseno_kw`: hallazgo si diseño > 2 × máximo de 15 minutos medido. Un hallazgo con la lista (todos los comparados en `datos`); `soles_mes` vacío; certeza: probable si algún elemento listado está "a confirmar" en el plano (`nota_certeza` los nombra), si no confirmado. Evidencia `plano` en el orden del plano (`valor_medido` a 1 decimal, ,05 sube). **Acción:** "Usa lo que de verdad consumes, no el plano, al cambiar equipos o contratar potencia"; quién: Gerencia / mantenimiento; costo: "Sin costo (planificación)"; ahorro vacío. **Urgencia:** `planificar` | 10 elementos: TG-TR1 602,81/154,0 · TG-TR2 1 005,47/393,9 · TGE-TR1 237,39/74,0 · TF-BAHP 33,57/16,4 · TF-UMAS1 55,95/21,4 · TF-UMAS2 55,95/19,7 · SUBTD-TG-TR2 81,6/18,9 · TD-A4 86/37,5 · TD-A3 86/38,4 · TD-FE 104,75/29,6; probable |
+| `sin_medir` | acciones | Por mes: medido = Σ `kwh` de los generales no duplicados; facturado = MWh del recibo × 1000; los meses con algún `kwh` vacío se saltan. Hallazgo si 1 − Σ medido ÷ Σ facturado > 10 %. `soles_mes` = promedio mensual de "sin medir" de `reparto_por_area` (`split_month`); certeza: confirmado. Evidencia `barras` en kWh por mes (facturado y medido). **Acción:** "Pon sensores en los circuitos que hoy no se miden"; quién: Mantenimiento; costo vacío (por cotizar); ahorro vacío. **Urgencia:** `planificar` | CA5.3 (sin medir 17,56 % del período; por mes 16,46–18,79 %; S/ 23 665 al mes) |
+| `calidad_datos` | tecnico | Resultados de la limpieza (sección 4), sin acción ni monto, certeza confirmado; un hallazgo solo si hay algo que reportar: filas repetidas eliminadas y medidores duplicados (de `ingestion_summary`), suma de hijos ÷ general de cada grupo (intervalos con dato de todos: completo, suma de más > 105 % o incompleto), contadores no confiables (`kwh` o `kvarh` vacío), medidores con \|promedio\| < 0,1 kW, medidores sin unir al plano y bancos no evaluados (`evaluate_banks`). Evidencia `barras` en %: suma de hijos ÷ general por mes | CA5.1 (795 filas), CA5.2 (Red normal = Llave General TGE-TR1); TG-TR2 99,6 % · TG-TR1 108,3 % · TGE-TR1 20,7 %; TD-A3 `kvarh` abr–jun; Red de emergencia casi 0; BC-TG-TR1 no evaluado |
+
+Orden del registro: los detectores nuevos van al final para no cambiar los ids
+de los anteriores (Salaverry: hallazgos 1–9 de B9, B10 y B10b; 10
+`equipos_en_paralelo`, 11 `plano_vs_real`, 12 `sin_medir`, 13 `calidad_datos`).
 
 ## 7. Agentes de IA
 
