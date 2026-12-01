@@ -2,18 +2,124 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "Inter Variable";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --deep-petrol: #123B43;
+  --active-teal: #007C83;
+  --energy-cyan: #00AEC5;
+  --smart-mint: #87DEC5;
+  --background: #F5F8F8;
+  --surface: #FFFFFF;
+  --border: #DDE7E7;
+  --secondary-text: #52676C;
+  --success: #16866B;
+  --warning: #B7791F;
+  --critical: #C24141;
+
+  --foreground: var(--deep-petrol);
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --primary: var(--active-teal);
+  --primary-foreground: var(--surface);
+  --primary-hover: #00666C;
+  --muted: var(--border);
+  --muted-foreground: var(--secondary-text);
+  --input: var(--secondary-text);
+  --ring: var(--active-teal);
+  --destructive: var(--critical);
+  --success-text: #116B55;
+  --warning-text: #805016;
+  --critical-text: var(--critical);
+  --highlight-gradient: linear-gradient(135deg, var(--energy-cyan), var(--smart-mint));
+
+  --body-font: "Inter Variable", system-ui, sans-serif;
+  --heading-font: "Plus Jakarta Sans Variable", var(--body-font);
+  --radius: 0.5rem;
+  --panel-radius: 0.75rem;
+  --surface-shadow: 0 2px 8px color-mix(in srgb, var(--deep-petrol) 8%, transparent);
+  --overlay-shadow: 0 8px 24px color-mix(in srgb, var(--deep-petrol) 12%, transparent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-critical-text: var(--critical-text);
+  --font-sans: var(--body-font);
+  --font-heading: var(--heading-font);
+  --radius-control: var(--radius);
+  --radius-panel: var(--panel-radius);
+  --shadow-surface: var(--surface-shadow);
+  --shadow-overlay: var(--overlay-shadow);
+}
+
 @theme {
-  --color-background: var(--color-white);
-  --color-foreground: var(--color-neutral-950);
-  --color-primary: var(--color-neutral-900);
-  --color-primary-foreground: var(--color-white);
-  --color-muted: var(--color-neutral-100);
-  --color-muted-foreground: var(--color-neutral-600);
-  --color-border: var(--color-neutral-200);
+  --spacing: 0.25rem;
+  --text-page-title: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --text-page-title--line-height: 1.2;
+  --text-section-title: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
+  --text-section-title--line-height: 1.3;
 }
 
 @layer base {
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-base text-foreground;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+
+  h1 {
+    @apply text-page-title;
+  }
+
+  h2 {
+    @apply text-section-title;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .bg-primary:focus-visible {
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  @media (hover: hover) {
+    a.bg-primary:hover, button.bg-primary:hover {
+      background-color: var(--primary-hover);
+    }
   }
 }

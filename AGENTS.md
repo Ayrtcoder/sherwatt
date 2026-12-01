@@ -183,11 +183,25 @@ El estilo lo decide el responsable del frontend. Todas las pantallas usan estos
 valores a través del tema de Tailwind/shadcn y los componentes base. Ningún
 componente usa colores sueltos.
 
-- **Color principal:** _por definir_
+- **Identidad:** Híbrido Sherwatt, en modo claro. Combina la formalidad
+  corporativa de ZEIA, la frescura de Smart Energy y el tono de detective
+  energético. Navegación superior horizontal y chat contextual lateral.
+- **Color principal:** Active Teal `#007C83` para acciones. Deep Petrol
+  `#123B43` para texto principal e identidad. Fondo `#F5F8F8`, superficie
+  `#FFFFFF`, borde decorativo `#DDE7E7` y texto secundario `#52676C`.
+  Energy Cyan `#00AEC5` y Smart Mint `#87DEC5` forman un gradiente discreto
+  reservado para énfasis visual.
 - **Colores con significado (fijos en toda la app):** rojo = falla,
-  ámbar = a verificar, verde = ahorro. _Tonos exactos por definir._
-- **Tipografía:** _por definir_
-- **Tarjetas y espaciado:** _por definir_
+  ámbar = a verificar, verde = ahorro. Critical `#C24141`, Warning `#B7791F`
+  y Success `#16866B`, con variantes semánticas para texto cuando haga falta.
+  Los estados se comunican con texto e iconografía lineal Lucide y se verifica
+  el contraste WCAG AA y el foco visible.
+- **Tipografía:** Plus Jakarta Sans para títulos e identidad. Inter para
+  contenido y datos, con cifras tabulares para montos. Ambas fuentes son locales.
+- **Tarjetas y espaciado:** escala de 4 px, con 8 px entre elementos
+  relacionados, 12–16 px dentro de controles y tarjetas, y 24–32 px entre
+  grupos. Radio de 8 px en controles y 12 px en tarjetas y paneles. Sombra
+  suave cuando ayude a distinguir capas.
 - **Jerarquía:** en cada tarjeta, el monto en soles es lo más grande.
 - **Tono:** detective claro (las fallas son "casos", la evidencia son "pistas"),
   sin sacrificar la regla de lenguaje simple.

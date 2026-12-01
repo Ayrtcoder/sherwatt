@@ -90,7 +90,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 - [x] **F1. Esqueleto.** Vite + React + TypeScript estricto + Tailwind + shadcn/ui
   + React Router + TanStack Query; rutas de D§9; layout con la marca Sherwatt.
-- [ ] **F1b. Estilo visual de Sherwatt.** Definir y aplicar la identidad:
+- [x] **F1b. Estilo visual de Sherwatt.** Definir y aplicar la identidad:
   - completar la sección "Estilo visual" de `AGENTS.md` (colores, tipografía,
     tarjetas, uso de colores con significado, tono "detective");
   - configurar el tema de Tailwind/shadcn con esos valores (variables CSS);
@@ -103,6 +103,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   - mostrarle `/estilo` a Ayrthon (5 minutos) antes de empezar las pantallas.
   El estilo lo decide el responsable del frontend; puede pasarle a Codex bocetos
   o referencias como imagen, indicando qué tomar de cada una.
+  Validación visual bajo el criterio de diseño delegado por Ayrthon, con
+  pruebas manuales y auditoría técnica satisfactorias. Esta validación
+  sustituyó la presentación de cinco minutos.
   *R10, NF1. D§9, D§10.*
 - [ ] **F2. Tipos y cliente de API.** `src/types/` según D§8; `src/api/` con
   `VITE_USE_MOCK`; ejemplos en `src/api/mocks/` con las cifras de Salaverry.
