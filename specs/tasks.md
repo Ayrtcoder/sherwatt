@@ -188,11 +188,20 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   `npm run build` y `npm run lint`.
   La carga con archivos reales de Salaverry (CA2.1) y la detección de un ZIP sin
   CSV en el servidor (CA2.2) dependen de B15 y quedan pendientes para F10.
-- [ ] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
+- [x] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
+  Pasaron las 28 pruebas (`node --test --test-isolation=none`), `npm run build`,
+  `npm run lint` y `git diff --check`. Se verificó el chat en Edge a 320 y
+  1280 px. En la demostración, la respuesta preparada se muestra únicamente en
+  la sede del ejemplo.
 - [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
-  Revisar la huella de `textos.json` de Salaverry: el cargador completo rechazó
-  el candidato por huellas incompletas o desactualizadas al preparar F6.
+  - Validar los endpoints reales y sus respuestas al integrar el frontend.
+  - B15. Validar la carga y el procesamiento de documentos de Salaverry, y el
+    error al subir un ZIP sin CSV (CA2.1 y CA2.2).
+  - B16. Validar el funcionamiento del chat con la API real, incluidas las
+    respuestas con fuentes y el alcance de las preguntas (CA9.1 y CA9.2).
+  - Revisar la huella de `textos.json` de Salaverry. El cargador completo
+    rechazó el candidato por huellas incompletas o desactualizadas al preparar F6.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
 - [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.

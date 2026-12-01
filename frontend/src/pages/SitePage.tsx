@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '@/api'
+import { ChatPanel } from '@/components/ChatPanel'
 import { EstadoCarga } from '@/components/EstadoCarga'
 import { EstadoError } from '@/components/EstadoError'
 import { Tarjeta } from '@/components/Tarjeta'
@@ -39,8 +40,9 @@ export function SitePage() {
       <h1 className="mt-4 break-words font-semibold">{site.data?.nombre ?? 'Detalle de sede'}</h1>
       {period && <p className="mt-1 text-muted-foreground">De {formatMonth(period.desde, true)} a {formatMonth(period.hasta, true)}</p>}
       {import.meta.env.VITE_USE_MOCK === 'true' && <p className="mt-1 text-sm text-muted-foreground">Datos de demostración</p>}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <section aria-labelledby="site-section" className="min-w-0">
+      <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {validId && <ChatPanel key={siteId} siteId={siteId} siteName={site.data?.nombre} state={site.data?.estado} unavailable={site.isError} />}
+        <section aria-labelledby="site-section" className="min-w-0 lg:col-start-1 lg:row-start-1">
           <div role="group" aria-label="Secciones de la sede" className="flex flex-wrap gap-2 border-b border-border pb-3">
             {sections.map((item) => (
               <button
@@ -77,10 +79,6 @@ export function SitePage() {
             )}
           </div>
         </section>
-        <aside aria-labelledby="chat-title" className="rounded-md border border-border p-4 lg:sticky lg:top-4 lg:self-start">
-          <h2 id="chat-title" className="text-xl font-semibold">Chat de la sede</h2>
-          <p className="mt-2 text-muted-foreground">Aquí podrás hacer preguntas sobre la sede.</p>
-        </aside>
       </div>
     </>
   )

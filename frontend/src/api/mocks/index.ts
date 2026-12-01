@@ -27,6 +27,7 @@ export function isMockScenario(value: unknown): value is MockScenario {
 
 const stages: readonly EtapaSede[] = ['consumo', 'plano', 'recibos', 'analisis', 'textos', 'listo']
 const stageDurationMs = 1_500
+export const mockChatQuestion = (id: number) => id === sede.id ? chatPedido.mensaje : undefined
 const evidences = new Map<number, Evidencia>([
   [6, evidenciaSerie as Evidencia],
   [8, evidenciaBarras as Evidencia],
@@ -129,8 +130,10 @@ export function createMockClient(scenario: MockScenario = 'normal', now = Date.n
     }),
     obtenerPlano: (id) => ready(id, () => plano as Plano),
     enviarChat: (id, pedido: ChatPedido) => ready(id, (): ChatRespuesta => (
-      pedido.mensaje.trim() === chatPedido.mensaje ? chatRespuesta : {
-        respuesta: `El chat de demo solo tiene una respuesta preparada. Pregunta: ${chatPedido.mensaje}`,
+      pedido.mensaje.trim() === mockChatQuestion(id) ? chatRespuesta : {
+        respuesta: id === demo.id
+          ? `Esta pregunta no tiene una respuesta preparada en la demostración. Puedes probar: ${chatPedido.mensaje}`
+          : 'Esta sede de demostración no tiene respuestas preparadas.',
         fuentes: [],
       }
     )),

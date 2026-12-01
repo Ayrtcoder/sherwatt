@@ -47,7 +47,7 @@ test('F5 muestra el periodo, las cifras del mock y las alternativas textuales', 
     assert.ok(position > previous, `Total mensual en orden: ${total}`)
     previous = position
   }
-  for (const label of ['Lo que está fallando', 'Qué hacer', 'Chat de la sede']) assert.ok(content.includes(label))
+  for (const label of ['Lo que está fallando', 'Qué hacer', 'Tu detective energético']) assert.ok(content.includes(label))
 })
 
 test('F5 muestra respaldos para hallazgos sin texto y omite el aviso cuando el reparto no es estimado', async () => {
