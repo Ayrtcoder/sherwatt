@@ -275,7 +275,7 @@ def evidence(session: Session, site_id: int, finding_id: int, settings: Settings
 
 
 def plan(session: Session, site_id: int) -> Plano:
-    """GET /sedes/{id}/plano: árbol de equipos. Vacío hasta el lector de plano (B8)."""
+    """GET /sedes/{id}/plano: árbol de equipos (vacío si la sede no tiene plano.json)."""
     _get_ready_site(session, site_id)
     rows = session.exec(
         select(Equipment).where(Equipment.sede_id == site_id).order_by(Equipment.id)

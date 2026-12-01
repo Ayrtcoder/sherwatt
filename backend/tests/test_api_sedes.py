@@ -134,10 +134,15 @@ def test_every_evidence_matches_contract(api: TestClient) -> None:
         assert api.get(f"{API}/sedes/1/evidencia/{finding_id}").status_code == 200
 
 
-def test_plano_empty_until_plan_reader(api: TestClient) -> None:
+def test_plano_matches_example(api: TestClient) -> None:
+    """Cada elemento de ejemplos_api/plano.json sale igual en /plano (plano.json de B8)."""
     response = api.get(f"{API}/sedes/1/plano")
     assert response.status_code == 200
-    assert Plano.model_validate(response.json()).elementos == []
+    elements = Plano.model_validate(response.json()).elementos
+    got = {e["id"]: e for e in response.json()["elementos"]}
+    assert len(got) == len(elements)  # los id no se repiten
+    for item in example("plano.json")["elementos"]:
+        assert got[item["id"]] == item, item["id"]
 
 
 # --- Errores -------------------------------------------------------------------------

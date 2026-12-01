@@ -18,6 +18,7 @@ from app.models import (
     Bill,
     BillCharge,
     Consumption15Min,
+    Equipment,
     Meter,
     MonthlyEnergy,
     Site,
@@ -31,6 +32,8 @@ from app.services.billing.processed import load_bills
 from app.services.detectors import SedeContext, run_all
 from app.services.detectors.storage import save_findings
 from app.services.ingestion.processed import ProcessedConsumption, load_processed
+from app.services.plan.models import PlanData
+from app.services.plan.processed import load_plan
 from app.services.site_folder import processed_root, site_folder
 
 logger = logging.getLogger(__name__)
@@ -154,6 +157,39 @@ def _save_bills(session: Session, site_id: int, bills: list[BillData]) -> None:
         )
 
 
+def _save_equipment(
+    session: Session, site_id: int, meter_ids: dict[str, int], plan: PlanData
+) -> int:
+    """Guarda los elementos del plano en equipos (D§2.1). Las celdas de media
+    tensión no se cargan: un padre que es celda queda null. Devuelve cuántos."""
+    rows: dict[str, Equipment] = {}
+    for element in plan.elementos:
+        kind = element.equipment_type
+        if kind is None:
+            continue
+        rows[element.codigo] = Equipment(
+            sede_id=site_id,
+            codigo=element.codigo,
+            nombre=element.nombre,
+            tipo=kind,
+            potencia_diseno_kw=element.potencia_diseno_kw,
+            capacidad_kva=element.capacidad_kva,
+            capacidad_kvar=element.capacidad_kvar,
+            medidor_id=meter_ids.get(element.medidor) if element.medidor else None,
+            certeza=element.certeza,
+            fuente=element.lamina,
+        )
+    session.add_all(rows.values())
+    session.flush()
+    for element in plan.elementos:
+        row = rows.get(element.codigo)
+        parent = rows.get(element.padre) if element.padre else None
+        if row is not None and parent is not None:
+            row.padre_id = parent.id
+    session.flush()
+    return len(rows)
+
+
 def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: float) -> Site:
     """Carga una sede procesada y corre los detectores. Queda "lista".
 
@@ -163,6 +199,7 @@ def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: flo
     info = SiteInfo.model_validate(json.loads((source / SITE_FILE).read_text(encoding="utf-8")))
     processed = load_processed(source)
     bills = sorted(load_bills(source), key=lambda bill: bill.mes)
+    plan = load_plan(source)
 
     site = Site(nombre=info.nombre, carpeta=carpeta)
     session.add(site)
@@ -173,8 +210,9 @@ def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: flo
     meter_ids = _save_meters(session, site.id, processed)
     _save_consumption(session, site.id, meter_ids, processed)
     _save_bills(session, site.id, bills)
+    equipment = _save_equipment(session, site.id, meter_ids, plan) if plan else 0
 
-    context = SedeContext.from_processed(processed, bills, exchange_rate=exchange_rate)
+    context = SedeContext.from_processed(processed, bills, exchange_rate=exchange_rate, plan=plan)
     findings = run_all(context)
     save_findings(session, site.id, findings)  # hace commit
 
@@ -184,10 +222,11 @@ def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: flo
     session.commit()
     session.refresh(site)
     logger.info(
-        "Sede %r cargada: %d medidores, %d recibos, %d hallazgos",
+        "Sede %r cargada: %d medidores, %d recibos, %d equipos del plano, %d hallazgos",
         site.nombre,
         len(meter_ids),
         len(bills),
+        equipment,
         len(findings),
     )
     return site

@@ -12,6 +12,7 @@ from app.services.billing.models import BillData
 from app.services.ingestion.ingest import MeterInfo, site_total
 from app.services.ingestion.processed import ProcessedConsumption
 from app.services.ingestion.schedule import SiteSchedule, compute_schedule
+from app.services.plan.models import PlanData
 
 MONTH_NAMES = (
     "enero",
@@ -94,6 +95,7 @@ class SedeContext:
     monthly_energy: pd.DataFrame  # meter, mes, kwh, kvarh
     bills: list[BillData]
     exchange_rate: float
+    plan: PlanData | None = None  # plano.json; None si la sede no tiene plano
     schedule: SiteSchedule = field(init=False)
 
     def __post_init__(self) -> None:
@@ -102,7 +104,11 @@ class SedeContext:
 
     @classmethod
     def from_processed(
-        cls, processed: ProcessedConsumption, bills: list[BillData], exchange_rate: float
+        cls,
+        processed: ProcessedConsumption,
+        bills: list[BillData],
+        exchange_rate: float,
+        plan: PlanData | None = None,
     ) -> "SedeContext":
         return cls(
             meters=processed.meters,
@@ -110,6 +116,7 @@ class SedeContext:
             monthly_energy=processed.monthly_energy,
             bills=bills,
             exchange_rate=exchange_rate,
+            plan=plan,
         )
 
     @property

@@ -68,7 +68,58 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
 | `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Salaverry:** escrito por el lector (B7) el 2026-11-30 y verificado contra `backend/tests/fixtures/recibos_referencia.json` (lectura manual): monto, categoría y `lleva_igv` de cada cargo, totales, subtotales y fechas exactos; el concepto es el texto original del recibo. `python -m scripts.leer_recibos` guarda primero un candidato en `data/crudo/lector_recibos/<sede>/` (no va al repositorio; incluye `llamadas.json` con tokens y costo) y solo con `--reemplazar` lo copia aquí |
 | `sede.json` | Datos de la sede que no salen de los archivos: `nombre` (el que ve el gerente). `cargar_demo` carga cada carpeta de `data/procesado/` que lo tenga |
-| `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. Lo escribirá el lector de plano (B8) al vincular plano y medidores. **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
+| `plano.json` | Formato `PlanData` (`services/plan/models.py`): `lectura` (lo que leyó la IA, formato `PlanReadout`: láminas con su código, título, si son el unifilar general y si son de otra obra; elementos con `codigo`, `nombre_plano`, `nombre`, `area`, `alias`, `tipo`, `padre`, `otros_padres`, **todas** sus `cifras` y `lamina`) y `elementos` (lo que calcula Python a partir de la lectura, §2.1). Lo escribe `python -m scripts.leer_plano`, que guarda primero un candidato en `data/crudo/lector_plano/<sede>/<origen>/` (no va al repositorio) y solo con `--reemplazar` lo copia aquí. Si no existe, la sede no tiene `equipos`. **Provisional en Salaverry:** escrito el 2026-11-30 con `--desde-referencia --reemplazar` desde `backend/tests/fixtures/plano_referencia.json` (lectura manual de IE-02, F3, revisada contra la lámina); la salida del lector con IA (B8b) se compara contra él y solo lo reemplaza si cumple su criterio |
+| `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. `leer_plano` lo genera junto con el candidato: una fila por medidor general unido a un elemento que tiene `area`. Solo se reemplaza con `--reemplazar-areas` (cambia nombres que ve el gerente). **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
+
+### 2.1 Del plano leído a los equipos (Python, `services/plan/`)
+
+La IA solo copia lo que ve (`PlanReadout`). **No elige ni suma:** si el plano da
+dos cifras para lo mismo, devuelve las dos. Cada cifra tiene `magnitud`
+(`capacidad_kva`, `capacidad_kvar`, `escalon_kvar`, `carga_instalada_kw`,
+`maxima_demanda_kw`, `potencia_kw`), `valor`, `cantidad` (solo en escalones:
+"5 × 25,8") y `donde` (texto libre, por ejemplo "título del banco"). Tensiones,
+corrientes y fusibles no se leen (no los usa ningún cálculo).
+
+**Validación de la lectura** (`validate_readout`; si falla, es un error en
+español): identificadores únicos (un identificador es el `codigo`, el
+`nombre_plano` o un alias, comparados sin mayúsculas, tildes ni signos), cada
+`padre` y `otros_padres` apunta a exactamente un elemento, el árbol no tiene
+ciclos, los valores son > 0, `cantidad` es un entero ≥ 1 y solo va en
+`escalon_kvar`, cada magnitud va en su tipo (`capacidad_kva`: transformador o
+tablero —el kVA de su transformador de alimentación—; `capacidad_kvar` y
+`escalon_kvar`: banco de condensadores) y las láminas citadas existen.
+
+**Cálculos** (cifras a 2 decimales):
+
+- **Código** (`id` de `/plano`): el `codigo` impreso; si no hay, `BC-<código del
+  padre>` en un banco de condensadores y el `nombre_plano` en los demás.
+- **Potencia de alimentador** de un elemento: su cifra `potencia_kw`; si no tiene
+  y tampoco tiene carga instalada ni máxima demanda, la suma de la potencia de
+  alimentador de sus hijos (los que la tengan); si no, ninguna.
+- `potencia_diseno_kw`: máxima demanda; si no hay, carga instalada; si no hay,
+  la potencia de alimentador. En transformadores y bancos, null.
+- `capacidad_kva` (solo transformadores): la menor de sus cifras.
+- `capacidad_kvar` (bancos, regla de §6): la suma de los escalones (cantidad ×
+  valor) y las cifras `capacidad_kvar`; se usa la menor.
+- **Certeza** `a_confirmar` (con su `motivo`) si: una magnitud tiene cifras
+  distintas (la suma de escalones cuenta como cifra de `capacidad_kvar`), la
+  carga instalada no es igual a la suma de la potencia de alimentador de sus
+  hijos, o la IA marcó el elemento como no legible. Si no, `confirmado`.
+
+**Unión con los medidores** (R3, CA3.2): se normalizan los textos (mayúsculas,
+sin tildes; las palabras son las secuencias de letras y números). Un medidor
+coincide con un elemento si uno de sus identificadores, sin espacios, es igual a
+varias palabras seguidas del nombre del medidor, juntas ("TF-UMAS 1" ↔
+"TF-UMAS1"). Para cada medidor gana el elemento con la coincidencia más larga; si
+hay empate entre dos elementos, no se une. Si a un elemento le tocan varios
+medidores, se usa el que no es duplicado (§4); si siguen siendo varios, ninguno.
+Los medidores y elementos sin unir se listan en el informe de `leer_plano`.
+
+**A la base** (`equipos`, al cargar la sede): un elemento por fila, salvo las
+celdas de media tensión (el árbol empieza en los transformadores; un padre que es
+celda queda null). El grupo electrógeno va como `equipo`. `padre_id` es el
+`padre` (los `otros_padres` solo quedan en `plano.json`). `fuente` = código de la
+lámina.
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
@@ -83,7 +134,7 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 | --- | --- |
 | `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN"), `carpeta` (nombre de su carpeta en `data/procesado/`, o null) |
 | `medidores` | `sede_id`, `nombre` (como en el CSV), `tablero` (columna Tablero del CSV), `unidad_original` (MW/kW), `duplicado_de` (id o null), `es_general` (bool), `padre_id` (el medidor general de su grupo; null si es general o duplicado), `grupo_completo` (bool; solo tiene sentido en el general) |
-| `equipos` | `sede_id`, `codigo` (como aparece en el plano, por ejemplo un código de tablero; es el `id` de `/plano`), `nombre` (para mostrar), `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
+| `equipos` | `sede_id`, `codigo` (como aparece en el plano, por ejemplo un código de tablero; es el `id` de `/plano`), `nombre` (para mostrar), `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano). Se llena desde `plano.json` con las reglas de §2.1; todas las cifras del plano quedan solo en `plano.json` |
 | `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
@@ -268,8 +319,11 @@ class Detector(Protocol):
     def run(self, ctx: SedeContext) -> list[HallazgoData]: ...
 ```
 
-`SedeContext` da acceso a consumo, medidores, equipos, recibos, horarios y
-valores de facturación. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
+`SedeContext` da acceso a consumo, medidores, recibos, horarios, valores de
+facturación y el plano (`plan`: el `PlanData` de `plano.json`, o `None` si la
+sede no tiene plano; los detectores que lo necesitan no se evalúan sin él). La
+capacidad de un banco y sus cifras salen de `bank_capacity` (`services/plan/`,
+§2.1). `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
 y `datos` (cifras), pero **no** textos finales: esos los redacta el asesor.
 Si el hallazgo lleva acción, el detector también decide su `urgencia`; la regla
 de urgencia de cada detector se anota en su fila de la tabla al implementarlo.

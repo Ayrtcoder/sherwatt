@@ -1,0 +1,1717 @@
+{
+  "lectura": {
+    "laminas": [
+      {
+        "archivo": "Layout1",
+        "codigo": "IE-01",
+        "titulo": "Leyenda y cuadros de carga",
+        "es_unifilar_general": false,
+        "otra_obra": true,
+        "nota": "Los cuadros de carga dicen \"Tienda San Borja, junio 2012\""
+      },
+      {
+        "archivo": "Layout5",
+        "codigo": "IE-02",
+        "titulo": "Diagrama unifilar del sistema eléctrico en media tensión 22,9 kV",
+        "es_unifilar_general": true,
+        "otra_obra": false,
+        "nota": null
+      },
+      {
+        "archivo": "Layout2",
+        "codigo": "IE-03",
+        "titulo": "Diagrama unifilar de alumbrado, pisos 1 a 3",
+        "es_unifilar_general": false,
+        "otra_obra": false,
+        "nota": null
+      },
+      {
+        "archivo": "Layout6",
+        "codigo": "IE-04",
+        "titulo": "Diagrama unifilar de alumbrado del piso 4 y de emergencia",
+        "es_unifilar_general": false,
+        "otra_obra": false,
+        "nota": null
+      },
+      {
+        "archivo": "Layout3",
+        "codigo": "IE-05",
+        "titulo": "Diagrama unifilar de tomacorrientes",
+        "es_unifilar_general": false,
+        "otra_obra": false,
+        "nota": null
+      },
+      {
+        "archivo": "Layout7",
+        "codigo": "IE-06",
+        "titulo": "Diagrama unifilar de fuerza",
+        "es_unifilar_general": false,
+        "otra_obra": false,
+        "nota": null
+      },
+      {
+        "archivo": "Layout4",
+        "codigo": "IE-07",
+        "titulo": "Diagrama unifilar de sistema estabilizado",
+        "es_unifilar_general": false,
+        "otra_obra": false,
+        "nota": null
+      }
+    ],
+    "elementos": [
+      {
+        "codigo": null,
+        "nombre_plano": "Celda de llegada N.º 1",
+        "nombre": "Llegada de la red eléctrica",
+        "area": null,
+        "alias": [],
+        "tipo": "celda",
+        "padre": null,
+        "otros_padres": [],
+        "cifras": [],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Celda de salida N.º 1",
+        "nombre": "Salida 1 de media tensión",
+        "area": null,
+        "alias": [],
+        "tipo": "celda",
+        "padre": "Celda de llegada N.º 1",
+        "otros_padres": [],
+        "cifras": [],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Celda de salida N.º 2",
+        "nombre": "Salida 2 de media tensión",
+        "area": null,
+        "alias": [],
+        "tipo": "celda",
+        "padre": "Celda de llegada N.º 1",
+        "otros_padres": [],
+        "cifras": [],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TR-1",
+        "nombre_plano": "Celda de transformación N.º 1 (tienda)",
+        "nombre": "Transformador de la tienda",
+        "area": null,
+        "alias": [],
+        "tipo": "transformador",
+        "padre": "Celda de salida N.º 1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "capacidad_kva",
+            "valor": 630.0,
+            "cantidad": null,
+            "donde": "datos de TR-1"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TR-2",
+        "nombre_plano": "Celda de transformación N.º 2 (aire acondicionado)",
+        "nombre": "Transformador del aire acondicionado",
+        "area": null,
+        "alias": [],
+        "tipo": "transformador",
+        "padre": "Celda de salida N.º 2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "capacidad_kva",
+            "valor": 1250.0,
+            "cantidad": null,
+            "donde": "datos de TR-2"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TG-TR1",
+        "nombre_plano": "TG-TR1 (sala de ventas, normal, tienda)",
+        "nombre": "Tablero general de la tienda",
+        "area": "Tienda",
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TR-1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "carga_instalada_kw",
+            "valor": 672.08,
+            "cantidad": null,
+            "donde": "cuadro del tablero"
+          },
+          {
+            "magnitud": "maxima_demanda_kw",
+            "valor": 602.81,
+            "cantidad": null,
+            "donde": "cuadro del tablero"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TG-TR2",
+        "nombre_plano": "TG-TR2 (TF-AA), aire acondicionado, normal",
+        "nombre": "Tablero general del aire acondicionado",
+        "area": "Aire acondicionado",
+        "alias": [
+          "TF-AA"
+        ],
+        "tipo": "tablero",
+        "padre": "TR-2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "carga_instalada_kw",
+            "valor": 1009.32,
+            "cantidad": null,
+            "donde": "cuadro del tablero"
+          },
+          {
+            "magnitud": "maxima_demanda_kw",
+            "valor": 1005.47,
+            "cantidad": null,
+            "donde": "cuadro del tablero"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TTA-TR1",
+        "nombre_plano": "TTA-TR1 (sala de ventas, transferencia automática)",
+        "nombre": "Tablero de cambio automático al grupo electrógeno",
+        "area": null,
+        "alias": [
+          "TTA-TI"
+        ],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [
+          "TG-E"
+        ],
+        "cifras": [],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": "En el mismo plano también se llama \"TTA-TI (tienda)\""
+      },
+      {
+        "codigo": "TGE-TR1",
+        "nombre_plano": "TGE-TR1 (emergencia)",
+        "nombre": "Tablero general de emergencia",
+        "area": "Emergencia",
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TTA-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "carga_instalada_kw",
+            "valor": 253.04,
+            "cantidad": null,
+            "donde": "cuadro del tablero"
+          },
+          {
+            "magnitud": "maxima_demanda_kw",
+            "valor": 237.39,
+            "cantidad": null,
+            "donde": "cuadro del tablero"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TG-E",
+        "nombre_plano": "Grupo electrógeno",
+        "nombre": "Grupo electrógeno",
+        "area": null,
+        "alias": [],
+        "tipo": "grupo_electrogeno",
+        "padre": null,
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 300.0,
+            "cantidad": null,
+            "donde": "datos del grupo (prime)"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Banco de condensadores de TG-TR1",
+        "nombre": "Equipo que evita la multa de la tienda",
+        "area": null,
+        "alias": [],
+        "tipo": "banco_condensadores",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "capacidad_kvar",
+            "valor": 100.0,
+            "cantidad": null,
+            "donde": "título del banco"
+          },
+          {
+            "magnitud": "capacidad_kvar",
+            "valor": 100.0,
+            "cantidad": null,
+            "donde": "esquema de montante"
+          },
+          {
+            "magnitud": "escalon_kvar",
+            "valor": 20.0,
+            "cantidad": 3,
+            "donde": "escalones del banco"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": "Escalón 1 fijo (CPF); escalones 2 y 3 automáticos (C1.1, C2.1)"
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Banco de condensadores de TG-TR2",
+        "nombre": "Equipo que evita la multa del aire acondicionado",
+        "area": null,
+        "alias": [],
+        "tipo": "banco_condensadores",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "capacidad_kvar",
+            "valor": 220.8,
+            "cantidad": null,
+            "donde": "título del banco"
+          },
+          {
+            "magnitud": "capacidad_kvar",
+            "valor": 216.0,
+            "cantidad": null,
+            "donde": "esquema de montante"
+          },
+          {
+            "magnitud": "escalon_kvar",
+            "valor": 25.8,
+            "cantidad": 5,
+            "donde": "escalones del banco"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": "Escalón 1 fijo (CPF); escalones 2 a 5 automáticos (C11, C21, C31, C41)"
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Chiller 1",
+        "nombre": "Equipo de frío 1",
+        "area": null,
+        "alias": [
+          "AA-01"
+        ],
+        "tipo": "equipo",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 275.0,
+            "cantidad": null,
+            "donde": "alimentador AA-01 (TDF-CH)"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Chiller 2",
+        "nombre": "Equipo de frío 2",
+        "area": null,
+        "alias": [
+          "AA-02"
+        ],
+        "tipo": "equipo",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 275.0,
+            "cantidad": null,
+            "donde": "alimentador AA-02 (TDF-CH)"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TF-BAHP",
+        "nombre_plano": "TF-BAHP",
+        "nombre": "Bombas de agua helada principales",
+        "area": null,
+        "alias": [
+          "AA1.01"
+        ],
+        "tipo": "tablero",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 33.57,
+            "cantidad": null,
+            "donde": "alimentador AA1.01"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TF-BAHS",
+        "nombre_plano": "TF-BAHS",
+        "nombre": "Bombas de agua helada secundarias",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 44.76,
+            "cantidad": null,
+            "donde": "alimentador sin código"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TF-UMAS1",
+        "nombre_plano": "TF-UMAS1 (equipo UMA-1-02)",
+        "nombre": "Equipo que reparte el aire frío 1",
+        "area": null,
+        "alias": [
+          "AA1.04",
+          "UMA-1-02"
+        ],
+        "tipo": "tablero",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 55.95,
+            "cantidad": null,
+            "donde": "alimentador AA1.04"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TF-UMAS2",
+        "nombre_plano": "TF-UMAS2 (equipo UMA-1-03)",
+        "nombre": "Equipo que reparte el aire frío 2",
+        "area": null,
+        "alias": [
+          "AA1.05",
+          "UMA-1-03"
+        ],
+        "tipo": "tablero",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 55.95,
+            "cantidad": null,
+            "donde": "alimentador AA1.05"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TF-VM",
+        "nombre_plano": "TF-VM (equipo UMA-1-04)",
+        "nombre": "Ventilación mecánica",
+        "area": null,
+        "alias": [
+          "AA1.06",
+          "UMA-1-04"
+        ],
+        "tipo": "tablero",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 5.6,
+            "cantidad": null,
+            "donde": "alimentador AA1.06"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "SUBTD-TG-TR2",
+        "nombre_plano": "SUBTD-TG-TR2",
+        "nombre": "Subtablero del aire acondicionado",
+        "area": null,
+        "alias": [
+          "C-8"
+        ],
+        "tipo": "tablero",
+        "padre": "TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "capacidad_kva",
+            "valor": 80.0,
+            "cantidad": null,
+            "donde": "transformador seco junto a SUBTD-TG-TR2 (460/400-230 V)"
+          },
+          {
+            "magnitud": "capacidad_kva",
+            "valor": 400.0,
+            "cantidad": null,
+            "donde": "esquema de montante"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TDF-AA1",
+        "nombre_plano": "TDF-AA1",
+        "nombre": "Tablero de fuerza del aire acondicionado",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "SUBTD-TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 59.1,
+            "cantidad": null,
+            "donde": "alimentador de SUBTD-TG-TR2"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TDF-F",
+        "nombre_plano": "TDF-F",
+        "nombre": "Tablero de fuerza",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "SUBTD-TG-TR2",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 22.5,
+            "cantidad": null,
+            "donde": "alimentador de SUBTD-TG-TR2"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-A1",
+        "nombre_plano": "TD-A1",
+        "nombre": "Alumbrado del primer piso",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 86.0,
+            "cantidad": null,
+            "donde": "alimentador N.º 1"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-A2",
+        "nombre_plano": "TD-A2",
+        "nombre": "Alumbrado del segundo piso",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 86.0,
+            "cantidad": null,
+            "donde": "alimentador N.º 2"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-T1",
+        "nombre_plano": "TD-T1",
+        "nombre": "Tomacorrientes 1",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 29.56,
+            "cantidad": null,
+            "donde": "alimentador N.º 3"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-A4",
+        "nombre_plano": "TD-A4",
+        "nombre": "Alumbrado del cuarto piso",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 86.0,
+            "cantidad": null,
+            "donde": "alimentador N.º 4"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-A3",
+        "nombre_plano": "TD-A3",
+        "nombre": "Alumbrado del tercer piso",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 86.0,
+            "cantidad": null,
+            "donde": "alimentador N.º 5"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-T2",
+        "nombre_plano": "TD-T2",
+        "nombre": "Tomacorrientes 2",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 29.56,
+            "cantidad": null,
+            "donde": "alimentador N.º 6"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-T3",
+        "nombre_plano": "TD-T3",
+        "nombre": "Tomacorrientes 3",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 24.9,
+            "cantidad": null,
+            "donde": "alimentador N.º 7"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-TFIN",
+        "nombre_plano": "TD-TFIN",
+        "nombre": "Tablero TD-TFIN",
+        "area": null,
+        "alias": [],
+        "tipo": "tablero",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 2.38,
+            "cantidad": null,
+            "donde": "alimentador N.º 8"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Cargador batería GE",
+        "nombre": "Cargador de baterías del grupo electrógeno",
+        "area": null,
+        "alias": [],
+        "tipo": "equipo",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": "Alimentador N.º 11, sin potencia"
+      },
+      {
+        "codigo": null,
+        "nombre_plano": "Resistencia calefacción G.E.",
+        "nombre": "Calefacción del grupo electrógeno",
+        "area": null,
+        "alias": [],
+        "tipo": "equipo",
+        "padre": "TG-TR1",
+        "otros_padres": [],
+        "cifras": [],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": "Alimentador N.º 12, sin potencia"
+      },
+      {
+        "codigo": "TDE-A1",
+        "nombre_plano": "TDE-A1",
+        "nombre": "Alumbrado de emergencia del primer piso",
+        "area": null,
+        "alias": [
+          "1E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 17.14,
+            "cantidad": null,
+            "donde": "alimentador 1E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TDE-A2",
+        "nombre_plano": "TDE-A2",
+        "nombre": "Alumbrado de emergencia del segundo piso",
+        "area": null,
+        "alias": [
+          "2E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 20.24,
+            "cantidad": null,
+            "donde": "alimentador 2E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TDE-A3",
+        "nombre_plano": "TDE-A3",
+        "nombre": "Alumbrado de emergencia del tercer piso",
+        "area": null,
+        "alias": [
+          "3E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 21.33,
+            "cantidad": null,
+            "donde": "alimentador 3E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TDE-A4",
+        "nombre_plano": "TDE-A4",
+        "nombre": "Alumbrado de emergencia del cuarto piso",
+        "area": null,
+        "alias": [
+          "4E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 21.33,
+            "cantidad": null,
+            "donde": "alimentador 4E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-UPS1",
+        "nombre_plano": "TD-UPS1",
+        "nombre": "Equipos de cómputo 1",
+        "area": null,
+        "alias": [
+          "5E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 31.3,
+            "cantidad": null,
+            "donde": "alimentador 5E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-UPS2",
+        "nombre_plano": "TD-UPS2",
+        "nombre": "Equipos de cómputo 2",
+        "area": null,
+        "alias": [
+          "6E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 14.0,
+            "cantidad": null,
+            "donde": "alimentador 6E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TDF-AAE",
+        "nombre_plano": "TDF-AAE",
+        "nombre": "Aire acondicionado de emergencia",
+        "area": null,
+        "alias": [
+          "7E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 23.45,
+            "cantidad": null,
+            "donde": "alimentador 7E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-CR1",
+        "nombre_plano": "TD-CR1",
+        "nombre": "Tablero TD-CR1",
+        "area": null,
+        "alias": [
+          "8E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 2.3,
+            "cantidad": null,
+            "donde": "alimentador 8E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-CR2",
+        "nombre_plano": "TD-CR2",
+        "nombre": "Tablero TD-CR2",
+        "area": null,
+        "alias": [
+          "9E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 2.3,
+            "cantidad": null,
+            "donde": "alimentador 9E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "TD-FE",
+        "nombre_plano": "TD-FE",
+        "nombre": "Fuerza de emergencia",
+        "area": null,
+        "alias": [
+          "10E"
+        ],
+        "tipo": "tablero",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 104.75,
+            "cantidad": null,
+            "donde": "alimentador 10E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "14E",
+        "nombre_plano": "Alumbrado sala técnica",
+        "nombre": "Luces de la sala técnica",
+        "area": null,
+        "alias": [],
+        "tipo": "equipo",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 1.6,
+            "cantidad": null,
+            "donde": "alimentador 14E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      },
+      {
+        "codigo": "15E",
+        "nombre_plano": "Tomacorrientes sala técnica",
+        "nombre": "Enchufes de la sala técnica",
+        "area": null,
+        "alias": [],
+        "tipo": "equipo",
+        "padre": "TGE-TR1",
+        "otros_padres": [],
+        "cifras": [
+          {
+            "magnitud": "potencia_kw",
+            "valor": 1.6,
+            "cantidad": null,
+            "donde": "alimentador 15E"
+          }
+        ],
+        "lamina": "IE-02",
+        "legible": true,
+        "nota": null
+      }
+    ]
+  },
+  "elementos": [
+    {
+      "codigo": "Celda de llegada N.º 1",
+      "nombre": "Llegada de la red eléctrica",
+      "area": null,
+      "tipo": "celda",
+      "padre": null,
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "Celda de salida N.º 1",
+      "nombre": "Salida 1 de media tensión",
+      "area": null,
+      "tipo": "celda",
+      "padre": "Celda de llegada N.º 1",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "Celda de salida N.º 2",
+      "nombre": "Salida 2 de media tensión",
+      "area": null,
+      "tipo": "celda",
+      "padre": "Celda de llegada N.º 1",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TR-1",
+      "nombre": "Transformador de la tienda",
+      "area": null,
+      "tipo": "transformador",
+      "padre": "Celda de salida N.º 1",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": 630.0,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TR-2",
+      "nombre": "Transformador del aire acondicionado",
+      "area": null,
+      "tipo": "transformador",
+      "padre": "Celda de salida N.º 2",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": 1250.0,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TG-TR1",
+      "nombre": "Tablero general de la tienda",
+      "area": "Tienda",
+      "tipo": "tablero",
+      "padre": "TR-1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 602.81,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "a_confirmar",
+      "motivos": [
+        "la carga instalada (672.08) no es igual a la suma de sus alimentadores (430.4)"
+      ],
+      "medidor": "Llave general TG-TR1",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TG-TR2",
+      "nombre": "Tablero general del aire acondicionado",
+      "area": "Aire acondicionado",
+      "tipo": "tablero",
+      "padre": "TR-2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 1005.47,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "a_confirmar",
+      "motivos": [
+        "la carga instalada (1009.32) no es igual a la suma de sus alimentadores (827.43)"
+      ],
+      "medidor": "TG-TR2 (TF-AA)",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TTA-TR1",
+      "nombre": "Tablero de cambio automático al grupo electrógeno",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [
+        "TG-E"
+      ],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TGE-TR1",
+      "nombre": "Tablero general de emergencia",
+      "area": "Emergencia",
+      "tipo": "tablero",
+      "padre": "TTA-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 237.39,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "a_confirmar",
+      "motivos": [
+        "la carga instalada (253.04) no es igual a la suma de sus alimentadores (261.34)"
+      ],
+      "medidor": "Llave General TGE-TR1",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TG-E",
+      "nombre": "Grupo electrógeno",
+      "area": null,
+      "tipo": "grupo_electrogeno",
+      "padre": null,
+      "otros_padres": [],
+      "potencia_diseno_kw": 300.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "BC-TG-TR1",
+      "nombre": "Equipo que evita la multa de la tienda",
+      "area": null,
+      "tipo": "banco_condensadores",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": 60.0,
+      "certeza": "a_confirmar",
+      "motivos": [
+        "el plano da cifras distintas de capacidad_kvar: 60 / 100"
+      ],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "BC-TG-TR2",
+      "nombre": "Equipo que evita la multa del aire acondicionado",
+      "area": null,
+      "tipo": "banco_condensadores",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": 129.0,
+      "certeza": "a_confirmar",
+      "motivos": [
+        "el plano da cifras distintas de capacidad_kvar: 129 / 216 / 220.8"
+      ],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "Chiller 1",
+      "nombre": "Equipo de frío 1",
+      "area": null,
+      "tipo": "equipo",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 275.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Chiller 1",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "Chiller 2",
+      "nombre": "Equipo de frío 2",
+      "area": null,
+      "tipo": "equipo",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 275.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Chiller 2",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TF-BAHP",
+      "nombre": "Bombas de agua helada principales",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 33.57,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "TF-BAHP",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TF-BAHS",
+      "nombre": "Bombas de agua helada secundarias",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 44.76,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "TF-BAHS",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TF-UMAS1",
+      "nombre": "Equipo que reparte el aire frío 1",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 55.95,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "TF-UMAS 1",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TF-UMAS2",
+      "nombre": "Equipo que reparte el aire frío 2",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 55.95,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "TF-UMAS 2",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TF-VM",
+      "nombre": "Ventilación mecánica",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 5.6,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "TF-VM",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "SUBTD-TG-TR2",
+      "nombre": "Subtablero del aire acondicionado",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 81.6,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "a_confirmar",
+      "motivos": [
+        "el plano da cifras distintas de capacidad_kva: 80 / 400"
+      ],
+      "medidor": "SUBTD TG-TR2 (TF-AA1)",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDF-AA1",
+      "nombre": "Tablero de fuerza del aire acondicionado",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "SUBTD-TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 59.1,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDF-F",
+      "nombre": "Tablero de fuerza",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "SUBTD-TG-TR2",
+      "otros_padres": [],
+      "potencia_diseno_kw": 22.5,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-A1",
+      "nombre": "Alumbrado del primer piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 86.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Tablero TD-A1 (Alumbrado Primer Piso)",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-A2",
+      "nombre": "Alumbrado del segundo piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 86.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Tablero TD-A2 (Alumbrado Segundo Piso)",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-T1",
+      "nombre": "Tomacorrientes 1",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 29.56,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-A4",
+      "nombre": "Alumbrado del cuarto piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 86.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Tablero TD-A4 (Alumbrado Cuarto Piso)",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-A3",
+      "nombre": "Alumbrado del tercer piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 86.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Tablero TD-A3 (Alumbrado  Tercer Piso)",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-T2",
+      "nombre": "Tomacorrientes 2",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 29.56,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-T3",
+      "nombre": "Tomacorrientes 3",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 24.9,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-TFIN",
+      "nombre": "Tablero TD-TFIN",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 2.38,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "Cargador batería GE",
+      "nombre": "Cargador de baterías del grupo electrógeno",
+      "area": null,
+      "tipo": "equipo",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "Resistencia calefacción G.E.",
+      "nombre": "Calefacción del grupo electrógeno",
+      "area": null,
+      "tipo": "equipo",
+      "padre": "TG-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": null,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDE-A1",
+      "nombre": "Alumbrado de emergencia del primer piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 17.14,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDE-A2",
+      "nombre": "Alumbrado de emergencia del segundo piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 20.24,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDE-A3",
+      "nombre": "Alumbrado de emergencia del tercer piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 21.33,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDE-A4",
+      "nombre": "Alumbrado de emergencia del cuarto piso",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 21.33,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-UPS1",
+      "nombre": "Equipos de cómputo 1",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 31.3,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-UPS2",
+      "nombre": "Equipos de cómputo 2",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 14.0,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TDF-AAE",
+      "nombre": "Aire acondicionado de emergencia",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 23.45,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-CR1",
+      "nombre": "Tablero TD-CR1",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 2.3,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-CR2",
+      "nombre": "Tablero TD-CR2",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 2.3,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "TD-FE",
+      "nombre": "Fuerza de emergencia",
+      "area": null,
+      "tipo": "tablero",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 104.75,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": "Tablero TD-FE",
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "14E",
+      "nombre": "Luces de la sala técnica",
+      "area": null,
+      "tipo": "equipo",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 1.6,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    },
+    {
+      "codigo": "15E",
+      "nombre": "Enchufes de la sala técnica",
+      "area": null,
+      "tipo": "equipo",
+      "padre": "TGE-TR1",
+      "otros_padres": [],
+      "potencia_diseno_kw": 1.6,
+      "capacidad_kva": null,
+      "capacidad_kvar": null,
+      "certeza": "confirmado",
+      "motivos": [],
+      "medidor": null,
+      "lamina": "IE-02"
+    }
+  ],
+  "medidores_sin_unir": [
+    "Red de emergencia",
+    "Red normal"
+  ]
+}

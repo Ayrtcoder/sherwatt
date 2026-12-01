@@ -55,6 +55,11 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 - [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
+  B8a (respaldo): `services/plan/` (reglas y unión con medidores, D§2.1) y
+  `python -m scripts.leer_plano --desde-referencia`, que arma `plano.json` desde
+  `tests/fixtures/plano_referencia.json`; `cargar_demo` lo carga en `equipos` y
+  `/plano` responde. Funciona con el respaldo hasta que la lectura con IA (B8b)
+  cumpla su criterio.
 - [x] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
   `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
   rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte
