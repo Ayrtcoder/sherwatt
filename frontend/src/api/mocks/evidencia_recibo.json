@@ -1,0 +1,17 @@
+{
+  "tipo": "recibo",
+  "titulo": "El cargo por usar la red en el horario caro, en tu recibo",
+  "lineas": [
+    {
+      "mes": "2026-04",
+      "concepto": "VAD - Horas Punta",
+      "monto_soles": 11642.77
+    },
+    {
+      "mes": "2026-05",
+      "concepto": "VAD - Horas Punta",
+      "monto_soles": 11848.9
+    }
+  ],
+  "fuente": "Recibos de luz, abril y mayo de 2026"
+}

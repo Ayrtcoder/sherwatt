@@ -154,11 +154,12 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   pruebas manuales y auditoría técnica satisfactorias. Esta validación
   sustituyó la presentación de cinco minutos.
   *R10, NF1. D§9, D§10.*
-- [ ] **F2. Tipos y cliente de API.** `src/types/` según D§8; `src/api/` con
+- [x] **F2. Tipos y cliente de API.** `src/types/` según D§8; `src/api/` con
   `VITE_USE_MOCK`; ejemplos en `src/api/mocks/` con las cifras de Salaverry.
   Los mocks permiten simular, con una opción fácil de cambiar: espera de 1–2 s
   (cargando), respuesta de error, sede sin fallas (vacío) y sede en estado
   "procesando" en cada etapa. *D§8, D§9.*
+  Las evidencias simuladas restantes se completarán durante F6 o F10.
 - [x] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
   transformadores y bancos de condensadores (apoya a B8). Hecha por Ayrthon:
   `backend/tests/fixtures/plano_referencia.md`.
