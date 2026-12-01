@@ -166,7 +166,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ### Lunes
 
-- [ ] **F4. Mis sedes.** Lista ordenada por plata recuperable, estados y botón
+- [x] **F4. Mis sedes.** Lista ordenada por plata recuperable, estados y botón
   "Agregar sede". *R1.*
 - [ ] **F5. "¿En qué se va tu plata?"** Gasto por área, gráfico mensual por tipo de
   cobro, aviso de "estimado". *R6.*
