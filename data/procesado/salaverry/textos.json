@@ -1,0 +1,107 @@
+{
+  "aprobado": true,
+  "problemas": {},
+  "huellas": {
+    "reparto_por_area": "196f0c153d8cba88f1449bbb9a2697fbc86a81ae7b510c52e360a9efeb96f33f",
+    "precio_energia": "3b633a20e584621692b6360512495b354e992b44f5f833061b3598d1d8796670",
+    "causa_horario_caro": "da3d9e717da1502d24b872d1fa8cd51d5f694867426d3e62addf27db7d1fb7ba",
+    "factor_potencia": "8fd9990e0eed71faea92d790091ed7bc966be1f97eb9ffb3c7934b62d5b4c7c2",
+    "equipo_apagado": "b70e48382816a885ddd38b9444ccf772253bdec6af6eafbc08183956bd37f8c6",
+    "noches_anomalas": "d5247e800676fba94fdb3ef83018692a7b835b2f9c6a9daea8979435167fb01c",
+    "limite_contrato": "9807d8e67abc90a5762cf3f47fd382aef84cfc4b6cf5feb255681bfc374e47a9",
+    "cobro_vad": "8f58fd8b0ffb884186bcc688a3d6b531aad4faf2fa5f12df64392956d3b40923",
+    "banco_condensadores": "d682f499b12bd39d1417205ab4bfbdc1abd1a60c7b61b317f27a7a9bcf32ce8c",
+    "equipos_en_paralelo": "04c17dc6d79b530bcb22254b2f7604d29bdab41af480812840a3c515ab7a7892",
+    "plano_vs_real": "334cc9d66d868859dde0a31f8f7f1f3ee38e420d73d12d47dc3ca5a620433db3",
+    "sin_medir": "e9b83a51ca0e8bbf5e22493b622388fb99bcc6eef1e7748eb7817588f58ce2a6",
+    "calidad_datos": "6934cfa79985c370041f2c88146fdce146f789db7db6cc211b717b8834946087"
+  },
+  "textos": [
+    {
+      "clave": "reparto_por_area",
+      "titulo": "Tu sede cuesta {monto_mensual} y tu {area} se lleva {parte_area}",
+      "explicacion": "Según los sensores y los recibos, tu {area} probablemente concentra {parte_area} del gasto total de tu sede. Lo que los sensores no miden va a «Sin medir».",
+      "que_hacer": null
+    },
+    {
+      "clave": "precio_energia",
+      "titulo": "Pagas de más {monto_mensual} porque subió el precio de tu electricidad",
+      "explicacion": "En {meses_afectados} te cobraron más por cada unidad de electricidad que en el periodo base. Ese exceso suma {monto_mensual}.",
+      "que_hacer": "Revisa con el proveedor el precio del contrato."
+    },
+    {
+      "clave": "causa_horario_caro",
+      "titulo": "Tu {area} te cuesta {monto_mensual} entre {horario_punta}",
+      "explicacion": "Tu {area} aporta {parte_area} de la electricidad que usa toda tu sede a la vez en el horario más caro.",
+      "que_hacer": null
+    },
+    {
+      "clave": "factor_potencia",
+      "titulo": "Tus equipos aprovechan mal la electricidad en horario de tienda",
+      "explicacion": "Durante el horario de tienda, {medidores} midieron un bajo aprovechamiento de la electricidad. Eso puede terminar en una multa por equipos que desperdician electricidad.",
+      "que_hacer": null
+    },
+    {
+      "clave": "equipo_apagado",
+      "titulo": "Tu {equipo} no consumió nada durante {cantidad_dias} de horario de tienda",
+      "explicacion": "Este equipo suele funcionar, pero el sensor no registró consumo en {cantidad_dias} mientras la tienda estaba abierta.",
+      "que_hacer": "Investiga con mantenimiento por qué se apaga el {equipo}."
+    },
+    {
+      "clave": "noches_anomalas",
+      "titulo": "Puedes ahorrar hasta {monto_mensual} mientras tu local está cerrado",
+      "explicacion": "En {cantidad_anomalas} el consumo con la tienda cerrada superó el de tus mejores noches. El ahorro es un máximo posible, supone que todas las noches queden como las mejores y llegaría a {ahorro_anual}.",
+      "que_hacer": "Revisa qué queda encendido cuando la tienda cierra."
+    },
+    {
+      "clave": "limite_contrato",
+      "titulo": "Tu uso máximo llega a {uso_del_limite} del límite de tu contrato",
+      "explicacion": "Fuera del horario caro, lo máximo que usas de electricidad a la vez llega a {uso_del_limite} del límite de tu contrato. Estás muy cerca de ese límite, aunque sin superarlo.",
+      "que_hacer": "Consulta al proveedor si conviene ampliar el límite del contrato."
+    },
+    {
+      "clave": "cobro_vad",
+      "titulo": "Tu recibo pudo cobrarte {monto_mensual} de más por usar la red",
+      "explicacion": "En {meses_afectados} la base del cargo por usar la red de la distribuidora superó tu máximo uso registrado, así que probablemente te cobraron de más. Verifícalo con el proveedor.",
+      "que_hacer": "Pide al proveedor revisar el cobro de {meses_afectados}."
+    },
+    {
+      "clave": "banco_condensadores",
+      "titulo": "Pagas {monto_mensual} de multa por equipos que desperdician electricidad",
+      "explicacion": "Tu {equipo} rinde {porcentaje_capacidad} de su capacidad según el plano. La causa la confirma mantenimiento.",
+      "que_hacer": "Pide a mantenimiento que revise el {equipo} y el {tablero} que lo alimenta."
+    },
+    {
+      "clave": "equipos_en_paralelo",
+      "titulo": "Tus equipos de frío funcionan juntos {porcentaje_juntos} del horario",
+      "explicacion": "{equipo_1} y {equipo_2} trabajan juntos por debajo de su capacidad, y probablemente no necesites ambos todo el tiempo. Verifica con mantenimiento si en las horas de más demanda se necesitan los dos.",
+      "que_hacer": "Prueba dejar un equipo de frío en servicio cuando baja la carga."
+    },
+    {
+      "clave": "plano_vs_real",
+      "titulo": "Tu plano eléctrico prevé más capacidad que la medida en {sobredimensionados}",
+      "explicacion": "Tu plano eléctrico prevé más capacidad que el máximo que mediste en {sobredimensionados}. Algunas cifras del plano aún están por confirmar, así que esto probablemente cambie al revisarlas.",
+      "que_hacer": "Usa la medición real al cambiar equipos o contratar electricidad."
+    },
+    {
+      "clave": "sin_medir",
+      "titulo": "Pagas {monto_mensual} por electricidad que ningún sensor registra",
+      "explicacion": "{porcentaje_sin_medir} de la electricidad que te facturan no aparece en los sensores generales.",
+      "que_hacer": "Instala sensores donde falta medición."
+    },
+    {
+      "clave": "calidad_datos",
+      "titulo": "Retiramos {filas_repetidas_eliminadas} duplicadas antes de analizar tus datos",
+      "explicacion": "Comparamos las lecturas de los sensores principales y secundarios y revisamos la calidad de los registros. Las lecturas duplicadas no cuentan en tus resultados.",
+      "que_hacer": null
+    }
+  ],
+  "ediciones_manuales": {
+    "factor_potencia": [
+      "titulo"
+    ],
+    "banco_condensadores": [
+      "explicacion"
+    ]
+  }
+}

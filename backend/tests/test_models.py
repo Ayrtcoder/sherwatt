@@ -34,7 +34,15 @@ from app.models import (
 )
 
 EXPECTED_COLUMNS: dict[str, set[str]] = {
-    "sedes": {"nombre", "estado", "etapa", "error", "potencia_contratada_kw", "moneda_base"},
+    "sedes": {
+        "nombre",
+        "estado",
+        "etapa",
+        "error",
+        "potencia_contratada_kw",
+        "moneda_base",
+        "carpeta",
+    },
     "medidores": {
         "sede_id",
         "nombre",
@@ -48,6 +56,7 @@ EXPECTED_COLUMNS: dict[str, set[str]] = {
     "energia_mensual": {"sede_id", "medidor_id", "mes", "kwh", "kvarh"},
     "equipos": {
         "sede_id",
+        "codigo",
         "nombre",
         "tipo",
         "padre_id",

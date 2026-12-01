@@ -10,6 +10,9 @@ dos. La app no elige: aplica la regla de D§6 y deja el elemento "a confirmar".
 
 ## Láminas del plano
 
+Cada lámina es un PDF de una página, A1 (841 × 594 mm). "Layout1" es el archivo
+`Diagrama unifilar-Layout1_BN.pdf` (versión en blanco y negro), y así las demás.
+
 | Archivo | Lámina | Contenido |
 | --- | --- | --- |
 | Layout1 | IE-01 | Leyenda y cuadros de carga (copiados de "Tienda San Borja, junio 2012": no son de Salaverry) |
@@ -26,8 +29,8 @@ dos. La app no elige: aplica la regla de D§6 y deja el elemento "a confirmar".
 | --- | --- | --- | --- | --- |
 | Celda de llegada N.º 1 | celda de media tensión | S.E. del centro comercial | 24 kV, 630 A, 20 kA | Cable N2XSY 3-1x50 mm², 18/30 kV |
 | Celda de salida N.º 1 y N.º 2 | celdas de media tensión | Celda de llegada | 24 kV, 630 A, 20 kA | Fusibles: 63 A (N.º 1) y 100 A (N.º 2) |
-| TR-1 (celda de transformación N.º 1, tienda) | transformador | Media tensión 22,9 kV | **630 kVA**, 22,9 / 0,40-0,23 kV, YNyn6, Vcc 6 % | |
-| TR-2 (celda de transformación N.º 2, aire acondicionado) | transformador | Media tensión 22,9 kV | **1 250 kVA**, 22,9 / 0,46 kV, YNd5, Vcc 6 % | |
+| TR-1 (celda de transformación N.º 1, tienda) | transformador | Celda de salida N.º 1 (fusible 63 A), media tensión 22,9 kV | **630 kVA**, 22,9 / 0,40-0,23 kV, YNyn6, Vcc 6 % | |
+| TR-2 (celda de transformación N.º 2, aire acondicionado) | transformador | Celda de salida N.º 2 (fusible 100 A), media tensión 22,9 kV | **1 250 kVA**, 22,9 / 0,46 kV, YNd5, Vcc 6 % | |
 | TG-TR1 (sala de ventas, normal, tienda) | tablero general | TR-1 | Carga instalada 672,08 kW; máxima demanda 602,81 kW | Interruptor general 3x1600 A. La suma de sus 8 alimentadores da 430,4 kW, no 672,08 |
 | TG-TR2 (TF-AA), aire acondicionado, normal | tablero general | TR-2 | Carga instalada 1 009,32 kW; máxima demanda **1 005,47 kW** | Interruptor general 3x2000 A. Sus alimentadores suman 827,43 kW (745,83 directos + 81,60 de SUBTD), no 1 009,32. Medido en 2026: máximo 394 kW |
 | TGE-TR1 (emergencia) | tablero general | TTA-TR1 | Carga instalada 253,04 kW; máxima demanda 237,39 kW | Interruptor general 3x800 A. Sus alimentadores suman 261,34 kW (8,3 kW más que la carga instalada) |
@@ -66,7 +69,8 @@ SUBTD TG-TR2 (TF-AA1)).
 | 7 | TD-T3 | 24,90 kW |
 | 8 | TD-TFIN | 2,38 kW |
 | 9, 10 | Reserva | — |
-| 11, 12 | Cargador de baterías y resistencia de calefacción del grupo electrógeno | — |
+| 11 | Cargador batería GE | — |
+| 12 | RESISTENCIA CALEFAC. G.E. (así impreso) | — |
 
 ### Alimentadores de TGE-TR1 (emergencia)
 
@@ -82,7 +86,12 @@ SUBTD TG-TR2 (TF-AA1)).
 | 8E | TD-CR1 | 2,30 kW |
 | 9E | TD-CR2 | 2,30 kW |
 | 10E | TD-FE | 104,75 kW |
-| 14E, 15E | Alumbrado y tomacorrientes de sala técnica | 1,60 kW cada uno |
+| 13E | INTERRUPTOR POTENCIA | — |
+| 14E | Alumbrado sala técnica | 1,60 kW |
+| 15E | Tomacorrientes sala técnica | 1,60 kW |
+
+1E a 15E son números de alimentador, no códigos: en `plano_referencia.json` van
+como alias. 13E, 14E y 15E no tienen código propio.
 
 ## Contradicciones del plano
 

@@ -3,21 +3,63 @@
   "titulo": "Lo que dice el plano frente a lo máximo que se usó",
   "elementos": [
     {
-      "elemento": "Aire acondicionado (TG-TR2)",
+      "elemento": "Tablero general de la tienda",
+      "valor_diseno": 602.81,
+      "valor_medido": 154.0,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Tablero general del aire acondicionado",
       "valor_diseno": 1005.47,
       "valor_medido": 393.9,
       "unidad": "kW"
     },
     {
-      "elemento": "Chiller 1",
-      "valor_diseno": 275,
-      "valor_medido": 191.5,
+      "elemento": "Tablero general de emergencia",
+      "valor_diseno": 237.39,
+      "valor_medido": 74.0,
       "unidad": "kW"
     },
     {
-      "elemento": "Chiller 2",
-      "valor_diseno": 275,
-      "valor_medido": 193.9,
+      "elemento": "Bombas de agua helada principales",
+      "valor_diseno": 33.57,
+      "valor_medido": 16.4,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Equipo que reparte el aire frío 1",
+      "valor_diseno": 55.95,
+      "valor_medido": 21.4,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Equipo que reparte el aire frío 2",
+      "valor_diseno": 55.95,
+      "valor_medido": 19.7,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Subtablero del aire acondicionado",
+      "valor_diseno": 81.6,
+      "valor_medido": 18.9,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Alumbrado del cuarto piso",
+      "valor_diseno": 86.0,
+      "valor_medido": 37.5,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Alumbrado del tercer piso",
+      "valor_diseno": 86.0,
+      "valor_medido": 38.4,
+      "unidad": "kW"
+    },
+    {
+      "elemento": "Fuerza de emergencia",
+      "valor_diseno": 104.75,
+      "valor_medido": 29.6,
       "unidad": "kW"
     }
   ],

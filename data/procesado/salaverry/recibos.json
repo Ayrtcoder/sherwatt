@@ -14,7 +14,7 @@
     "precio_energia_usd_mwh": 38.59,
     "cargos": [
       {
-        "concepto": "Energía Horas Punta (HP)",
+        "concepto": "Horas Punta (HP)",
         "categoria": "energia",
         "cantidad": 48.433,
         "unidad": "MWh",
@@ -24,7 +24,7 @@
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "concepto": "Horas Fuera de Punta (HFP)",
         "categoria": "energia",
         "cantidad": 178.203,
         "unidad": "MWh",
@@ -54,11 +54,61 @@
         "lleva_igv": true
       },
       {
+        "concepto": "Peaje Secundario (AD15-MT)",
+        "categoria": "otros",
+        "cantidad": 223271.0,
+        "unidad": "kWh",
+        "precio_unitario": 0.13,
+        "monto": 289.36,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Secundario (AD6-MT)",
+        "categoria": "otros",
+        "cantidad": 223271.0,
+        "unidad": "kWh",
+        "precio_unitario": 2.197,
+        "monto": 4905.49,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 13.54,
+        "monto": 13.54,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo por Mantenimiento",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 74.83,
+        "monto": 74.83,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 1520.0,
+        "monto": 1520.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
         "concepto": "VAD - Horas Punta",
         "categoria": "demanda",
         "cantidad": 647.0,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.25,
         "monto": 9866.75,
         "moneda": "PEN",
         "lleva_igv": true
@@ -68,68 +118,18 @@
         "categoria": "demanda",
         "cantidad": 32.2,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.66,
         "monto": 504.25,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Reactiva Inductiva",
+        "concepto": "Exceso de Energía Reactiva Inductiva",
         "categoria": "reactiva",
         "cantidad": 23572.7,
         "unidad": "kVArh",
-        "precio_unitario": null,
+        "precio_unitario": 4.87,
         "monto": 1147.99,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD15",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 289.36,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD6",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 4905.49,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Cargo Fijo",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 13.54,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Mantenimiento",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 74.83,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Alumbrado Público",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 1520.0,
         "moneda": "PEN",
         "lleva_igv": true
       },
@@ -146,9 +146,9 @@
       {
         "concepto": "LER",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 227.0,
+        "unidad": "MWh",
+        "precio_unitario": 11.0,
         "monto": 2493.0,
         "moneda": "PEN",
         "lleva_igv": false
@@ -156,9 +156,9 @@
       {
         "concepto": "FISE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 227.0,
+        "unidad": "MWh",
+        "precio_unitario": 0.9383,
         "monto": 2126.53,
         "moneda": "PEN",
         "lleva_igv": false
@@ -184,7 +184,7 @@
     "precio_energia_usd_mwh": 39.15,
     "cargos": [
       {
-        "concepto": "Energía Horas Punta (HP)",
+        "concepto": "Horas Punta (HP)",
         "categoria": "energia",
         "cantidad": 52.603,
         "unidad": "MWh",
@@ -194,7 +194,7 @@
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "concepto": "Horas Fuera de Punta (HFP)",
         "categoria": "energia",
         "cantidad": 189.393,
         "unidad": "MWh",
@@ -224,11 +224,61 @@
         "lleva_igv": true
       },
       {
+        "concepto": "Peaje Secundario (AD15-MT)",
+        "categoria": "otros",
+        "cantidad": 238403.0,
+        "unidad": "kWh",
+        "precio_unitario": 0.186,
+        "monto": 442.71,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Secundario (AD6-MT)",
+        "categoria": "otros",
+        "cantidad": 238403.0,
+        "unidad": "kWh",
+        "precio_unitario": 3.592,
+        "monto": 8562.96,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 13.32,
+        "monto": 13.32,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo por Mantenimiento",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 73.6,
+        "monto": 73.6,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 1600.0,
+        "monto": 1600.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
         "concepto": "VAD - Horas Punta",
         "categoria": "demanda",
         "cantidad": 647.0,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.52,
         "monto": 10041.44,
         "moneda": "PEN",
         "lleva_igv": true
@@ -238,77 +288,27 @@
         "categoria": "demanda",
         "cantidad": 32.2,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.93,
         "monto": 512.95,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Reactiva Inductiva",
+        "concepto": "Exceso de Energía Reactiva Inductiva",
         "categoria": "reactiva",
         "cantidad": 24657.71,
         "unidad": "kVArh",
-        "precio_unitario": null,
+        "precio_unitario": 4.92,
         "monto": 1213.16,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD15",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 442.71,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD6",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 8562.96,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Cargo Fijo",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 13.32,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Mantenimiento",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 73.6,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Alumbrado Público",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 1600.0,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
         "concepto": "FOSE",
         "categoria": "otros",
-        "cantidad": null,
+        "cantidad": 1070.25,
         "unidad": null,
-        "precio_unitario": null,
+        "precio_unitario": 715.79,
         "monto": 2068.93,
         "moneda": "PEN",
         "lleva_igv": true
@@ -316,9 +316,9 @@
       {
         "concepto": "LER",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 242.0,
+        "unidad": "MWh",
+        "precio_unitario": 11.0,
         "monto": 2661.96,
         "moneda": "PEN",
         "lleva_igv": false
@@ -326,9 +326,9 @@
       {
         "concepto": "FISE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 242.0,
+        "unidad": "MWh",
+        "precio_unitario": 0.889,
         "monto": 2151.34,
         "moneda": "PEN",
         "lleva_igv": false
@@ -354,7 +354,7 @@
     "precio_energia_usd_mwh": 39.2,
     "cargos": [
       {
-        "concepto": "Energía Horas Punta (HP)",
+        "concepto": "Horas Punta (HP)",
         "categoria": "energia",
         "cantidad": 52.467,
         "unidad": "MWh",
@@ -364,7 +364,7 @@
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "concepto": "Horas Fuera de Punta (HFP)",
         "categoria": "energia",
         "cantidad": 187.827,
         "unidad": "MWh",
@@ -394,51 +394,21 @@
         "lleva_igv": true
       },
       {
-        "concepto": "VAD - Horas Punta",
-        "categoria": "demanda",
-        "cantidad": 607.8,
-        "unidad": "kW",
-        "precio_unitario": null,
-        "monto": 9445.21,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "VAD - Horas Fuera de Punta",
-        "categoria": "demanda",
-        "cantidad": 0.0,
-        "unidad": "kW",
-        "precio_unitario": null,
-        "monto": 0.0,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Energía Reactiva Inductiva",
-        "categoria": "reactiva",
-        "cantidad": 26282.25,
-        "unidad": "kVArh",
-        "precio_unitario": null,
-        "monto": 1293.09,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD15",
+        "concepto": "Peaje Secundario (AD15-MT)",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 236727.0,
+        "unidad": "kWh",
+        "precio_unitario": 0.188,
         "monto": 444.81,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "AD6",
+        "concepto": "Peaje Secundario (AD6-MT)",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 236727.0,
+        "unidad": "kWh",
+        "precio_unitario": 3.513,
         "monto": 8317.17,
         "moneda": "PEN",
         "lleva_igv": true
@@ -446,19 +416,19 @@
       {
         "concepto": "Cargo Fijo",
         "categoria": "otros",
-        "cantidad": null,
+        "cantidad": 1.0,
         "unidad": null,
-        "precio_unitario": null,
+        "precio_unitario": 13.07,
         "monto": 13.07,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "Mantenimiento",
+        "concepto": "Cargo por Mantenimiento",
         "categoria": "otros",
-        "cantidad": null,
+        "cantidad": 1.0,
         "unidad": null,
-        "precio_unitario": null,
+        "precio_unitario": 72.25,
         "monto": 72.25,
         "moneda": "PEN",
         "lleva_igv": true
@@ -466,10 +436,30 @@
       {
         "concepto": "Alumbrado Público",
         "categoria": "otros",
-        "cantidad": null,
+        "cantidad": 1.0,
         "unidad": null,
-        "precio_unitario": null,
+        "precio_unitario": 1600.0,
         "monto": 1600.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "VAD - Horas Punta",
+        "categoria": "demanda",
+        "cantidad": 607.8,
+        "unidad": "kW",
+        "precio_unitario": 15.54,
+        "monto": 9445.21,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Exceso de Energía Reactiva Inductiva",
+        "categoria": "reactiva",
+        "cantidad": 26282.25,
+        "unidad": "kVArh",
+        "precio_unitario": 4.92,
+        "monto": 1293.09,
         "moneda": "PEN",
         "lleva_igv": true
       },
@@ -486,9 +476,9 @@
       {
         "concepto": "LER",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 240.0,
+        "unidad": "MWh",
+        "precio_unitario": 11.0,
         "monto": 2643.23,
         "moneda": "PEN",
         "lleva_igv": false
@@ -496,9 +486,9 @@
       {
         "concepto": "FISE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 240.0,
+        "unidad": "MWh",
+        "precio_unitario": 0.8754,
         "monto": 2103.53,
         "moneda": "PEN",
         "lleva_igv": false
@@ -524,7 +514,7 @@
     "precio_energia_usd_mwh": 103.85,
     "cargos": [
       {
-        "concepto": "Energía Horas Punta (HP)",
+        "concepto": "Horas Punta (HP)",
         "categoria": "energia",
         "cantidad": 50.307,
         "unidad": "MWh",
@@ -534,7 +524,7 @@
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "concepto": "Horas Fuera de Punta (HFP)",
         "categoria": "energia",
         "cantidad": 178.089,
         "unidad": "MWh",
@@ -564,11 +554,61 @@
         "lleva_igv": true
       },
       {
+        "concepto": "Peaje Secundario (AD15-MT)",
+        "categoria": "otros",
+        "cantidad": 225005.0,
+        "unidad": "kWh",
+        "precio_unitario": 0.1879,
+        "monto": 422.78,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Secundario (AD6-MT)",
+        "categoria": "otros",
+        "cantidad": 225005.0,
+        "unidad": "kWh",
+        "precio_unitario": 3.5134,
+        "monto": 7905.33,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 13.0,
+        "monto": 13.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo por Mantenimiento",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 71.87,
+        "monto": 71.87,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 1880.0,
+        "monto": 1880.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
         "concepto": "VAD - Horas Punta",
         "categoria": "demanda",
         "cantidad": 596.8,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.38,
         "monto": 9178.78,
         "moneda": "PEN",
         "lleva_igv": true
@@ -578,77 +618,27 @@
         "categoria": "demanda",
         "cantidad": 67.6,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.79,
         "monto": 1067.4,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Reactiva Inductiva",
+        "concepto": "Exceso de Energía Reactiva Inductiva",
         "categoria": "reactiva",
         "cantidad": 23189.05,
         "unidad": "kVArh",
-        "precio_unitario": null,
+        "precio_unitario": 4.78,
         "monto": 1108.44,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD15",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 422.78,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD6",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 7905.33,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Cargo Fijo",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 13.0,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Mantenimiento",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 71.87,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Alumbrado Público",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 1880.0,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
         "concepto": "FOSE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 2299.65,
+        "unidad": "MWh",
+        "precio_unitario": 744.92,
         "monto": 3316.23,
         "moneda": "PEN",
         "lleva_igv": true
@@ -656,9 +646,9 @@
       {
         "concepto": "LER",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 228.0,
+        "unidad": "MWh",
+        "precio_unitario": 11.0,
         "monto": 2512.36,
         "moneda": "PEN",
         "lleva_igv": false
@@ -666,9 +656,9 @@
       {
         "concepto": "FISE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 228.0,
+        "unidad": "MWh",
+        "precio_unitario": 1.5059,
         "monto": 3439.42,
         "moneda": "PEN",
         "lleva_igv": false
@@ -694,7 +684,7 @@
     "precio_energia_usd_mwh": 110.67,
     "cargos": [
       {
-        "concepto": "Energía Horas Punta (HP)",
+        "concepto": "Horas Punta (HP)",
         "categoria": "energia",
         "cantidad": 51.223,
         "unidad": "MWh",
@@ -704,7 +694,7 @@
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "concepto": "Horas Fuera de Punta (HFP)",
         "categoria": "energia",
         "cantidad": 168.156,
         "unidad": "MWh",
@@ -734,11 +724,61 @@
         "lleva_igv": true
       },
       {
+        "concepto": "Peaje Secundario (AD15-MT)",
+        "categoria": "otros",
+        "cantidad": 216121.0,
+        "unidad": "kWh",
+        "precio_unitario": 0.1879,
+        "monto": 406.09,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Secundario (AD6-MT)",
+        "categoria": "otros",
+        "cantidad": 216121.0,
+        "unidad": "kWh",
+        "precio_unitario": 3.5134,
+        "monto": 7593.2,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 13.2,
+        "monto": 13.2,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo por Mantenimiento",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 72.97,
+        "monto": 72.97,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 2080.0,
+        "monto": 2080.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
         "concepto": "VAD - Horas Punta",
         "categoria": "demanda",
         "cantidad": 596.8,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.45,
         "monto": 9220.56,
         "moneda": "PEN",
         "lleva_igv": true
@@ -748,68 +788,18 @@
         "categoria": "demanda",
         "cantidad": 67.6,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.86,
         "monto": 1072.14,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Reactiva Inductiva",
+        "concepto": "Exceso de Energía Reactiva Inductiva",
         "categoria": "reactiva",
         "cantidad": 16875.05,
         "unidad": "kVArh",
-        "precio_unitario": null,
+        "precio_unitario": 4.75,
         "monto": 801.56,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD15",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 406.09,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD6",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 7593.2,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Cargo Fijo",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 13.2,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Mantenimiento",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 72.97,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Alumbrado Público",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 2080.0,
         "moneda": "PEN",
         "lleva_igv": true
       },
@@ -826,9 +816,9 @@
       {
         "concepto": "LER",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 219.0,
+        "unidad": "MWh",
+        "precio_unitario": 11.0,
         "monto": 2413.17,
         "moneda": "PEN",
         "lleva_igv": false
@@ -836,9 +826,9 @@
       {
         "concepto": "FISE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 219.0,
+        "unidad": "MWh",
+        "precio_unitario": 1.4497,
         "monto": 3180.34,
         "moneda": "PEN",
         "lleva_igv": false
@@ -864,7 +854,7 @@
     "precio_energia_usd_mwh": 127.52,
     "cargos": [
       {
-        "concepto": "Energía Horas Punta (HP)",
+        "concepto": "Horas Punta (HP)",
         "categoria": "energia",
         "cantidad": 54.159,
         "unidad": "MWh",
@@ -874,7 +864,7 @@
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Horas Fuera de Punta (HFP)",
+        "concepto": "Horas Fuera de Punta (HFP)",
         "categoria": "energia",
         "cantidad": 159.406,
         "unidad": "MWh",
@@ -904,11 +894,61 @@
         "lleva_igv": true
       },
       {
+        "concepto": "Peaje Secundario (AD15-MT)",
+        "categoria": "otros",
+        "cantidad": 210395.0,
+        "unidad": "kWh",
+        "precio_unitario": 0.1879,
+        "monto": 395.33,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Peaje Secundario (AD6-MT)",
+        "categoria": "otros",
+        "cantidad": 210395.0,
+        "unidad": "kWh",
+        "precio_unitario": 3.5134,
+        "monto": 7392.02,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo Fijo",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 13.29,
+        "monto": 13.29,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Cargo por Mantenimiento",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 73.46,
+        "monto": 73.46,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
+        "concepto": "Alumbrado Público",
+        "categoria": "otros",
+        "cantidad": 1.0,
+        "unidad": null,
+        "precio_unitario": 2200.0,
+        "monto": 2200.0,
+        "moneda": "PEN",
+        "lleva_igv": true
+      },
+      {
         "concepto": "VAD - Horas Punta",
         "categoria": "demanda",
         "cantidad": 596.6,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.46,
         "monto": 9223.44,
         "moneda": "PEN",
         "lleva_igv": true
@@ -918,77 +958,27 @@
         "categoria": "demanda",
         "cantidad": 58.0,
         "unidad": "kW",
-        "precio_unitario": null,
+        "precio_unitario": 15.87,
         "monto": 920.46,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
-        "concepto": "Energía Reactiva Inductiva",
+        "concepto": "Exceso de Energía Reactiva Inductiva",
         "categoria": "reactiva",
         "cantidad": 20549.98,
         "unidad": "kVArh",
-        "precio_unitario": null,
+        "precio_unitario": 4.75,
         "monto": 976.12,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD15",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 395.33,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "AD6",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 7392.02,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Cargo Fijo",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 13.29,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Mantenimiento",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 73.46,
-        "moneda": "PEN",
-        "lleva_igv": true
-      },
-      {
-        "concepto": "Alumbrado Público",
-        "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
-        "monto": 2200.0,
         "moneda": "PEN",
         "lleva_igv": true
       },
       {
         "concepto": "FOSE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 2629.9,
+        "unidad": "MWh",
+        "precio_unitario": 612.66,
         "monto": 3499.03,
         "moneda": "PEN",
         "lleva_igv": true
@@ -996,9 +986,9 @@
       {
         "concepto": "LER",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 214.0,
+        "unidad": "MWh",
+        "precio_unitario": 11.0,
         "monto": 2349.22,
         "moneda": "PEN",
         "lleva_igv": false
@@ -1006,9 +996,9 @@
       {
         "concepto": "FISE",
         "categoria": "otros",
-        "cantidad": null,
-        "unidad": null,
-        "precio_unitario": null,
+        "cantidad": 214.0,
+        "unidad": "MWh",
+        "precio_unitario": 1.6996,
         "monto": 3629.75,
         "moneda": "PEN",
         "lleva_igv": false

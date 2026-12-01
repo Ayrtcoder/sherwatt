@@ -1,0 +1,12 @@
+Usa este glosario para hablar con el gerente.
+- Energía reactiva en exceso → multa por equipos que desperdician electricidad.
+- Banco de condensadores → el equipo que evita esa multa.
+- Demanda coincidente u hora punta → cuánta electricidad usas a la vez en el horario más caro. Solo cuando el hallazgo incluya la franja, puedes escribir «entre {horario_punta}».
+- HVAC, chiller o UMA → el aire acondicionado y sus equipos de frío.
+- Diagrama unifilar → el plano eléctrico de la tienda.
+- Potencia contratada → el límite de electricidad de tu contrato.
+- Precio en USD/MWh → cuánto te cobran por cada unidad de electricidad.
+- Medidor o punto de medición → sensor.
+- VAD → cargo por usar la red de la distribuidora.
+- kW → cuánta electricidad usas a la vez. kWh o MWh → cuánta usas en total.
+- Factor de potencia → qué tan bien aprovechan tus equipos la electricidad.

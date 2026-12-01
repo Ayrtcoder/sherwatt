@@ -13,7 +13,13 @@ from app.services.detectors.noches_anomalas import NochesAnomalas
 
 def test_fault_detectors_are_registered() -> None:
     fault_ids = [d.id for d in REGISTRY if d.pantalla == Screen.FAULTS]
-    assert fault_ids == ["equipo_apagado", "noches_anomalas", "limite_contrato", "cobro_vad"]
+    assert fault_ids == [
+        "equipo_apagado",
+        "noches_anomalas",
+        "limite_contrato",
+        "cobro_vad",
+        "banco_condensadores",
+    ]
 
 
 # --- equipo_apagado (CA7.2) -----------------------------------------------------------
@@ -187,6 +193,7 @@ def test_other_months_are_under_5_percent(vad: dict) -> None:
 
 def test_network_charge_action(vad: dict) -> None:
     action = vad["accion"]
+    assert action["costo"] == "Sin costo (reclamo)"
     assert action["que_hacer"] == "Pide a tu proveedor que revise el cobro de abril y mayo"
     assert action["quien"] == "Gerencia"
     assert action["urgencia"] == Urgency.THIS_MONTH
