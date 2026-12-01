@@ -168,8 +168,10 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 - [x] **F4. Mis sedes.** Lista ordenada por plata recuperable, estados y botón
   "Agregar sede". *R1.*
-- [ ] **F5. "¿En qué se va tu plata?"** Gasto por área, gráfico mensual por tipo de
+- [x] **F5. "¿En qué se va tu plata?"** Gasto por área, gráfico mensual por tipo de
   cobro, aviso de "estimado". *R6.*
+  Pendientes de F5: validación con el backend real en F10 y revisión con lector
+  de pantalla en F11.
 - [ ] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
   certeza y botón de evidencia ("pistas") que abre `EvidenciaModal`. *R7.*
 - [ ] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
