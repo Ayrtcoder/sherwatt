@@ -102,7 +102,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ### Martes (hasta el corte)
 
-- [ ] **B14. Asesor y revisor de claridad.** Redactan títulos, explicaciones y
+- [x] **B14. Asesor y revisor de claridad.** Redactan títulos, explicaciones y
   acciones a partir de los hallazgos; máximo 2 vueltas de revisión. *R10,
   CA8.2, CA10.1. D§7, D§10.*
 - [ ] **B15. Pipeline y "agregar sede".** `POST /sedes` con archivos, procesamiento

@@ -210,8 +210,9 @@ Quién llena cada campo de `acciones`:
 
 - `urgencia` la decide el detector en Python y es obligatoria: el orden de las
   acciones (CA8.1) no depende de la IA.
-- `que_hacer`, `quien` y `costo` pueden quedar vacíos hasta que los redacte el
-  asesor (D§2, paso 5).
+- El detector propone `que_hacer`, `quien` y `costo`. El asesor redacta la
+  indicación y conserva el responsable y la estimación del detector. Sin
+  estimación, el costo queda nulo.
 
 El motor se configura solo con `DATABASE_URL`. Nada de SQL específico de SQLite.
 En SQLite se activan el modo WAL y las claves foráneas al conectar.
@@ -491,6 +492,10 @@ Herramientas del chat (funciones de Python): `resumen_sede`, `gasto_por_area`,
 `gasto_por_mes`, `consumo_equipo(equipo, desde, hasta)`, `listar_hallazgos`,
 `detalle_hallazgo(id)`, `cargos_recibo(mes)`.
 
+Modelo recomendado para el asesor y el revisor: `claude-sonnet-5-5`.
+Selección explícita: `redactar_textos --proveedor claude --modelo claude-sonnet-5-5`.
+Sin estas opciones se respeta la configuración del proveedor, como en el lector de plano.
+
 Instrucciones en `agents/prompts/*.md`. Las del asesor, revisor y chat incluyen
 el glosario de la sección 10.
 
@@ -519,15 +524,29 @@ hasta 2 decimales.
 | `Hallazgo.soles_mes` | El hallazgo no tiene monto propio (por ejemplo `factor_potencia`, `equipo_apagado`, `limite_contrato`) | "Sin costo directo" |
 | `Accion.ahorro_soles_anio` | No se conoce el ahorro | "Ahorro por estimar" |
 | `Accion.costo` | Nadie lo estimó todavía | "Por cotizar" |
-| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3) | — |
+| `Accion.que_hacer`, `Accion.quien` | Falta el texto aprobado y el detector dejó vacío el campo base (D§3) | — |
 | `Hallazgo.titulo`, `Hallazgo.explicacion` | El asesor (B14) aún no los redacta | Nada (la tarjeta muestra el monto y la certeza) |
 | `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa (o no tiene recibos) | Nada (se muestra el estado) |
 | `SedeDetalle.periodo` | La sede no tiene recibos todavía | Nada |
 
-**Mientras no exista el asesor (B14).** `cargar_demo` deja la sede "lista" sin
-textos: `titulo` y `explicacion` vienen `null`, y `que_hacer`, `quien` y `costo`
-traen lo que puso el detector (texto base o `null`). Con el asesor, una sede
-"lista" siempre trae `titulo`, `explicacion`, `que_hacer` y `quien`.
+**Textos de B14.** El asesor redacta un lote por sede. Ambos agentes reciben
+marcadores con su significado, unidad y periodo, certeza, nota y una síntesis
+de la evidencia. Las series quedan en Python. Los nombres visibles provienen
+del plano y de las áreas. Los soles se muestran con espacios entre millares.
+El costo de la acción se conserva directamente del detector. El reclamo por uso
+de red tiene costo «Sin costo (reclamo)». Este costo fijo no afecta la huella
+de los textos aprobados, ya que el asesor no lo redacta. Python sustituye los
+marcadores por cifras del hallazgo o del horario de tarifa. El revisor comprueba
+el texto final. Hasta dos devoluciones incluyen solo los hallazgos observados.
+`python -m scripts.redactar_textos --sede <carpeta>` guarda el candidato en
+`data/crudo/asesor/<carpeta>/textos.json`, con su aprobación o motivos de rechazo.
+`--reemplazar` verifica la aprobación, cobertura y huella de las entradas de cada
+hallazgo y escribe `data/procesado/<carpeta>/textos.json` sin IA. El archivo
+guarda las plantillas revisadas para que Python valide y renderice al cargar.
+`ediciones_manuales` registra los campos editados a mano por clave de hallazgo.
+Si falta, `cargar_demo` avisa y deja la sede lista con título y explicación
+nulos y la acción original del detector. Si existe pero es inválido, la carga
+de esa sede falla antes de guardarla. El responsable siempre viene del detector.
 
 **Errores de las rutas de una sede.** `404` si la sede no existe o el hallazgo
 no es de esa sede. `409` ("La sede todavía se está procesando.") en `/plata`,

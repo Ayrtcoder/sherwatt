@@ -17,6 +17,7 @@ from sqlmodel import Session, SQLModel
 
 from app.config import Settings, get_settings
 from app.db import build_engine, create_tables
+from app.services.agents.clarity_reviewer import TextError
 from app.services.demo_loader import demo_folders, has_sites, load_site
 
 logger = logging.getLogger(__name__)
@@ -60,7 +61,7 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> int
     engine = build_engine(settings.database_url)
     try:
         ids = load_demo(engine, settings, reset=args.reiniciar)
-    except DemoLoadError as error:
+    except (DemoLoadError, TextError) as error:
         logger.error("%s", error)
         return 1
     finally:

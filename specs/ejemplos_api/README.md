@@ -94,17 +94,19 @@ detector calcula 2 415,414233… × 12 = 28 984,9708 → 28 985, aunque
 **`reparto_por_area` no va en `plata.hallazgos`**: sus cifras ya son `por_area`
 y `por_mes`. Su id (1) existe igual en la base.
 
-## Texto de ejemplo (lo escribirá la IA)
+## Textos de los hallazgos y las acciones
 
-Estos campos traen **texto de ejemplo**: en la app real los escribe un agente de
-IA y pueden cambiar de redacción (nunca de cifras):
+Los campos `titulo` y `explicacion` de `plata.json` y `fallas.json`, y
+`que_hacer` de `acciones.json`, se generaron desde las respuestas de la API
+con el candidato aprobado en `data/procesado/salaverry/textos.json`. Python
+sustituye los marcadores al cargar la demo.
 
-- `titulo` y `explicacion` de cada hallazgo (`plata.json`, `fallas.json`):
-  el asesor (B14). **Hasta B14 la API real los devuelve `null`.**
-- `que_hacer` de cada acción (`acciones.json`): el asesor lo pasa a lenguaje
-  simple a partir del texto del detector. También el `costo` "Sin costo
-  (reclamo)" de la acción 5; los `costo` en `null` se muestran como
-  "Por cotizar".
+La API toma `costo` del detector. El reclamo por uso de red tiene costo
+«Sin costo (reclamo)». Cuando el detector devuelve `null`, la interfaz
+muestra «Por cotizar».
+
+## Otros textos y nombres
+
 - `area` en `plata.por_area` ("Aire acondicionado", "Tienda", "Emergencia"):
   hoy vienen de `areas.json`, escrito a mano desde el plano; luego lo escribe el
   lector de plano (B8). "Sin medir" es fijo.
