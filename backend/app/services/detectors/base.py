@@ -12,6 +12,7 @@ from app.services.billing.models import BillData
 from app.services.ingestion.ingest import MeterInfo, site_total
 from app.services.ingestion.processed import ProcessedConsumption
 from app.services.ingestion.schedule import SiteSchedule, compute_schedule
+from app.services.plan.models import PlanData, PlanElement, ReadType
 
 MONTH_NAMES = (
     "enero",
@@ -94,6 +95,8 @@ class SedeContext:
     monthly_energy: pd.DataFrame  # meter, mes, kwh, kvarh
     bills: list[BillData]
     exchange_rate: float
+    plan: PlanData | None = None  # plano.json; None si la sede no tiene plano
+    ingestion_summary: dict[str, Any] | None = None  # ingesta.json; None si no hay
     schedule: SiteSchedule = field(init=False)
 
     def __post_init__(self) -> None:
@@ -102,7 +105,11 @@ class SedeContext:
 
     @classmethod
     def from_processed(
-        cls, processed: ProcessedConsumption, bills: list[BillData], exchange_rate: float
+        cls,
+        processed: ProcessedConsumption,
+        bills: list[BillData],
+        exchange_rate: float,
+        plan: PlanData | None = None,
     ) -> "SedeContext":
         return cls(
             meters=processed.meters,
@@ -110,6 +117,8 @@ class SedeContext:
             monthly_energy=processed.monthly_energy,
             bills=bills,
             exchange_rate=exchange_rate,
+            plan=plan,
+            ingestion_summary=processed.summary,
         )
 
     @property
@@ -146,6 +155,22 @@ class SedeContext:
 
     def bill_period_text(self) -> str:
         return period_text([bill.mes for bill in self.bills])
+
+
+def measured_plan_elements(ctx: SedeContext, kind: ReadType | None = None) -> list[PlanElement]:
+    """Elementos del plano (del tipo pedido) unidos a un medidor no duplicado con datos y
+    con potencia de diseño. Vacía si la sede no tiene plano."""
+    if ctx.plan is None:
+        return []
+    usable = set(ctx.non_duplicate_meters) & set(ctx.kw_wide.columns)
+    return [
+        e
+        for e in ctx.plan.elementos
+        if (kind is None or e.tipo == kind)
+        and e.medidor in usable
+        and e.potencia_diseno_kw is not None
+        and e.potencia_diseno_kw > 0
+    ]
 
 
 class Detector(Protocol):

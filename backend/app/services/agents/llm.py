@@ -9,6 +9,7 @@ mensajes en español y sin trazas.
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import random
 import re
@@ -41,6 +42,15 @@ PRICES: dict[str, list[tuple[date | None, float, float]]] = {
 }
 
 DEFAULT_MAX_OUTPUT_TOKENS = 16_000
+# Límites documentados de la salida estructurada de Claude, por solicitud (D§7).
+# Si el esquema los supera, se pide el JSON en las instrucciones y se valida aquí.
+CLAUDE_MAX_OPTIONAL = 24
+CLAUDE_MAX_UNION = 16
+JSON_IN_PROMPT = (
+    "\n\nResponde solo con un objeto JSON válido que cumpla este esquema JSON, sin "
+    "texto antes ni después:\n{schema}"
+)
+_JSON_FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL | re.IGNORECASE)
 RETRY_INITIAL_DELAY_S = 2.0
 RETRY_MAX_DELAY_S = 30.0
 # Códigos HTTP que indican un problema pasajero: vale la pena reintentar.
@@ -73,6 +83,18 @@ class LLMError(Exception):
         super().__init__(message)
         self.message = message
         self.temporary = temporary
+
+
+class LLMInvalidOutputError(LLMError):
+    """La IA respondió, pero su JSON no cumple el esquema (solo en el camino de
+    Claude sin salida estructurada, D§7). Trae qué campos fallaron (sin el
+    contenido) y el resultado de la llamada (tokens, costo y el turno del
+    asistente) para registrarla y reintentar."""
+
+    def __init__(self, message: str, *, details: str, result: LLMResult) -> None:
+        super().__init__(message)
+        self.details = details
+        self.result = result
 
 
 # --- Tipos de la interfaz -------------------------------------------------------------
@@ -191,6 +213,51 @@ def image_mime_type(data: bytes) -> str:
     raise LLMError(MSG_BAD_IMAGE)
 
 
+def schema_complexity(schema: dict[str, Any]) -> tuple[int, int]:
+    """(campos opcionales, campos con más de un tipo) de un esquema JSON, contando
+    el objeto raíz, sus $defs y los objetos anidados (como los cuenta Claude)."""
+    optional = union = 0
+
+    def walk(node: Any) -> None:
+        nonlocal optional, union
+        if isinstance(node, list):
+            for item in node:
+                walk(item)
+            return
+        if not isinstance(node, dict):
+            return
+        required = set(node.get("required", []))
+        for name, prop in (node.get("properties") or {}).items():
+            optional += name not in required
+            if isinstance(prop, dict) and ("anyOf" in prop or isinstance(prop.get("type"), list)):
+                union += 1
+        for key, value in node.items():
+            if key != "required":
+                walk(value)
+
+    walk(schema)
+    return optional, union
+
+
+def strip_json_fence(text: str) -> str:
+    """Quita un bloque de código ```json ... ``` que envuelva toda la respuesta."""
+    stripped = text.strip()
+    match = _JSON_FENCE.match(stripped)
+    return match.group(1) if match else stripped
+
+
+def _validation_details(exc: ValidationError, limit: int = 5) -> str:
+    """Qué campos fallaron, sin el contenido (para el log y para el reintento)."""
+    parts = [
+        f"{'.'.join(str(p) for p in error['loc']) or 'raíz'}: {error['msg']}"
+        for error in exc.errors(include_input=False, include_url=False)[:limit]
+    ]
+    extra = exc.error_count() - limit
+    if extra > 0:
+        parts.append(f"y {extra} error(es) más")
+    return "; ".join(parts)
+
+
 def _b64(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
 
@@ -222,6 +289,9 @@ class _Reply(BaseModel):
     output_tokens: int
     thinking_tokens: int = 0
     raw: list[dict[str, Any]]
+    # True si el JSON se pidió en las instrucciones (Claude con esquema grande):
+    # se quita el bloque ```json y un JSON inválido es LLMInvalidOutputError.
+    json_in_prompt: bool = False
 
 
 class _BaseClient:
@@ -299,21 +369,6 @@ class _BaseClient:
 
         if reply.stop_reason == "refusal":
             raise LLMError(MSG_REFUSAL)
-        parsed = None
-        if response_model is not None and not reply.tool_calls:
-            if reply.stop_reason == "max_tokens":
-                raise LLMError(MSG_TRUNCATED)
-            try:
-                parsed = response_model.model_validate_json(reply.text)
-            except ValidationError as exc:
-                logger.warning(
-                    "Respuesta de %s no cumple %s (%d errores)",
-                    self.model,
-                    response_model.__name__,
-                    exc.error_count(),
-                )
-                raise LLMError(MSG_INVALID_OUTPUT) from None
-
         message = Message(
             role="assistant",
             text=reply.text,
@@ -321,9 +376,8 @@ class _BaseClient:
             provider=self.provider,
             raw=reply.raw,
         )
-        return LLMResult(
+        result = LLMResult(
             text=reply.text,
-            parsed=parsed,
             tool_calls=reply.tool_calls,
             stop_reason=reply.stop_reason,
             usage=usage,
@@ -332,6 +386,25 @@ class _BaseClient:
             latency_ms=latency_ms,
             message=message,
         )
+        if response_model is not None and not reply.tool_calls:
+            if reply.stop_reason == "max_tokens":
+                raise LLMError(MSG_TRUNCATED)
+            text = strip_json_fence(reply.text) if reply.json_in_prompt else reply.text
+            try:
+                result.parsed = response_model.model_validate_json(text)
+            except ValidationError as exc:
+                logger.warning(
+                    "Respuesta de %s no cumple %s (%d errores)",
+                    self.model,
+                    response_model.__name__,
+                    exc.error_count(),
+                )
+                if reply.json_in_prompt:
+                    raise LLMInvalidOutputError(
+                        MSG_INVALID_OUTPUT, details=_validation_details(exc), result=result
+                    ) from None
+                raise LLMError(MSG_INVALID_OUTPUT) from None
+        return result
 
     def _send_with_retries(
         self,
@@ -633,6 +706,20 @@ class ClaudeClient(_BaseClient):
             "max_tokens": self.max_output_tokens,
             "messages": self._messages(messages, images),
         }
+        json_in_prompt = False
+        if response_model is not None:
+            from anthropic import transform_schema
+
+            schema = transform_schema(response_model)
+            optional, union = schema_complexity(schema)
+            if optional > CLAUDE_MAX_OPTIONAL or union > CLAUDE_MAX_UNION:
+                # Pasa los límites de la salida estructurada de Claude (D§7):
+                # el JSON se pide en las instrucciones y se valida en complete().
+                json_in_prompt = True
+                schema_text = json.dumps(response_model.model_json_schema(), ensure_ascii=False)
+                system = (system or "") + JSON_IN_PROMPT.format(schema=schema_text)
+            else:
+                request["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
         if system:
             request["system"] = system
         if tools:
@@ -640,14 +727,10 @@ class ClaudeClient(_BaseClient):
                 {"name": t.name, "description": t.description, "input_schema": t.parameters}
                 for t in tools
             ]
-        if response_model is not None:
-            from anthropic import transform_schema
-
-            request["output_config"] = {
-                "format": {"type": "json_schema", "schema": transform_schema(response_model)}
-            }
         response = self._sdk().messages.create(**request)
-        return self._parse(response)
+        reply = self._parse(response)
+        reply.json_in_prompt = json_in_prompt
+        return reply
 
     def _parse(self, response: Any) -> _Reply:
         blocks = list(getattr(response, "content", None) or [])

@@ -8,6 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.services.errors import ServiceError
+
 logger = logging.getLogger(__name__)
 
 GENERIC_MESSAGE = "No pudimos completar la solicitud."
@@ -54,6 +56,11 @@ async def _validation_exception_handler(
     return error_response(422, DEFAULT_MESSAGES[422])
 
 
+async def _service_error_handler(_request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, ServiceError)
+    return error_response(exc.status_code, exc.message)
+
+
 async def _unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
     # La traza queda en el log; el usuario solo ve un mensaje simple.
     logger.error("Error no controlado", exc_info=exc)
@@ -64,4 +71,5 @@ def register_error_handlers(app: FastAPI) -> None:
     """Conecta los manejadores de error a la app."""
     app.add_exception_handler(StarletteHTTPException, _http_exception_handler)
     app.add_exception_handler(RequestValidationError, _validation_exception_handler)
+    app.add_exception_handler(ServiceError, _service_error_handler)
     app.add_exception_handler(Exception, _unhandled_exception_handler)

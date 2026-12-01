@@ -10,7 +10,8 @@ class Equipment(TableBase, table=True):
     __tablename__ = "equipos"
 
     sede_id: int = Field(foreign_key="sedes.id", index=True)
-    nombre: str
+    codigo: str | None = None  # como aparece en el plano (id de /plano)
+    nombre: str  # para mostrar
     tipo: EquipmentType = Field(sa_type=enum_type(EquipmentType), nullable=False)
     padre_id: int | None = Field(default=None, foreign_key="equipos.id")
     potencia_diseno_kw: float | None = None

@@ -39,10 +39,11 @@ Se dispara al crear una sede (`POST /sedes`) y corre en segundo plano
    `data/procesado/<sede>/plano.json` → vincular equipos con medidores. En
    Salaverry, la salida se compara contra
    `backend/tests/fixtures/plano_referencia.md` (lectura manual del plano, F3).
-3. **Recibos** (`agents/bill_reader.py`): PDF → texto (o imagen si es escaneado)
-   → el agente devuelve los cargos (JSON validado) → `billing/` valida que sumen
-   el total → guardar en `recibos` y `cargos_recibo`, y en
-   `data/procesado/<sede>/recibos.json`.
+3. **Recibos** (`agents/bill_reader.py`): PDF → texto de cada página y su
+   imagen (150 ppp; el texto solo mezcla columnas, la imagen muestra qué número
+   va con cada etiqueta) → el agente devuelve los cargos (JSON validado) →
+   `billing/` valida que sumen el total → guardar en `recibos` y
+   `cargos_recibo`, y en `data/procesado/<sede>/recibos.json`.
 4. **Análisis** (`detectors/`): correr todos los detectores registrados →
    guardar `hallazgos` y `acciones`.
 5. **Textos** (`agents/advisor.py` + `agents/clarity_reviewer.py`): el asesor
@@ -65,8 +66,60 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `medidores.json` | Lista con `nombre`, `tablero`, `unidad_original`, `duplicado_de`, `es_general`, `padre`, `grupo_completo` |
 | `energia_mensual.csv` | `medidor`, `mes`, `kwh`, `kvarh` |
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
-| `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Provisional en Salaverry:** creado desde `backend/tests/fixtures/recibos_referencia.json` (verificado a mano); la salida de B7 se compara contra él |
-| `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. Lo escribirá el lector de plano (B8) al vincular plano y medidores. **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
+| `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Salaverry:** escrito por el lector (B7) el 2026-11-30 y verificado contra `backend/tests/fixtures/recibos_referencia.json` (lectura manual): monto, categoría y `lleva_igv` de cada cargo, totales, subtotales y fechas exactos; el concepto es el texto original del recibo. `python -m scripts.leer_recibos` guarda primero un candidato en `data/crudo/lector_recibos/<sede>/` (no va al repositorio; incluye `llamadas.json` con tokens y costo) y solo con `--reemplazar` lo copia aquí |
+| `sede.json` | Datos de la sede que no salen de los archivos: `nombre` (el que ve el gerente). `cargar_demo` carga cada carpeta de `data/procesado/` que lo tenga |
+| `plano.json` | Formato `PlanData` (`services/plan/models.py`): `lectura` (lo que leyó la IA, formato `PlanReadout`: láminas con su código, título, si son el unifilar general y si son de otra obra; elementos con `codigo`, `nombre_plano`, `nombre`, `area`, `alias`, `tipo`, `padre`, `otros_padres`, **todas** sus `cifras` y `lamina`) y `elementos` (lo que calcula Python a partir de la lectura, §2.1). Lo escribe `python -m scripts.leer_plano`, que guarda primero un candidato en `data/crudo/lector_plano/<sede>/<origen>/` (no va al repositorio) y solo con `--reemplazar` lo copia aquí. Si no existe, la sede no tiene `equipos`. **Provisional en Salaverry:** escrito el 2026-11-30 con `--desde-referencia --reemplazar` desde `backend/tests/fixtures/plano_referencia.json` (lectura manual de IE-02, F3, revisada contra la lámina); la salida del lector con IA (B8b) se compara contra él y solo lo reemplaza si cumple su criterio |
+| `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. `leer_plano` lo genera junto con el candidato: una fila por medidor general unido a un elemento que tiene `area`. Solo se reemplaza con `--reemplazar-areas` (cambia nombres que ve el gerente). **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
+
+### 2.1 Del plano leído a los equipos (Python, `services/plan/`)
+
+La IA solo copia lo que ve (`PlanReadout`). **No elige ni suma:** si el plano da
+dos cifras para lo mismo, devuelve las dos. Cada cifra tiene `magnitud`
+(`capacidad_kva`, `capacidad_kvar`, `escalon_kvar`, `carga_instalada_kw`,
+`maxima_demanda_kw`, `potencia_kw`), `valor`, `cantidad` (solo en escalones:
+"5 × 25,8") y `donde` (texto libre, por ejemplo "título del banco"). Tensiones,
+corrientes y fusibles no se leen (no los usa ningún cálculo).
+
+**Validación de la lectura** (`validate_readout`; si falla, es un error en
+español): identificadores únicos (un identificador es el `codigo`, el
+`nombre_plano` o un alias, comparados sin mayúsculas, tildes ni signos), cada
+`padre` y `otros_padres` apunta a exactamente un elemento, el árbol no tiene
+ciclos, los valores son > 0, `cantidad` es un entero ≥ 1 y solo va en
+`escalon_kvar`, cada magnitud va en su tipo (`capacidad_kva`: transformador o
+tablero —el kVA de su transformador de alimentación—; `capacidad_kvar` y
+`escalon_kvar`: banco de condensadores) y las láminas citadas existen.
+
+**Cálculos** (cifras a 2 decimales):
+
+- **Código** (`id` de `/plano`): el `codigo` impreso; si no hay, `BC-<código del
+  padre>` en un banco de condensadores y el `nombre_plano` en los demás.
+- **Potencia de alimentador** de un elemento: su cifra `potencia_kw`; si no tiene
+  y tampoco tiene carga instalada ni máxima demanda, la suma de la potencia de
+  alimentador de sus hijos (los que la tengan); si no, ninguna.
+- `potencia_diseno_kw`: máxima demanda; si no hay, carga instalada; si no hay,
+  la potencia de alimentador. En transformadores y bancos, null.
+- `capacidad_kva` (solo transformadores): la menor de sus cifras.
+- `capacidad_kvar` (bancos, regla de §6): la suma de los escalones (cantidad ×
+  valor) y las cifras `capacidad_kvar`; se usa la menor.
+- **Certeza** `a_confirmar` (con su `motivo`) si: una magnitud tiene cifras
+  distintas (la suma de escalones cuenta como cifra de `capacidad_kvar`), la
+  carga instalada no es igual a la suma de la potencia de alimentador de sus
+  hijos, o la IA marcó el elemento como no legible. Si no, `confirmado`.
+
+**Unión con los medidores** (R3, CA3.2): se normalizan los textos (mayúsculas,
+sin tildes; las palabras son las secuencias de letras y números). Un medidor
+coincide con un elemento si uno de sus identificadores, sin espacios, es igual a
+varias palabras seguidas del nombre del medidor, juntas ("TF-UMAS 1" ↔
+"TF-UMAS1"). Para cada medidor gana el elemento con la coincidencia más larga; si
+hay empate entre dos elementos, no se une. Si a un elemento le tocan varios
+medidores, se usa el que no es duplicado (§4); si siguen siendo varios, ninguno.
+Los medidores y elementos sin unir se listan en el informe de `leer_plano`.
+
+**A la base** (`equipos`, al cargar la sede): un elemento por fila, salvo las
+celdas de media tensión (el árbol empieza en los transformadores; un padre que es
+celda queda null). El grupo electrógeno va como `equipo`. `padre_id` es el
+`padre` (los `otros_padres` solo quedan en `plano.json`). `fuente` = código de la
+lámina.
 
 **Producción:** las etapas pasan a una cola de trabajos (por ejemplo RQ o
 Celery) y los archivos a un almacenamiento de objetos. La interfaz de
@@ -79,14 +132,14 @@ Python que las usa, en inglés. Todas las tablas tienen `id` y `creado_en`.
 
 | Tabla | Columnas principales |
 | --- | --- |
-| `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN") |
+| `sedes` | `nombre`, `estado` (procesando/lista/error), `etapa`, `error`, `potencia_contratada_kw`, `moneda_base` ("PEN"), `carpeta` (nombre de su carpeta en `data/procesado/`, o null) |
 | `medidores` | `sede_id`, `nombre` (como en el CSV), `tablero` (columna Tablero del CSV), `unidad_original` (MW/kW), `duplicado_de` (id o null), `es_general` (bool), `padre_id` (el medidor general de su grupo; null si es general o duplicado), `grupo_completo` (bool; solo tiene sentido en el general) |
-| `equipos` | `sede_id`, `nombre`, `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano) |
+| `equipos` | `sede_id`, `codigo` (como aparece en el plano, por ejemplo un código de tablero; es el `id` de `/plano`), `nombre` (para mostrar), `tipo` (transformador/tablero/equipo/banco_condensadores), `padre_id`, `potencia_diseno_kw`, `capacidad_kva` (transformadores), `capacidad_kvar` (bancos de condensadores), `medidor_id` (o null), `certeza` (confirmado/a_confirmar), `fuente` (hoja del plano). Se llena desde `plano.json` con las reglas de §2.1; todas las cifras del plano quedan solo en `plano.json` |
 | `consumo_15min` | `sede_id`, `medidor_id`, `ts` (inicio del intervalo, hora de Lima), `kw`, `kvar`, `muestras` (minutos con dato) |
 | `energia_mensual` | `sede_id`, `medidor_id`, `mes` (AAAA-MM), `kwh`, `kvarh` (calculados de los contadores acumulados, sección 4) |
 | `recibos` | `sede_id`, `mes` (AAAA-MM), `proveedor`, `energia_mwh`, `precio_energia_usd_mwh`, `demanda_coincidente_kw`, `demanda_coincidente_ts` (fecha y hora que indica el recibo; es el fin del intervalo de 15 minutos), `demanda_max_punta_kw`, `demanda_max_fuera_punta_kw`, `potencia_contratada_punta_kw`, `potencia_contratada_fuera_punta_kw`, `total_usd` y `total_pen` ("Total a pagar", con IGV), `valido` (bool) |
 | `cargos_recibo` | `recibo_id`, `concepto` (texto original), `categoria` (energia/demanda/reactiva/otros), `cantidad`, `unidad`, `precio_unitario`, `monto` (sin IGV), `moneda` (USD/PEN), `lleva_igv` (bool: si al monto se le suma IGV; por ejemplo LER y FISE no lo llevan) |
-| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones), `titulo`, `explicacion`, `soles_mes` (vacío si el hallazgo no tiene monto propio), `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
+| `hallazgos` | `sede_id`, `detector`, `pantalla` (plata/fallas/acciones/tecnico; `tecnico` no sale en ninguna pantalla de la API, solo en `/evidencia/{id}`), `titulo`, `explicacion`, `soles_mes` (vacío si el hallazgo no tiene monto propio), `certeza` (confirmado/probable), `nota_certeza` (qué falta confirmar, si aplica), `evidencia` (JSON), `datos` (JSON con las cifras calculadas) |
 | `acciones` | `sede_id`, `hallazgo_id`, `que_hacer`, `quien`, `costo` (texto o "por cotizar"), `ahorro_soles_anio`, `urgencia` (ya/este_mes/planificar; obligatoria, la decide el detector en Python) |
 
 Índice obligatorio (único): `consumo_15min (sede_id, medidor_id, ts)`.
@@ -102,6 +155,14 @@ Fechas y horas:
 - `consumo_15min.ts` se guarda sin zona horaria y siempre en hora de Lima. Perú
   no cambia de hora en el año, así que no hay ambigüedad.
 - `creado_en` se guarda en UTC.
+
+**`sedes.carpeta` (seguridad).** La genera siempre el backend (`cargar_demo`
+usa el nombre de una carpeta que ya existe; `POST /sedes`, B15, la generará él
+mismo) y **nunca** se toma de un texto del usuario. Toda ruta de una sede se
+arma con `services/site_folder.py` (`site_folder`), que resuelve
+`DATA_DIR/procesado/<carpeta>` y falla con un error claro si la ruta queda
+fuera de `DATA_DIR/procesado/` (por ejemplo con `../`, una ruta absoluta o un
+nombre vacío).
 
 Quién llena cada campo de `acciones`:
 
@@ -186,6 +247,38 @@ Columnas usadas del CSV: `Fecha`, `Hora`, `Tablero`, `Punto de Medicion`,
 - **Validación del recibo (R4):** en USD, Σ cargos con IGV = `total_usd`; en
   S/, Σ cargos con IGV = `total_pen`; tolerancia USD 1 y S/ 1. Si no cuadra,
   `valido = false` ("a revisar").
+- **Revisión de la lectura (B7, tolerancia 0,01):** Σ montos en USD =
+  `subtotal_usd` (si el recibo lo trae); Σ cargos en USD con IGV = `total_usd`;
+  Σ cargos en S/ con IGV (según `lleva_igv`) = `total_pen`. Solo avisa (log e
+  informe del lector): no cambia `valido`. `subtotal_peajes_pen` no se revisa
+  con una fórmula porque `BillData` no guarda la sección de cada cargo.
+- **Cantidad × precio (B7, aviso):** en cada cargo con cantidad y precio
+  unitario, cantidad × precio debe dar el monto con tolerancia del 1 % del monto
+  (mínimo 0,01), porque el recibo imprime cantidades y precios redondeados. Si
+  la unidad de la columna del precio (`unidad_precio`, que la IA copia en
+  `BillReadout` y no se guarda) contiene "ctm" (céntimos), el precio se divide
+  entre 100 antes de comparar. Solo avisa; no cambia `valido`.
+- **IGV de cada cargo (B7): lo decide Python.** La IA no devuelve `lleva_igv`:
+  devuelve las secciones del recibo (subtotal, IGV y total impresos; IGV 0 o
+  null si la sección no tiene línea de IGV) y la sección de cada cargo. Python
+  fija `lleva_igv = (IGV impreso de su sección > 0)`. Si un cargo apunta a una
+  sección que no existe, la lectura es un error (no se adivina).
+- **Revisión por sección (B7, tolerancia 0,01):** los cargos de cada sección
+  suman su subtotal impreso (si lo trae).
+- **Un reintento (B7):** si la revisión por sección o la validación R4 (±1) no
+  cuadran (o Claude, sin salida estructurada, devuelve un JSON inválido, §7), Python le pide a la IA **ese** recibo una vez más, diciéndole qué no
+  cuadró (sección, suma y subtotal impreso, o la diferencia del total) y que
+  copie los números tal como aparecen, sin ajustarlos. Si el segundo intento
+  cuadra, se usa ese. Si vuelve a fallar, la lectura de ese recibo falla con un
+  mensaje en español y no se guarda (en el pipeline la sede queda "a revisar").
+  Esto reemplaza el "solo avisa" de la revisión por sección. Cada intento se
+  registra (tokens, costo y qué no cuadró). La revisión ±0,01 de los totales y
+  el aviso de cantidad × precio siguen siendo solo avisos.
+- **Ajustes de Python a la lectura (B7), antes de validar y guardar:** se quitan
+  los cargos con monto 0 (la IA copia todo; no cambian ninguna suma) y
+  `demanda_coincidente_ts` queda sin zona horaria, con la hora que imprime el
+  recibo. El formato guardado (`BillData`, `recibos.json`) no cambia: las
+  secciones solo existen en la respuesta de la IA.
 - **Por tipo de cobro (pantalla de plata), en soles con IGV:** electricidad
   (cargos `energia`), demanda (cargos `demanda`: Potencia HP, Peaje Principal y
   VAD), multas (cargos `reactiva`) y otros = total − las tres anteriores (así la
@@ -222,12 +315,18 @@ Interfaz común (`detectors/base.py`):
 ```python
 class Detector(Protocol):
     id: str                 # "banco_condensadores"
-    pantalla: str           # "plata" | "fallas" | "acciones"
+    pantalla: str           # "plata" | "fallas" | "acciones" | "tecnico"
     def run(self, ctx: SedeContext) -> list[HallazgoData]: ...
 ```
 
-`SedeContext` da acceso a consumo, medidores, equipos, recibos, horarios y
-valores de facturación. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
+`SedeContext` da acceso a consumo, medidores, recibos, horarios, valores de
+facturación y el plano (`plan`: el `PlanData` de `plano.json`, o `None` si la
+sede no tiene plano; los detectores que lo necesitan no se evalúan sin él) y el
+resumen de la ingesta (`ingestion_summary`: el contenido de `ingesta.json`, o
+`None`). La capacidad de un banco y sus cifras salen de `bank_capacity`
+(`services/plan/`, §2.1); qué bancos se evalúan lo decide `evaluate_banks`
+(`detectors/banco_condensadores.py`), que usan `banco_condensadores` y
+`calidad_datos`. `HallazgoData` trae `soles_mes`, `certeza`, `evidencia`
 y `datos` (cifras), pero **no** textos finales: esos los redacta el asesor.
 Si el hallazgo lleva acción, el detector también decide su `urgencia`; la regla
 de urgencia de cada detector se anota en su fila de la tabla al implementarlo.
@@ -240,15 +339,19 @@ Agregar uno nuevo = un archivo + una línea en el registro.
 | `precio_energia` | plata | Precio por MWh de cada mes; hallazgo si sube > 50 % frente al promedio de los 3 primeros meses. Monto = (precio del mes − ese promedio) × MWh del mes × tipo de cambio × 1,18. Con menos de 4 recibos no se evalúa. Un hallazgo; `soles_mes` = promedio de los meses afectados; certeza: confirmado. **Acción:** "Revisa con tu proveedor el precio de la energía de tu contrato"; quién: Gerencia / compras; costo: "Bajo (negociación)"; ahorro desconocido (vacío). **Urgencia:** `este_mes` | CA4.2, CA4.3 (jul 60 317 · ago 64 026 · set 76 981; promedio 67 108) |
 | `causa_horario_caro` | plata | Parte de cada tablero general en la demanda coincidente = kW del general en el intervalo que empieza 15 minutos antes de `demanda_coincidente_ts` ÷ `demanda_coincidente_kw` del recibo. Un hallazgo; `soles_mes` = promedio mensual de los cargos `demanda` × la parte del general con mayor parte; certeza: confirmado | TG-TR2: abr 46,7 · may 48,5 · jun 45,1 · jul 52,0 · ago 46,8 · set 44,3 % |
 | `factor_potencia` | plata | Factor de potencia por medidor en horario de tienda: FP = P ÷ √(P² + Q²), con P y Q promedio del período en ese horario; solo medidores no duplicados con P promedio ≥ 1 kW; hallazgo si < 0,90. Un hallazgo con la lista; `soles_mes` vacío (la multa ya la muestra `banco_condensadores`, B10; `datos` lo indica); certeza: confirmado | Chiller 1 0,73 · Chiller 2 0,76 · TF-BAHP 0,84 · TF-UMAS 1 0,44 · TF-UMAS 2 0,51 · TF-VM 0,14 · TG-TR2 0,82 · TD-FE 0,43 |
-| `banco_condensadores` | fallas | Para un tablero general con banco en el plano, con grupo "completo" (sección 4) y factor de potencia < 0,96: compensación = Σ kVAr de hijos − kVAr del general, en horario de tienda. Capacidad = suma de los escalones del plano (si no hay, la del título; si las cifras del plano no coinciden, se usa la menor y se anota en `nota_certeza`). Hallazgo si la mediana < 60 % de la capacidad y el recibo cobra reactiva. Si el grupo no es completo, no se evalúa (se anota en `calidad_datos`). Monto = multa mensual promedio con IGV | CA7.1 |
+| `banco_condensadores` | fallas | Sin plano no se evalúa. Por cada banco del plano: su `padre` es un elemento unido a un medidor general no duplicado; los hijos son los medidores con ese general como `padre_id`, no duplicados. Para un tablero general con banco en el plano, con grupo "completo" (sección 4) y factor de potencia < 0,96 (P ÷ √(P² + Q²) con P y Q promedio en horario de tienda, como `factor_potencia`): compensación = Σ kVAr de hijos − kVAr del general, en horario de tienda, solo en los intervalos con dato del general y de todos los hijos. Capacidad = suma de los escalones del plano (si no hay, la del título; si las cifras del plano no coinciden, se usa la menor y se anota en `nota_certeza`) con `bank_capacity`. Hallazgo si la mediana < 60 % de la capacidad y algún recibo cobra reactiva (cargos `reactiva` > 0). Si el grupo no es completo (o el banco no tiene capacidad o su padre no tiene medidor general), no se evalúa: va en `datos.no_evaluados` del hallazgo y en el log (lo reporta `calidad_datos`, B11). Monto = multa mensual promedio con IGV (cargos `reactiva` de todos los recibos ÷ cantidad de recibos). Si fallan varios bancos, un hallazgo por banco y la multa solo en el del general con más `kvarh` del período (como `reparto_por_area`); los demás, `soles_mes` y ahorro vacíos. Certeza: confirmado; `nota_certeza`: "Rendimiento medido; la causa la confirma mantenimiento." más las cifras distintas del plano si las hay. Evidencia `serie` por hora del horario de tienda (medianas): lo que piden los hijos, lo que compensa y la capacidad. **Acción:** "Pide a mantenimiento revisar este equipo: {nombre del banco}"; quién: Mantenimiento; costo: "Bajo (revisión)"; ahorro al año = `soles_mes` × 12. **Urgencia:** `ya` | CA7.1 (banco de TG-TR2: FP 0,82; mediana 59,5 kVAr en 8 687 intervalos frente a 129 kVAR = 5 × 25,8, la menor de 220,8 / 216 / 129; 46 %; multa abr 1 354,63 · may 1 431,53 · jun 1 525,85 · jul 1 307,96 · ago 945,84 · set 1 151,82; promedio 1 286,27; ahorro 15 435. El banco de TG-TR1 no se evalúa: grupo no completo) |
 | `equipo_apagado` | fallas | Medidores no duplicados con consumo típico (mediana de los promedios diarios en horario de tienda) > 20 kW; días con al menos 85 % de datos y promedio < 5 kW en ese horario. Un hallazgo por equipo; `soles_mes` vacío (el costo es menos frío, no plata); certeza: confirmado. **Acción:** "Pide a mantenimiento revisar por qué se apaga {medidor}" (el asesor lo pasa a lenguaje simple); quién: Mantenimiento; ahorro vacío. **Urgencia:** `este_mes` | CA7.2 (solo Chiller 2, 14 días) |
 | `noches_anomalas` | fallas | Promedio de cada noche (horario cerrado; la noche pertenece al día en que empieza), solo noches con al menos 85 % de intervalos con dato; anómala si > 2 × mediana de las noches. Ahorro al mes = promedio, en los últimos 3 meses, de la energía nocturna por encima del percentil 10 de las noches × precio del último mes × tipo de cambio × 1,18. `soles_mes` = ese ahorro; certeza: confirmado, con `nota_certeza` de que es el máximo posible (cada noche como las mejores, con el percentil 10 y la parte de noches buenas de los últimos 3 meses calculados de los datos). En `datos`, el porcentaje de noches de 10 kW o menos por mes. **Acción:** "Revisa qué queda prendido con la tienda cerrada"; quién: Mantenimiento; ahorro al año = `soles_mes` × 12. **Urgencia:** `ya` | CA7.3 (183 noches válidas, mediana 37,3 kW, percentil 10 7,3 kW, 28 anómalas, peor 18 de mayo 153,7 kW; ahorro jul 2 544 · ago 2 793 · set 1 909; promedio 2 415) |
 | `limite_contrato` | fallas | Meses con alguna demanda máxima del recibo ≥ 95 % de su propia potencia contratada: la de punta contra `potencia_contratada_punta_kw` y la de fuera de punta contra `potencia_contratada_fuera_punta_kw`; un solo hallazgo con la lista de meses; `soles_mes` vacío; certeza: confirmado. **Acción:** "Evalúa con tu proveedor si conviene ampliar la potencia contratada"; quién: Gerencia; ahorro vacío. **Urgencia:** `este_mes` | CA7.4 (676,52 kW en septiembre y 667,90 kW en junio son demandas máximas fuera de punta, frente a 686 kW contratados fuera de punta) |
 | `cobro_vad` | fallas | Por mes: kW cobrados en el VAD de horario caro > 105 % de la demanda máxima de punta del recibo. El cargo se reconoce por palabras del concepto, sin mayúsculas ni tildes: "vad" y ("hp" o "punta"), sin "fuera" ni "hfp"; precio por kW = precio unitario o, si no viene, monto ÷ cantidad. Monto del mes = (kW cobrados − demanda máxima de punta) × precio por kW × 1,18. `soles_mes` = promedio de los meses afectados; total cobrado de más en `datos`. Certeza: probable. **Acción:** "Pide a tu proveedor que revise el cobro de {meses}"; quién: Gerencia; ahorro vacío (es una devolución, no un ahorro anual). **Urgencia:** `este_mes` | CA7.5 (abril 647 vs 559,46 kW, +15,6 %, S/ 1 575,28; mayo 647 vs 589,44 kW, +9,8 %, S/ 1 054,13; total S/ 2 629,41) |
-| `equipos_en_paralelo` | acciones | Dos equipos del mismo tipo bajo el mismo tablero, encendidos a la vez (> 20 kW cada uno) en > 75 % de los intervalos del horario de tienda con dato de ambos, cada uno con promedio < 40 % de su potencia de diseño. Certeza: probable | CA8.3 (chillers juntos 82 % del horario; promedios de 89 y 77 kW frente a 275 kW de diseño) |
-| `plano_vs_real` | acciones | Potencia de diseño > 2 × máximo medido | Aire acondicionado 1 005 kW vs 394 kW |
-| `sin_medir` | acciones | 1 − medido/facturado > 10 % | 17–20 % |
-| `calidad_datos` | (solo técnico) | Resultados de la limpieza (sección 4) | CA5.1, CA5.2 |
+| `equipos_en_paralelo` | acciones | Sin plano no se evalúa. Pares de elementos del plano de tipo `equipo` con el mismo `padre`, ambos unidos a un medidor no duplicado y con `potencia_diseno_kw`. En los intervalos del horario de tienda con dato de los dos: encendidos a la vez (> 20 kW cada uno) en > 75 % de ellos y cada uno con promedio < 40 % de su potencia de diseño. Un hallazgo por par; `soles_mes` vacío; certeza: probable, `nota_certeza` "A verificar con mantenimiento: puede que en las horas de más demanda se necesiten los dos." Evidencia `serie` por hora del horario de tienda: promedio de cada equipo y su potencia de diseño. **Acción:** "Prueba usar solo uno de estos equipos cuando hay poca carga: {nombres}"; quién: Mantenimiento; costo: "Bajo (prueba)"; ahorro vacío. **Urgencia:** `este_mes` | CA8.3 (Chiller 1 y 2: juntos 82,3 % de 8 702 intervalos; promedios 89,2 y 77,4 kW frente a 275 kW de diseño, 32,5 % y 28,1 %) |
+| `plano_vs_real` | acciones | Sin plano no se evalúa. Elementos del plano unidos a un medidor no duplicado y con `potencia_diseno_kw`: hallazgo si diseño > 2 × máximo de 15 minutos medido. Un hallazgo con la lista (todos los comparados en `datos`); `soles_mes` vacío; certeza: probable si algún elemento listado está "a confirmar" en el plano (`nota_certeza` los nombra), si no confirmado. Evidencia `plano` en el orden del plano (`valor_medido` a 1 decimal, ,05 sube). **Acción:** "Usa lo que de verdad consumes, no el plano, al cambiar equipos o contratar potencia"; quién: Gerencia / mantenimiento; costo: "Sin costo (planificación)"; ahorro vacío. **Urgencia:** `planificar` | 10 elementos: TG-TR1 602,81/154,0 · TG-TR2 1 005,47/393,9 · TGE-TR1 237,39/74,0 · TF-BAHP 33,57/16,4 · TF-UMAS1 55,95/21,4 · TF-UMAS2 55,95/19,7 · SUBTD-TG-TR2 81,6/18,9 · TD-A4 86/37,5 · TD-A3 86/38,4 · TD-FE 104,75/29,6; probable |
+| `sin_medir` | acciones | Por mes: medido = Σ `kwh` de los generales no duplicados; facturado = MWh del recibo × 1000; los meses con algún `kwh` vacío se saltan. Hallazgo si 1 − Σ medido ÷ Σ facturado > 10 %. `soles_mes` = promedio mensual de "sin medir" de `reparto_por_area` (`split_month`); certeza: confirmado. Evidencia `barras` en kWh por mes (facturado y medido). **Acción:** "Pon sensores en los circuitos que hoy no se miden"; quién: Mantenimiento; costo vacío (por cotizar); ahorro vacío. **Urgencia:** `planificar` | CA5.3 (sin medir 17,56 % del período; por mes 16,46–18,79 %; S/ 23 665 al mes) |
+| `calidad_datos` | tecnico | Resultados de la limpieza (sección 4), sin acción ni monto, certeza confirmado; un hallazgo solo si hay algo que reportar: filas repetidas eliminadas y medidores duplicados (de `ingestion_summary`), suma de hijos ÷ general de cada grupo (intervalos con dato de todos: completo, suma de más > 105 % o incompleto), contadores no confiables (`kwh` o `kvarh` vacío), medidores con \|promedio\| < 0,1 kW, medidores sin unir al plano y bancos no evaluados (`evaluate_banks`). Evidencia `barras` en %: suma de hijos ÷ general por mes | CA5.1 (795 filas), CA5.2 (Red normal = Llave General TGE-TR1); TG-TR2 99,6 % · TG-TR1 108,3 % · TGE-TR1 20,7 %; TD-A3 `kvarh` abr–jun; Red de emergencia casi 0; BC-TG-TR1 no evaluado |
+
+Orden del registro: los detectores nuevos van al final para no cambiar los ids
+de los anteriores (Salaverry: hallazgos 1–9 de B9, B10 y B10b; 10
+`equipos_en_paralelo`, 11 `plano_vs_real`, 12 `sin_medir`, 13 `calidad_datos`).
 
 ## 7. Agentes de IA
 
@@ -276,6 +379,16 @@ predeterminado del proveedor.
   adjuntan al último mensaje del usuario.
 - **Salida estructurada.** Se envía el esquema JSON del modelo Pydantic al
   proveedor y la respuesta se valida con ese modelo. Si no cumple, error.
+  - **Claude con esquemas grandes.** La salida estructurada de Claude tiene
+    límites documentados por solicitud: hasta 24 campos opcionales y hasta 16
+    campos que aceptan más de un tipo (`anyOf`, por ejemplo número o null). Si
+    el esquema los supera, `ClaudeClient` no envía `output_config.format`: agrega
+    al `system` el esquema JSON y la instrucción de responder solo con ese JSON,
+    quita un bloque de código \`\`\`json si la respuesta lo trae y valida con el
+    mismo modelo Pydantic. Si no es válido, lanza `LLMInvalidOutputError` (con
+    qué campos fallaron, sin el contenido, y con los tokens de la llamada); el
+    lector de recibos lo trata como un intento que no cuadra y usa su único
+    reintento (§5). Gemini y los esquemas dentro de los límites no cambian.
 - **Herramientas.** El cliente no ejecuta herramientas: devuelve las llamadas y
   quien lo usa (el chat) envía los resultados en el siguiente mensaje. El turno
   del asistente guarda el contenido original del proveedor (por ejemplo, las
@@ -316,7 +429,7 @@ Para comparar proveedores con la misma pregunta:
 | Agente | Entrada | Salida (validada con Pydantic) |
 | --- | --- | --- |
 | Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza. Referencia para probarlo: `backend/tests/fixtures/plano_referencia.md` (lectura manual, F3) |
-| Lector de recibos | Texto del PDF (o imagen si no hay texto) | Recibo: mes, totales, energía, demandas, lista de cargos |
+| Lector de recibos | Texto del PDF e imagen de cada página (150 ppp) | `BillReadout`: los datos de `BillData` sin `lleva_igv`, más las secciones del recibo (nombre, moneda, subtotal, IGV y total impresos), la sección de cada cargo y la unidad de su precio (`unidad_precio`). Python lo convierte a `BillData` (§5); si las secciones o el total no cuadran, un reintento con lo que no cuadró (§5) |
 | Asesor | Hallazgos con sus cifras, glosario, reglas de lenguaje | Título, explicación y acción por hallazgo |
 | Revisor de claridad | Textos del asesor + reglas | OK o lista de problemas |
 | Chat | Pregunta + historial + herramientas | Respuesta + fuentes |
@@ -353,8 +466,21 @@ hasta 2 decimales.
 | `Hallazgo.soles_mes` | El hallazgo no tiene monto propio (por ejemplo `factor_potencia`, `equipo_apagado`, `limite_contrato`) | "Sin costo directo" |
 | `Accion.ahorro_soles_anio` | No se conoce el ahorro | "Ahorro por estimar" |
 | `Accion.costo` | Nadie lo estimó todavía | "Por cotizar" |
-| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3); con la sede "lista" siempre vienen | — |
-| `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa | Nada (se muestra el estado) |
+| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3) | — |
+| `Hallazgo.titulo`, `Hallazgo.explicacion` | El asesor (B14) aún no los redacta | Nada (la tarjeta muestra el monto y la certeza) |
+| `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa (o no tiene recibos) | Nada (se muestra el estado) |
+| `SedeDetalle.periodo` | La sede no tiene recibos todavía | Nada |
+
+**Mientras no exista el asesor (B14).** `cargar_demo` deja la sede "lista" sin
+textos: `titulo` y `explicacion` vienen `null`, y `que_hacer`, `quien` y `costo`
+traen lo que puso el detector (texto base o `null`). Con el asesor, una sede
+"lista" siempre trae `titulo`, `explicacion`, `que_hacer` y `quien`.
+
+**Errores de las rutas de una sede.** `404` si la sede no existe o el hallazgo
+no es de esa sede. `409` ("La sede todavía se está procesando.") en `/plata`,
+`/fallas`, `/acciones`, `/evidencia` y `/plano` si la sede no está "lista"
+(`/sedes/{id}` sí responde, para mostrar el avance). `POST /sedes` (B15) y
+`/chat` (B16) aún no existen.
 
 **Nombres de áreas.** Un área es un medidor general (`reparto_por_area`) o
 "Sin medir". En la API cada área tiene:
@@ -401,8 +527,8 @@ Comprueba que la API está levantada. Responde `200`:
     "nombre": "Oechsle Salaverry",
     "estado": "lista",
     "gasto_mensual_promedio": 143799,
-    "recuperable_anio": 28985,
-    "fallas": 4
+    "recuperable_anio": 44420,
+    "fallas": 5
   }
 ]
 ```
@@ -410,7 +536,7 @@ Comprueba que la API está levantada. Responde `200`:
 Ordenado por `recuperable_anio` descendente. `recuperable_anio` = suma de
 `ahorro_soles_anio` de las acciones de la sede (las de ahorro desconocido no
 suman). `fallas` = número de hallazgos de la pantalla "fallas". Valores reales
-de hoy (sin `banco_condensadores`, B10b).
+de Salaverry.
 
 ### `POST /sedes` (multipart/form-data)
 

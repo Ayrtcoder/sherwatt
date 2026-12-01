@@ -23,6 +23,7 @@ from app.services.billing import cost_by_type, round_soles, total_in_soles
 from app.services.billing.processed import load_bills
 from app.services.detectors import REGISTRY, HallazgoData, SedeContext
 from app.services.ingestion.processed import load_processed
+from app.services.plan.processed import load_plan
 
 EXAMPLES_DIR = BACKEND_DIR.parent / "specs" / "ejemplos_api"
 PROCESSED_DIR = BACKEND_DIR.parent / "data" / "procesado" / "salaverry"
@@ -78,13 +79,16 @@ def test_extra_field_is_rejected() -> None:
 @pytest.fixture(scope="module")
 def salaverry() -> SedeContext:
     return SedeContext.from_processed(
-        load_processed(PROCESSED_DIR), load_bills(PROCESSED_DIR), exchange_rate=3.45
+        load_processed(PROCESSED_DIR),
+        load_bills(PROCESSED_DIR),
+        exchange_rate=3.45,
+        plan=load_plan(PROCESSED_DIR),
     )
 
 
 @pytest.fixture(scope="module")
 def findings(salaverry: SedeContext) -> dict[int, HallazgoData]:
-    """Hallazgos con los ids del README: 1 a 8 en el orden del registro."""
+    """Hallazgos con los ids del README: 1 a 13 en el orden del registro."""
     found = [f for detector in REGISTRY for f in detector.run(salaverry)]
     return dict(enumerate(found, start=1))
 
@@ -181,14 +185,18 @@ def test_evidence_comes_from_detectors(findings: dict[int, HallazgoData]) -> Non
                 assert ex_point["y"] == pytest.approx(point["y"], abs=0.005)
 
 
+def test_plan_evidence_comes_from_plano_vs_real(findings: dict[int, HallazgoData]) -> None:
+    """evidencia_plano.json es /evidencia/11 (plano_vs_real, B11) tal cual."""
+    assert findings[11].detector == "plano_vs_real"
+    assert load("evidencia_plano.json") == findings[11].evidencia
+
+
 def test_plan_evidence_measured_values(salaverry: SedeContext) -> None:
     measured = {e["elemento"]: e["valor_medido"] for e in load("evidencia_plano.json")["elementos"]}
-    assert measured == {
-        "Aire acondicionado (TG-TR2)": 393.9,
-        "Chiller 1": 191.5,
-        "Chiller 2": 193.9,
-    }
-    assert salaverry.kw_wide["Chiller 1"].max() == pytest.approx(191.491)
+    assert measured["Tablero general del aire acondicionado"] == 393.9
+    assert salaverry.kw_wide["TG-TR2 (TF-AA)"].max() == pytest.approx(393.887)
+    assert measured["Fuerza de emergencia"] == 29.6
+    assert len(measured) == 10
 
 
 # --- Nombres de áreas -------------------------------------------------------------------

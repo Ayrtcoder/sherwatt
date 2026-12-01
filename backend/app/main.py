@@ -22,6 +22,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    # Las rutas usan la misma configuración con la que se creó la app.
+    app.dependency_overrides[get_settings] = lambda: settings
     register_error_handlers(app)
     app.include_router(api_router, prefix=API_PREFIX)
     return app

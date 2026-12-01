@@ -42,32 +42,58 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   caro, validación de suma de cargos. *R4, CA6.2. D§5.*
 - [x] **B6. Cliente de IA.** `agents/llm.py` con `GeminiClient` y `ClaudeClient`,
   salida estructurada con Pydantic y registro de tokens. *NF4, NF7. D§7.*
-- [ ] **B7. Lector de recibos.** Prompt + agente + validación; guarda
+- [x] **B7. Lector de recibos.** Prompt + agente + validación; guarda
   `recibos.json`. Probar con los 6 recibos. Hasta que exista, hay un
   `data/procesado/salaverry/recibos.json` provisional creado desde
   `tests/fixtures/recibos_referencia.json`: la salida del lector se compara
   contra él y luego lo reemplaza. *R4, CA4.1, CA4.2. D§2, D§7.*
+  Hecho: `python -m scripts.leer_recibos` con `gemini-3.5-flash-lite` (6 recibos,
+  1 reintento, USD 0,064); 0 diferencias que bloquean; cifras de detectores y
+  `ejemplos_api` iguales antes y después de reemplazar.
+- [ ] **precio_energia:** revisar el cálculo del precio de energía de julio a
+  septiembre (pendiente aparte).
 - [ ] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
+  B8a (respaldo): `services/plan/` (reglas y unión con medidores, D§2.1) y
+  `python -m scripts.leer_plano --desde-referencia`, que arma `plano.json` desde
+  `tests/fixtures/plano_referencia.json`; `cargar_demo` lo carga en `equipos` y
+  `/plano` responde. Funciona con el respaldo hasta que la lectura con IA (B8b)
+  cumpla su criterio.
 - [x] **B9. Detectores de plata.** `reparto_por_area`, `precio_energia`,
   `causa_horario_caro`, `factor_potencia` + registro. Al guardar un hallazgo,
   rechazar en código la evidencia vacía (`{}`): la base solo rechaza que falte
   (regla 4 de AGENTS.md). *R6, CA4.3, CA6.1, NF9. D§6.*
 - [x] **B10. Detectores de fallas.** `equipo_apagado`, `noches_anomalas`,
   `limite_contrato`, `cobro_vad`. *R7, CA7.2–CA7.5. D§6.*
-- [ ] **B10b. Detector `banco_condensadores`** (después de B8: necesita la
+- [x] **B10b. Detector `banco_condensadores`** (después de B8: necesita la
   capacidad del banco que sale del plano). *R7, CA7.1. D§6.*
-- [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
+  Hecho con el plano provisional de B8a: banco de TG-TR2 compensa 59,5 de
+  129 kVAR (46 %), multa S/ 1 286 al mes, ahorro S/ 15 435 al año, urgencia
+  `ya`. Va al final del registro (hallazgo 9, acción 6); los 8 detectores
+  anteriores dan las mismas cifras.
+- [x] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
   `sin_medir`, `calidad_datos`. *R8, CA8.3. D§6.*
-- [ ] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
+  Hecho con el plano provisional de B8a, al final del registro (hallazgos 10–13,
+  acciones 7–9); los 9 detectores anteriores dan las mismas cifras. Chillers juntos
+  82,3 % del horario de tienda, 89,2 y 77,4 kW frente a 275 (`este_mes`); 10
+  elementos del plano con diseño > 2 × lo medido (`planificar`); 17,56 % sin medir,
+  S/ 23 665 al mes (`planificar`; CA5.3 corregido a 81–84 %); `calidad_datos` en la
+  pantalla nueva `tecnico` (D§3), sin acción.
+- [x] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga
   Salaverry desde `data/procesado/salaverry/` sin llamar a la IA (usa los JSON
   guardados) y corre los detectores. *NF5, NF8.*
-- [ ] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
+  Hecho: carga cada carpeta de `data/procesado/` con `sede.json`; si la base ya
+  tiene sedes se detiene, salvo con `--reiniciar`. Agrega `sedes.carpeta` (con
+  `site_folder`) y `equipos.codigo` (D§3).
+- [x] **B13. Endpoints de lectura.** `GET /sedes`, `/sedes/{id}`, `/plata`,
   `/fallas`, `/acciones`, `/evidencia/{id}`, `/plano`, exactamente como D§8.
   `/acciones` se ordena por urgencia (ya → este mes → planificar) y, dentro de
   cada urgencia, por `ahorro_soles_anio` de mayor a menor, con las de ahorro
   desconocido al final. *R1, R6, R7, R8, CA8.1. D§8.*
+  Hecho: `tests/test_api_sedes.py` compara con `specs/ejemplos_api/` (salvo
+  textos de la IA). Hasta B14, `titulo` y `explicacion` vienen null (D§8);
+  `/plano` vacío hasta B8.
 
 ### Martes (hasta el corte)
 
@@ -81,6 +107,22 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   CA9.2.*
 - [ ] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
   (`LLM_PROVIDER`). Revisar costos (NF4) y tiempos (NF3).
+  Lector de recibos (B7), comparación del 2026-11-30 con los 6 recibos
+  (`python -m scripts.leer_recibos`). Por ahora queda `gemini-3.5-flash-lite`
+  por defecto y Claude como respaldo; la decisión final es de esta tarea.
+
+  | | `gemini-3.5-flash-lite` | `claude-sonnet-5-5` |
+  | --- | --- | --- |
+  | Criterio B7 (diferencias que bloquean) | cumple (0) | cumple (0) |
+  | Reintentos | 1 de 6 recibos | 0 |
+  | Llamadas | 7 | 6 |
+  | Tokens de entrada / salida | 33 666 / 21 545 | 66 680 / 20 261 |
+  | Costo total | USD 0,064 | USD 0,336 |
+  | Tiempo total | 55 s | 106 s |
+
+  Las dos lecturas coinciden en montos, categoría, IGV, totales y fechas.
+  Claude sigue mejor el prompt en cantidad y precio de cargos sin esas columnas.
+  Con esquemas grandes, Claude responde con JSON en las instrucciones (D§7).
 - [ ] **B18 (si sobra tiempo). Plano en DWG.** Convertir a DXF y extraer textos.
   *CA3.3.*
 

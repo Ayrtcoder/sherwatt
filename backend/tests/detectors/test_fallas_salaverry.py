@@ -13,7 +13,13 @@ from app.services.detectors.noches_anomalas import NochesAnomalas
 
 def test_fault_detectors_are_registered() -> None:
     fault_ids = [d.id for d in REGISTRY if d.pantalla == Screen.FAULTS]
-    assert fault_ids == ["equipo_apagado", "noches_anomalas", "limite_contrato", "cobro_vad"]
+    assert fault_ids == [
+        "equipo_apagado",
+        "noches_anomalas",
+        "limite_contrato",
+        "cobro_vad",
+        "banco_condensadores",
+    ]
 
 
 # --- equipo_apagado (CA7.2) -----------------------------------------------------------

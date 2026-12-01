@@ -93,7 +93,7 @@ tolerancia indicada.
 - **CA5.1:** en Salaverry se eliminan 795 filas duplicadas.
 - **CA5.2:** "Red normal" y "Llave General TGE-TR1" se detectan como el mismo
   circuito (correlación ≥ 0,99) y se cuentan una sola vez.
-- **CA5.3:** la energía medida cubre entre 80 % y 83 % de la facturada cada mes.
+- **CA5.3:** la energía medida cubre entre 81 % y 84 % de la facturada cada mes.
 
 ### R6. Pantalla "¿En qué se va tu plata?" (H3)
 

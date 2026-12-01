@@ -20,6 +20,16 @@
     "evidencia_url": "/api/v1/sedes/1/evidencia/8"
   },
   {
+    "id": 9,
+    "detector": "banco_condensadores",
+    "titulo": "El equipo que evita la multa trabaja a menos de la mitad",
+    "explicacion": "Tu plano muestra un equipo para evitar la multa por desperdicio de electricidad en el aire acondicionado, pero solo rinde unos 59 de 129. Por eso pagas la multa todos los meses.",
+    "soles_mes": 1286,
+    "certeza": "confirmado",
+    "nota_certeza": "Rendimiento medido; la causa la confirma mantenimiento. El plano da cifras distintas para el tamaño del equipo (220,8, 216 y 129); usamos la menor, 129.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/9"
+  },
+  {
     "id": 5,
     "detector": "equipo_apagado",
     "titulo": "Un equipo de frío estuvo apagado 14 días en horario de tienda",

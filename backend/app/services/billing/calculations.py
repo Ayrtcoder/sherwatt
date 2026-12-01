@@ -13,6 +13,12 @@ from app.services.billing.models import BillData, ChargeData
 # R4: tolerancia para que la suma de cargos coincida con el total del recibo.
 TOLERANCE_USD = 1.0
 TOLERANCE_PEN = 1.0
+# Revisión de la lectura del recibo (B7): las sumas impresas cuadran al céntimo.
+READING_TOLERANCE = 0.01
+# Cantidad × precio unitario frente al monto: el recibo imprime cantidades y
+# precios redondeados, así que se acepta hasta 1 % del monto (mínimo 0,01).
+PRODUCT_RELATIVE_TOLERANCE = 0.01
+CENTS_PER_SOL = 100  # precios impresos en céntimos ("ctm")
 
 
 @dataclass(frozen=True)
@@ -99,6 +105,74 @@ def validate_bill(bill: BillData) -> BillValidation:
         diff_usd=diff_usd,
         diff_pen=diff_pen,
     )
+
+
+@dataclass(frozen=True)
+class ReadingIssue:
+    """Una suma del recibo leído que no cuadra al céntimo."""
+
+    check: str  # "subtotal_usd" | "total_usd" | "total_pen"
+    computed: float
+    printed: float
+    diff: float  # calculado − impreso
+
+
+def check_bill_reading(bill: BillData) -> list[ReadingIssue]:
+    """Revisión de la lectura (D§5, ± 0,01). Solo avisa; no cambia `valido`.
+
+    Σ montos en USD = subtotal_usd (si viene); Σ cargos en USD con IGV = total_usd;
+    Σ cargos en S/ con IGV (según lleva_igv) = total_pen.
+    """
+    usd = [c for c in bill.cargos if c.moneda == Currency.USD]
+    pen = [c for c in bill.cargos if c.moneda == Currency.PEN]
+    checks: list[tuple[str, float, float | None]] = [
+        ("subtotal_usd", sum(c.monto for c in usd), bill.subtotal_usd),
+        ("total_usd", sum(charge_with_igv(c) for c in usd), bill.total_usd),
+        ("total_pen", sum(charge_with_igv(c) for c in pen), bill.total_pen),
+    ]
+    issues: list[ReadingIssue] = []
+    for name, computed, printed in checks:
+        if printed is None:
+            continue
+        diff = computed - printed
+        # Pequeño margen para el error de coma flotante en el límite exacto de 0,01.
+        if abs(diff) > READING_TOLERANCE + 1e-9:
+            issues.append(ReadingIssue(name, computed, printed, diff))
+    return issues
+
+
+@dataclass(frozen=True)
+class ChargeProductIssue:
+    """Un cargo cuya cantidad × precio unitario no da su monto."""
+
+    concepto: str
+    product: float  # cantidad × precio unitario
+    monto: float
+
+
+def check_charge_products(
+    bill: BillData, price_units: list[str | None] | None = None
+) -> list[ChargeProductIssue]:
+    """Aviso (D§5): cantidad × precio unitario ≠ monto, con tolerancia del 1 %
+    del monto (mínimo 0,01). Solo cargos con los tres datos. No cambia `valido`.
+
+    `price_units`: la unidad de la columna del precio de cada cargo, en el mismo
+    orden que `bill.cargos` (la lee la IA y no se guarda). Si contiene "ctm"
+    (céntimos), el precio se divide entre 100.
+    """
+    units = price_units if price_units is not None else [None] * len(bill.cargos)
+    issues: list[ChargeProductIssue] = []
+    for charge, price_unit in zip(bill.cargos, units, strict=True):
+        if charge.cantidad is None or charge.precio_unitario is None:
+            continue
+        price = charge.precio_unitario
+        if price_unit and "ctm" in price_unit.lower():
+            price /= CENTS_PER_SOL
+        product = charge.cantidad * price
+        tolerance = max(READING_TOLERANCE, PRODUCT_RELATIVE_TOLERANCE * abs(charge.monto))
+        if abs(product - charge.monto) > tolerance + 1e-9:
+            issues.append(ChargeProductIssue(charge.concepto, product, charge.monto))
+    return issues
 
 
 def cost_by_type(bill: BillData, exchange_rate: float) -> CostByType:
