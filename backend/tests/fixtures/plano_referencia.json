@@ -1,14 +1,14 @@
 {
   "nota": "Lectura manual del plano de Salaverry (F3) en el formato PlanReadout (D§2.1). Misma información que plano_referencia.md: elementos de la lámina IE-02 con todas sus cifras de potencia y capacidad. No incluye tensiones, corrientes ni fusibles (no los usa ningún cálculo), ni las reservas sin potencia. Los nombres simples (nombre, area) son de ejemplo.",
   "laminas": [
-    { "archivo": "Layout1", "codigo": "IE-01", "titulo": "Leyenda y cuadros de carga", "es_unifilar_general": false, "otra_obra": true,
+    { "archivo": "Diagrama unifilar-Layout1_BN.pdf", "codigo": "IE-01", "titulo": "Leyenda y cuadros de carga", "es_unifilar_general": false, "otra_obra": true,
       "nota": "Los cuadros de carga dicen \"Tienda San Borja, junio 2012\"" },
-    { "archivo": "Layout5", "codigo": "IE-02", "titulo": "Diagrama unifilar del sistema eléctrico en media tensión 22,9 kV", "es_unifilar_general": true, "otra_obra": false },
-    { "archivo": "Layout2", "codigo": "IE-03", "titulo": "Diagrama unifilar de alumbrado, pisos 1 a 3", "es_unifilar_general": false, "otra_obra": false },
-    { "archivo": "Layout6", "codigo": "IE-04", "titulo": "Diagrama unifilar de alumbrado del piso 4 y de emergencia", "es_unifilar_general": false, "otra_obra": false },
-    { "archivo": "Layout3", "codigo": "IE-05", "titulo": "Diagrama unifilar de tomacorrientes", "es_unifilar_general": false, "otra_obra": false },
-    { "archivo": "Layout7", "codigo": "IE-06", "titulo": "Diagrama unifilar de fuerza", "es_unifilar_general": false, "otra_obra": false },
-    { "archivo": "Layout4", "codigo": "IE-07", "titulo": "Diagrama unifilar de sistema estabilizado", "es_unifilar_general": false, "otra_obra": false }
+    { "archivo": "Diagrama unifilar-Layout5_BN.pdf", "codigo": "IE-02", "titulo": "Diagrama unifilar del sistema eléctrico en media tensión 22,9 kV", "es_unifilar_general": true, "otra_obra": false },
+    { "archivo": "Diagrama unifilar-Layout2_BN.pdf", "codigo": "IE-03", "titulo": "Diagrama unifilar de alumbrado, pisos 1 a 3", "es_unifilar_general": false, "otra_obra": false },
+    { "archivo": "Diagrama unifilar-Layout6_BN.pdf", "codigo": "IE-04", "titulo": "Diagrama unifilar de alumbrado del piso 4 y de emergencia", "es_unifilar_general": false, "otra_obra": false },
+    { "archivo": "Diagrama unifilar-Layout3_BN.pdf", "codigo": "IE-05", "titulo": "Diagrama unifilar de tomacorrientes", "es_unifilar_general": false, "otra_obra": false },
+    { "archivo": "Diagrama unifilar-Layout7_BN.pdf", "codigo": "IE-06", "titulo": "Diagrama unifilar de fuerza", "es_unifilar_general": false, "otra_obra": false },
+    { "archivo": "Diagrama unifilar-Layout4_BN.pdf", "codigo": "IE-07", "titulo": "Diagrama unifilar de sistema estabilizado", "es_unifilar_general": false, "otra_obra": false }
   ],
   "elementos": [
     { "codigo": null, "nombre_plano": "Celda de llegada N.º 1", "nombre": "Llegada de la red eléctrica", "tipo": "celda",
@@ -121,7 +121,7 @@
       "cifras": [ { "magnitud": "potencia_kw", "valor": 2.38, "donde": "alimentador N.º 8" } ] },
     { "codigo": null, "nombre_plano": "Cargador batería GE", "nombre": "Cargador de baterías del grupo electrógeno", "tipo": "equipo",
       "padre": "TG-TR1", "lamina": "IE-02", "nota": "Alimentador N.º 11, sin potencia" },
-    { "codigo": null, "nombre_plano": "Resistencia calefacción G.E.", "nombre": "Calefacción del grupo electrógeno", "tipo": "equipo",
+    { "codigo": null, "nombre_plano": "RESISTENCIA CALEFAC. G.E.", "nombre": "Calefacción del grupo electrógeno", "tipo": "equipo",
       "padre": "TG-TR1", "lamina": "IE-02", "nota": "Alimentador N.º 12, sin potencia" },
 
     { "codigo": "TDE-A1", "nombre_plano": "TDE-A1", "nombre": "Alumbrado de emergencia del primer piso", "tipo": "tablero",
@@ -154,11 +154,13 @@
     { "codigo": "TD-FE", "nombre_plano": "TD-FE", "nombre": "Fuerza de emergencia", "tipo": "tablero",
       "alias": ["10E"], "padre": "TGE-TR1", "lamina": "IE-02",
       "cifras": [ { "magnitud": "potencia_kw", "valor": 104.75, "donde": "alimentador 10E" } ] },
-    { "codigo": "14E", "nombre_plano": "Alumbrado sala técnica", "nombre": "Luces de la sala técnica", "tipo": "equipo",
-      "padre": "TGE-TR1", "lamina": "IE-02",
+    { "codigo": null, "nombre_plano": "Interruptor potencia", "nombre": "Interruptor de potencia", "tipo": "equipo",
+      "alias": ["13E"], "padre": "TGE-TR1", "lamina": "IE-02", "nota": "Alimentador 13E, sin potencia" },
+    { "codigo": null, "nombre_plano": "Alumbrado sala técnica", "nombre": "Luces de la sala técnica", "tipo": "equipo",
+      "alias": ["14E"], "padre": "TGE-TR1", "lamina": "IE-02",
       "cifras": [ { "magnitud": "potencia_kw", "valor": 1.6, "donde": "alimentador 14E" } ] },
-    { "codigo": "15E", "nombre_plano": "Tomacorrientes sala técnica", "nombre": "Enchufes de la sala técnica", "tipo": "equipo",
-      "padre": "TGE-TR1", "lamina": "IE-02",
+    { "codigo": null, "nombre_plano": "Tomacorrientes sala técnica", "nombre": "Enchufes de la sala técnica", "tipo": "equipo",
+      "alias": ["15E"], "padre": "TGE-TR1", "lamina": "IE-02",
       "cifras": [ { "magnitud": "potencia_kw", "valor": 1.6, "donde": "alimentador 15E" } ] }
   ]
 }

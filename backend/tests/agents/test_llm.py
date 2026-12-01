@@ -264,6 +264,29 @@ def test_gemini_images_go_in_last_user_message() -> None:
     assert jpeg["mime_type"] == "image/jpeg"
 
 
+def test_gemini_detailed_images_use_ultra_high_resolution() -> None:
+    client, endpoint = gemini(gemini_reply("ok"), gemini_reply("ok"))
+    client.complete("", ask("Mira el plano"), images=[PNG, JPEG], detailed_images=True)
+    _, png, jpeg = endpoint.requests[0]["input"][0]["content"]
+    assert png["resolution"] == jpeg["resolution"] == "ultra_high"
+    client.complete("", ask("Mira el plano"), images=[PNG])
+    assert "resolution" not in endpoint.requests[1]["input"][0]["content"][1]
+
+
+def test_claude_detailed_images_change_nothing() -> None:
+    client, endpoint = claude(claude_reply("ok"), claude_reply("ok"))
+    client.complete("", ask("Mira"), images=[PNG], detailed_images=True)
+    client.complete("", ask("Mira"), images=[PNG])
+    assert endpoint.requests[0] == endpoint.requests[1]
+
+
+def test_timeout_and_output_length_can_be_raised_per_agent() -> None:
+    client = get_llm_client(settings(), timeout_s=600, max_output_tokens=32_000)
+    assert (client.timeout_s, client.max_output_tokens) == (600, 32_000)
+    client = get_llm_client(settings(llm_timeout_s=30))
+    assert (client.timeout_s, client.max_output_tokens) == (30, llm.DEFAULT_MAX_OUTPUT_TOKENS)
+
+
 def test_gemini_tool_round_trip_reuses_raw_steps() -> None:
     call = {"id": "call_1", "name": "gasto_por_mes", "arguments": {"mes": "2026-08"}}
     client, endpoint = gemini(gemini_reply(calls=[call]), gemini_reply("Gastaste S/ 140 000."))

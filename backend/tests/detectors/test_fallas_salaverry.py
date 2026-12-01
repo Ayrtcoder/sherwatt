@@ -193,6 +193,7 @@ def test_other_months_are_under_5_percent(vad: dict) -> None:
 
 def test_network_charge_action(vad: dict) -> None:
     action = vad["accion"]
+    assert action["costo"] == "Sin costo (reclamo)"
     assert action["que_hacer"] == "Pide a tu proveedor que revise el cobro de abril y mayo"
     assert action["quien"] == "Gerencia"
     assert action["urgencia"] == Urgency.THIS_MONTH

@@ -7,7 +7,7 @@ from typing import Any
 from app.services.areas import AREAS_FILE, AreaName
 from app.services.plan.linking import MeterRef, link_meters
 from app.services.plan.models import PlanData, PlanReadout
-from app.services.plan.rules import compute_elements
+from app.services.plan.rules import compute_elements, merge_equal_steps
 
 PLAN_FILE = "plano.json"
 
@@ -17,6 +17,7 @@ def build_plan(readout: PlanReadout, meters: list[MeterRef]) -> PlanData:
 
     Lanza PlanReadoutError si la lectura no es coherente.
     """
+    readout = merge_equal_steps(readout)
     elements = compute_elements(readout)
     linking = link_meters(readout, meters)
     for position, meter in linking.meter_by_element.items():

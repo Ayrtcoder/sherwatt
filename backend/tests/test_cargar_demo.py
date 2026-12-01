@@ -85,8 +85,10 @@ def test_findings_in_registry_order(loaded: tuple[Settings, Engine]) -> None:
         findings = session.exec(select(Finding).order_by(Finding.id)).all()
         assert [f.id for f in findings] == list(range(1, 14))
         assert [f.detector for f in findings] == [d.id for d in REGISTRY]
-        # Sin asesor (B14) todavía no hay textos.
-        assert all(f.titulo is None and f.explicacion is None for f in findings)
+        if (REAL_DATA_DIR / "procesado" / SALAVERRY / "textos.json").exists():
+            assert all(f.titulo and f.explicacion for f in findings)
+        else:
+            assert all(f.titulo is None and f.explicacion is None for f in findings)
         actions = session.exec(select(Action).order_by(Action.id)).all()
         assert [a.hallazgo_id for a in actions] == [2, 5, 6, 7, 8, 9, 10, 11, 12]
 

@@ -1,8 +1,4 @@
-"""B13: los endpoints de lectura responden como specs/ejemplos_api/ con los datos reales.
-
-Los campos que escribe la IA (README de ejemplos_api, "Texto de ejemplo") no se
-comparan: hasta el asesor (B14) vienen null o con el texto base del detector.
-"""
+"""La API de lectura coincide con los ejemplos de Salaverry, incluidos sus textos aprobados."""
 
 import json
 from collections.abc import Iterator
@@ -34,17 +30,9 @@ DATA_DIR = BACKEND_DIR.parent / "data"
 EXAMPLES_DIR = BACKEND_DIR.parent / "specs" / "ejemplos_api"
 API = "/api/v1"
 
-# Campos que redacta la IA (texto de ejemplo en ejemplos_api).
-AI_FINDING_FIELDS = {"titulo", "explicacion"}
-AI_ACTION_FIELDS = {"que_hacer", "costo"}
-
 
 def example(name: str) -> Any:
     return json.loads((EXAMPLES_DIR / name).read_text(encoding="utf-8"))
-
-
-def without(item: dict[str, Any], fields: set[str]) -> dict[str, Any]:
-    return {k: v for k, v in item.items() if k not in fields}
 
 
 def make_client(engine: Engine, settings: Settings) -> TestClient:
@@ -90,28 +78,15 @@ def test_sede(api: TestClient) -> None:
 
 
 def test_plata(api: TestClient) -> None:
-    got = api.get(f"{API}/sedes/1/plata").json()
-    expected = example("plata.json")
-    assert without(got, {"hallazgos"}) == without(expected, {"hallazgos"})
-    assert [without(h, AI_FINDING_FIELDS) for h in got["hallazgos"]] == [
-        without(h, AI_FINDING_FIELDS) for h in expected["hallazgos"]
-    ]
+    assert api.get(f"{API}/sedes/1/plata").json() == example("plata.json")
 
 
-def test_fallas_same_order_and_numbers(api: TestClient) -> None:
-    got = api.get(f"{API}/sedes/1/fallas").json()
-    assert [without(h, AI_FINDING_FIELDS) for h in got] == [
-        without(h, AI_FINDING_FIELDS) for h in example("fallas.json")
-    ]
-    # Sin asesor (B14) los textos vienen null, como permite el contrato.
-    assert all(h["titulo"] is None and h["explicacion"] is None for h in got)
+def test_fallas(api: TestClient) -> None:
+    assert api.get(f"{API}/sedes/1/fallas").json() == example("fallas.json")
 
 
-def test_acciones_same_order_and_numbers(api: TestClient) -> None:
-    got = api.get(f"{API}/sedes/1/acciones").json()
-    assert [without(a, AI_ACTION_FIELDS) for a in got] == [
-        without(a, AI_ACTION_FIELDS) for a in example("acciones.json")
-    ]
+def test_acciones(api: TestClient) -> None:
+    assert api.get(f"{API}/sedes/1/acciones").json() == example("acciones.json")
 
 
 @pytest.mark.parametrize(

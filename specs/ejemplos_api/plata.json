@@ -81,8 +81,8 @@
     {
       "id": 2,
       "detector": "precio_energia",
-      "titulo": "Desde julio pagas casi el triple por cada unidad de electricidad",
-      "explicacion": "Entre abril y junio cada unidad de electricidad costaba unos 39 dólares. Desde julio cuesta entre 104 y 128. Solo por esa subida pagas unos S/ 67 108 más al mes.",
+      "titulo": "Pagas de más S/ 67 108 al mes porque subió el precio de tu electricidad",
+      "explicacion": "En julio, agosto y septiembre te cobraron más por cada unidad de electricidad que en el periodo base. Ese exceso suma S/ 67 108 al mes.",
       "soles_mes": 67108,
       "certeza": "confirmado",
       "nota_certeza": null,
@@ -91,8 +91,8 @@
     {
       "id": 3,
       "detector": "causa_horario_caro",
-      "titulo": "El aire acondicionado causa casi la mitad del cobro del horario caro",
-      "explicacion": "Entre 6 y 11 p.m. la electricidad que usas a la vez cuesta más. El aire acondicionado pone casi la mitad de ese uso, y eso equivale a unos S/ 23 955 al mes.",
+      "titulo": "Tu aire acondicionado te cuesta S/ 23 955 al mes entre 18:00 y 23:00",
+      "explicacion": "Tu aire acondicionado aporta 47 % de la electricidad que usa toda tu sede a la vez en el horario más caro.",
       "soles_mes": 23955,
       "certeza": "confirmado",
       "nota_certeza": null,
@@ -101,8 +101,8 @@
     {
       "id": 4,
       "detector": "factor_potencia",
-      "titulo": "Varios equipos desperdician electricidad",
-      "explicacion": "El aire acondicionado y algunos tableros aprovechan mal la electricidad que reciben. Ese desperdicio es lo que genera la multa del recibo.",
+      "titulo": "Tus equipos aprovechan mal la electricidad en horario de tienda",
+      "explicacion": "Durante el horario de tienda, 8 sensores midieron un bajo aprovechamiento de la electricidad. Eso puede terminar en una multa por equipos que desperdician electricidad.",
       "soles_mes": null,
       "certeza": "confirmado",
       "nota_certeza": null,

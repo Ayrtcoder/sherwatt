@@ -1,0 +1,13 @@
+{
+  "par": {"clave":"equipos_en_paralelo","titulo":"{equipo_1} y {equipo_2} trabajan juntos","explicacion":"Ambos siguen encendidos. Revisa si necesitas los dos.","que_hacer":"Revisa {tablero}. {equipo_2} sigue encendido."},
+  "asesor": [
+    {"clave": "multa", "titulo": "Pagas {monto_mensual} por desperdicio", "explicacion": "El recibo muestra {monto_mensual}.", "que_hacer": "Pide a mantenimiento revisar el equipo."},
+    {"clave": "cobro_vad", "titulo": "Revisa el horario más caro", "explicacion": "Probablemente concentras tu consumo entre {horario_punta}.", "que_hacer": null}
+  ],
+  "revisor": [
+    {"clave": "multa", "problemas": []},
+    {"clave": "cobro_vad", "problemas": []}
+  ],
+  "observacion": {"clave": "cobro_vad", "problemas": ["explicacion: indica que la causa está por verificar."]},
+  "correccion": {"clave": "cobro_vad", "titulo": "Revisa el horario más caro", "explicacion": "Probablemente usas más electricidad entre {horario_punta}.", "que_hacer": null}
+}

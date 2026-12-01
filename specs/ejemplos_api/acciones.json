@@ -2,7 +2,7 @@
   {
     "id": 3,
     "hallazgo_id": 6,
-    "que_hacer": "Revisa qué queda prendido con la tienda cerrada",
+    "que_hacer": "Revisa qué queda encendido cuando la tienda cierra.",
     "quien": "Mantenimiento",
     "costo": null,
     "ahorro_soles_anio": 28985,
@@ -11,7 +11,7 @@
   {
     "id": 6,
     "hallazgo_id": 9,
-    "que_hacer": "Pide a mantenimiento revisar el equipo que evita la multa del aire acondicionado",
+    "que_hacer": "Pide a mantenimiento que revise el equipo que evita la multa del aire acondicionado y el tablero general del aire acondicionado que lo alimenta.",
     "quien": "Mantenimiento",
     "costo": "Bajo (revisión)",
     "ahorro_soles_anio": 15435,
@@ -20,7 +20,7 @@
   {
     "id": 1,
     "hallazgo_id": 2,
-    "que_hacer": "Revisa con tu proveedor el precio de la electricidad de tu contrato",
+    "que_hacer": "Revisa con el proveedor el precio del contrato.",
     "quien": "Gerencia / compras",
     "costo": "Bajo (negociación)",
     "ahorro_soles_anio": null,
@@ -29,7 +29,7 @@
   {
     "id": 2,
     "hallazgo_id": 5,
-    "que_hacer": "Pide a mantenimiento revisar por qué se apaga el equipo de frío número 2",
+    "que_hacer": "Investiga con mantenimiento por qué se apaga el equipo de frío 2.",
     "quien": "Mantenimiento",
     "costo": null,
     "ahorro_soles_anio": null,
@@ -38,7 +38,7 @@
   {
     "id": 4,
     "hallazgo_id": 7,
-    "que_hacer": "Evalúa con tu proveedor si conviene subir el límite de tu contrato",
+    "que_hacer": "Consulta al proveedor si conviene ampliar el límite del contrato.",
     "quien": "Gerencia",
     "costo": null,
     "ahorro_soles_anio": null,
@@ -47,7 +47,7 @@
   {
     "id": 5,
     "hallazgo_id": 8,
-    "que_hacer": "Pide a tu proveedor que revise el cobro de abril y mayo",
+    "que_hacer": "Pide al proveedor revisar el cobro de abril y mayo.",
     "quien": "Gerencia",
     "costo": "Sin costo (reclamo)",
     "ahorro_soles_anio": null,
@@ -56,7 +56,7 @@
   {
     "id": 7,
     "hallazgo_id": 10,
-    "que_hacer": "Prueba usar solo un equipo de frío cuando hay poca carga: hoy los dos trabajan juntos y a menos de la mitad",
+    "que_hacer": "Prueba dejar un equipo de frío en servicio cuando baja la carga.",
     "quien": "Mantenimiento",
     "costo": "Bajo (prueba)",
     "ahorro_soles_anio": null,
@@ -65,7 +65,7 @@
   {
     "id": 8,
     "hallazgo_id": 11,
-    "que_hacer": "Usa lo que de verdad consumes, no el plano, al cambiar equipos o contratar potencia",
+    "que_hacer": "Usa la medición real al cambiar equipos o contratar electricidad.",
     "quien": "Gerencia / mantenimiento",
     "costo": "Sin costo (planificación)",
     "ahorro_soles_anio": null,
@@ -74,7 +74,7 @@
   {
     "id": 9,
     "hallazgo_id": 12,
-    "que_hacer": "Pon sensores en los circuitos que hoy no se miden",
+    "que_hacer": "Instala sensores donde falta medición.",
     "quien": "Mantenimiento",
     "costo": null,
     "ahorro_soles_anio": null,

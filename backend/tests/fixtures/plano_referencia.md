@@ -10,6 +10,9 @@ dos. La app no elige: aplica la regla de D§6 y deja el elemento "a confirmar".
 
 ## Láminas del plano
 
+Cada lámina es un PDF de una página, A1 (841 × 594 mm). "Layout1" es el archivo
+`Diagrama unifilar-Layout1_BN.pdf` (versión en blanco y negro), y así las demás.
+
 | Archivo | Lámina | Contenido |
 | --- | --- | --- |
 | Layout1 | IE-01 | Leyenda y cuadros de carga (copiados de "Tienda San Borja, junio 2012": no son de Salaverry) |
@@ -67,7 +70,7 @@ SUBTD TG-TR2 (TF-AA1)).
 | 8 | TD-TFIN | 2,38 kW |
 | 9, 10 | Reserva | — |
 | 11 | Cargador batería GE | — |
-| 12 | Resistencia calefacción G.E. | — |
+| 12 | RESISTENCIA CALEFAC. G.E. (así impreso) | — |
 
 ### Alimentadores de TGE-TR1 (emergencia)
 
@@ -83,8 +86,12 @@ SUBTD TG-TR2 (TF-AA1)).
 | 8E | TD-CR1 | 2,30 kW |
 | 9E | TD-CR2 | 2,30 kW |
 | 10E | TD-FE | 104,75 kW |
+| 13E | INTERRUPTOR POTENCIA | — |
 | 14E | Alumbrado sala técnica | 1,60 kW |
 | 15E | Tomacorrientes sala técnica | 1,60 kW |
+
+1E a 15E son números de alimentador, no códigos: en `plano_referencia.json` van
+como alias. 13E, 14E y 15E no tienen código propio.
 
 ## Contradicciones del plano
 

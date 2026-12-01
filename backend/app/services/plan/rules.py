@@ -74,6 +74,79 @@ def identifiers(element: PlanElementRead) -> list[str]:
     return result
 
 
+def name_unnamed_duplicates(readout: PlanReadout) -> PlanReadout:
+    """Elementos sin código con el mismo nombre y padres distintos pasan a llamarse
+    "<nombre> de <padre>" (D§2.1). Con código o con el mismo padre, no cambia nada."""
+    groups: dict[str, list[int]] = defaultdict(list)
+    for position, element in enumerate(readout.elementos):
+        groups[normalize(element.nombre_plano)].append(position)
+    elements = list(readout.elementos)
+    for key, positions in groups.items():
+        if len(positions) < 2:
+            continue
+        group = [readout.elementos[p] for p in positions]
+        parents = [normalize(e.padre) if e.padre else None for e in group]
+        if any(e.codigo for e in group) or None in parents or len(set(parents)) < len(parents):
+            continue
+        for position, element in zip(positions, group, strict=True):
+            elements[position] = element.model_copy(
+                update={
+                    "nombre_plano": f"{element.nombre_plano} de {element.padre}",
+                    "alias": [a for a in element.alias if normalize(a) != key],
+                }
+            )
+    return readout.model_copy(update={"elementos": elements})
+
+
+def drop_shared_aliases(readout: PlanReadout) -> PlanReadout:
+    """Descarta cada alias que aparece en dos o más elementos (como alias, código o
+    nombre de otro). Códigos y nombres no se tocan (D§2.1)."""
+    owners: dict[str, set[int]] = defaultdict(set)
+    for position, element in enumerate(readout.elementos):
+        for ident in identifiers(element):
+            owners[ident].add(position)
+    elements = []
+    for element in readout.elementos:
+        kept = [a for a in element.alias if len(owners.get(normalize(a), set())) < 2]
+        if kept != element.alias:
+            element = element.model_copy(update={"alias": kept})
+        elements.append(element)
+    return readout.model_copy(update={"elementos": elements})
+
+
+def prepare_readout(readout: PlanReadout) -> PlanReadout:
+    """Ajustes de Python a la lectura de la IA antes de validarla (D§2.1)."""
+    return merge_equal_steps(drop_shared_aliases(name_unnamed_duplicates(readout)))
+
+
+def merge_equal_steps(readout: PlanReadout) -> PlanReadout:
+    """Junta los escalones de un banco que tienen el mismo valor, sumando su cantidad
+    (D§2.1). Escalones de distinto valor no se juntan."""
+    elements = []
+    for element in readout.elementos:
+        position: dict[float, int] = {}  # valor del escalón → su lugar en `figures`
+        figures: list[PlanFigure] = []
+        for figure in element.cifras:
+            key = round(figure.valor, 2)
+            if figure.magnitud != Magnitude.STEP_KVAR or key not in position:
+                if figure.magnitud == Magnitude.STEP_KVAR:
+                    position[key] = len(figures)
+                figures.append(figure)
+                continue
+            first = figures[position[key]]
+            places = first.donde.split(" + ")
+            if figure.donde not in places:
+                places.append(figure.donde)
+            figures[position[key]] = first.model_copy(
+                update={
+                    "cantidad": (first.cantidad or 1) + (figure.cantidad or 1),
+                    "donde": " + ".join(places),
+                }
+            )
+        elements.append(element.model_copy(update={"cifras": figures}))
+    return readout.model_copy(update={"elementos": elements})
+
+
 def _fmt(value: float) -> str:
     return f"{value:g}"
 
@@ -118,7 +191,8 @@ def _figure_problems(element: PlanElementRead) -> list[str]:
 def validate_readout(readout: PlanReadout) -> list[str]:
     """Problemas de la lectura (vacía si es coherente), en frases cortas."""
     index, problems = _index(readout)
-    sheets = {normalize(s.codigo) for s in readout.laminas if s.codigo}
+    # Una lámina se cita por su código; si no tiene, por su archivo.
+    sheets = {normalize(s.codigo or s.archivo) for s in readout.laminas}
     parents: dict[int, int] = {}
     for position, element in enumerate(readout.elementos):
         for parent in [element.padre, *element.otros_padres]:

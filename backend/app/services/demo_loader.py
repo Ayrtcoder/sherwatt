@@ -26,6 +26,9 @@ from app.models import (
     SiteStatus,
 )
 from app.models.base import utc_now
+from app.services.agents.advisor import read_candidate
+from app.services.agents.advisor_context import VisibleNames
+from app.services.areas import load_areas
 from app.services.billing import validate_bill
 from app.services.billing.models import BillData
 from app.services.billing.processed import load_bills
@@ -190,16 +193,31 @@ def _save_equipment(
     return len(rows)
 
 
-def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: float) -> Site:
-    """Carga una sede procesada y corre los detectores. Queda "lista".
-
-    Los títulos y explicaciones quedan vacíos hasta que exista el asesor (B14).
-    """
-    source = site_folder(data_dir, carpeta)
-    info = SiteInfo.model_validate(json.loads((source / SITE_FILE).read_text(encoding="utf-8")))
+def load_context(source: Path, exchange_rate: float) -> tuple[ProcessedConsumption, SedeContext]:
+    """Lee los mismos datos para la demo y para la redacción de una sede."""
     processed = load_processed(source)
     bills = sorted(load_bills(source), key=lambda bill: bill.mes)
     plan = load_plan(source)
+    return processed, SedeContext.from_processed(
+        processed, bills, exchange_rate=exchange_rate, plan=plan
+    )
+
+
+def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: float) -> Site:
+    """Carga la sede con sus textos aprobados, si existen."""
+    source = site_folder(data_dir, carpeta)
+    info = SiteInfo.model_validate(json.loads((source / SITE_FILE).read_text(encoding="utf-8")))
+    processed, context = load_context(source, exchange_rate)
+    bills, plan = context.bills, context.plan
+    findings = run_all(context)
+    texts = None
+    if (source / "textos.json").exists():
+        names = VisibleNames.from_site(context.plan, load_areas(source))
+        _, texts = read_candidate(source / "textos.json", findings, names)
+    else:
+        logger.warning(
+            "Falta textos.json en %s. Se cargarán los textos base de los detectores.", carpeta
+        )
 
     site = Site(nombre=info.nombre, carpeta=carpeta)
     session.add(site)
@@ -212,9 +230,7 @@ def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: flo
     _save_bills(session, site.id, bills)
     equipment = _save_equipment(session, site.id, meter_ids, plan) if plan else 0
 
-    context = SedeContext.from_processed(processed, bills, exchange_rate=exchange_rate, plan=plan)
-    findings = run_all(context)
-    save_findings(session, site.id, findings)  # hace commit
+    save_findings(session, site.id, findings, texts)
 
     site.estado = SiteStatus.READY
     site.etapa = SiteStage.DONE

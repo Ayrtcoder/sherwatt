@@ -34,11 +34,30 @@ Se dispara al crear una sede (`POST /sedes`) y corre en segundo plano
 
 1. **Consumo** (`ingestion/`): descomprimir si es ZIP → leer CSV por partes →
    limpiar (sección 4) → guardar en `consumo_15min`.
-2. **Plano** (`agents/plan_reader.py`): PDF/imagen → páginas a imagen → el agente
-   devuelve un árbol (JSON validado con Pydantic) → guardar en `equipos` y en
-   `data/procesado/<sede>/plano.json` → vincular equipos con medidores. En
+2. **Plano** (`agents/plan_reader.py`): PDF → cada página es una lámina, en
+   imagen de 200 ppp (escala de grises) → dos llamadas a la IA → `PlanReadout`
+   (JSON validado con Pydantic) → Python valida, calcula y une con los medidores
+   (§2.1) → guardar en `data/procesado/<sede>/plano.json` y en `equipos`. En
    Salaverry, la salida se compara contra
-   `backend/tests/fixtures/plano_referencia.md` (lectura manual del plano, F3).
+   `backend/tests/fixtures/plano_referencia.json` (lectura manual del plano, F3).
+   - **Paso 1, clasificar las láminas** (1 llamada): la vista general de cada
+     lámina (lado largo de 1 568 px) y su texto del PDF. La IA devuelve, por
+     lámina, código, título, si es el diagrama unifilar general y si el plano
+     dice que es de otra obra. Solo se leen las láminas de unifilar general que
+     no son de otra obra; si no hay ninguna, error en español.
+   - **Paso 2, leer el diagrama** (1 llamada con esas láminas): por cada una,
+     su vista general y **recortes de 1 280 × 1 280 px con 15 % de solape**
+     (paso de 1 088 px; el último recorte de cada fila y columna se alinea con el
+     borde). Así un texto de 10 px se lee sin que el proveedor reduzca la imagen
+     (Claude: ≤ 2 576 px y ≤ 3,75 MP; Gemini: resolución `ultra_high`, §7). Los
+     recortes casi en blanco (menos de 0,2 % de píxeles oscuros) no se envían.
+     El texto indica el orden de las imágenes y la posición de cada recorte, y
+     trae el texto del PDF que cae en cada recorte (exacto, pero incompleto: las
+     tablas suelen estar dibujadas).
+   - **Validación y reintento:** en cada paso, si el JSON no cumple el esquema o
+     la lectura no pasa `validate_readout` (§2.1; en el paso 1, cada lámina
+     aparece una vez), un reintento que le dice a la IA qué no cuadró, igual que
+     el lector de recibos (§5). Si vuelve a fallar, error en español.
 3. **Recibos** (`agents/bill_reader.py`): PDF → texto de cada página y su
    imagen (150 ppp; el texto solo mezcla columnas, la imagen muestra qué número
    va con cada etiqueta) → el agente devuelve los cargos (JSON validado) →
@@ -68,7 +87,7 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
 | `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Salaverry:** escrito por el lector (B7) el 2026-11-30 y verificado contra `backend/tests/fixtures/recibos_referencia.json` (lectura manual): monto, categoría y `lleva_igv` de cada cargo, totales, subtotales y fechas exactos; el concepto es el texto original del recibo. `python -m scripts.leer_recibos` guarda primero un candidato en `data/crudo/lector_recibos/<sede>/` (no va al repositorio; incluye `llamadas.json` con tokens y costo) y solo con `--reemplazar` lo copia aquí |
 | `sede.json` | Datos de la sede que no salen de los archivos: `nombre` (el que ve el gerente). `cargar_demo` carga cada carpeta de `data/procesado/` que lo tenga |
-| `plano.json` | Formato `PlanData` (`services/plan/models.py`): `lectura` (lo que leyó la IA, formato `PlanReadout`: láminas con su código, título, si son el unifilar general y si son de otra obra; elementos con `codigo`, `nombre_plano`, `nombre`, `area`, `alias`, `tipo`, `padre`, `otros_padres`, **todas** sus `cifras` y `lamina`) y `elementos` (lo que calcula Python a partir de la lectura, §2.1). Lo escribe `python -m scripts.leer_plano`, que guarda primero un candidato en `data/crudo/lector_plano/<sede>/<origen>/` (no va al repositorio) y solo con `--reemplazar` lo copia aquí. Si no existe, la sede no tiene `equipos`. **Provisional en Salaverry:** escrito el 2026-11-30 con `--desde-referencia --reemplazar` desde `backend/tests/fixtures/plano_referencia.json` (lectura manual de IE-02, F3, revisada contra la lámina); la salida del lector con IA (B8b) se compara contra él y solo lo reemplaza si cumple su criterio |
+| `plano.json` | Formato `PlanData` (`services/plan/models.py`): `lectura` (lo que leyó la IA, formato `PlanReadout`: láminas con su código, título, si son el unifilar general y si son de otra obra; elementos con `codigo`, `nombre_plano`, `nombre`, `area`, `alias`, `tipo`, `padre`, `otros_padres`, **todas** sus `cifras` y `lamina`) y `elementos` (lo que calcula Python a partir de la lectura, §2.1). Lo escribe `python -m scripts.leer_plano`, que guarda primero un candidato en `data/crudo/lector_plano/<sede>/<origen>/` (`<origen>` = `referencia` o el modelo de IA; con la IA incluye `llamadas.json` con tokens, costo y qué no cuadró, y si la lectura falla, `lectura_fallida.json` con las láminas del paso 1 y la última respuesta; no va al repositorio) y solo con `--reemplazar` lo copia aquí. `--solo-recortes` guarda las imágenes que se enviarían en `data/crudo/lector_plano/<sede>/recortes/` (nunca van al repositorio) y estima tokens y costo por modelo, sin llamar a la IA. La comparación con la referencia es campo por campo y sin tolerancia; no bloquean: `nombre`, `area` y título y código de lámina (textos), un código o padre que solo cambia en mayúsculas, tildes, espacios o signos, o que es el otro código impreso del mismo elemento (el código de uno es alias del otro, en los dos sentidos), ni `otra_obra` de una lámina que no es de unifilar general (no se lee en detalle ni se usa). La `lamina` de cada elemento se compara por el archivo de esa lámina. Si no existe, la sede no tiene `equipos`. **Provisional en Salaverry:** escrito el 2026-11-30 con `--desde-referencia --reemplazar` desde `backend/tests/fixtures/plano_referencia.json` (lectura manual de IE-02, F3, revisada contra la lámina); la salida del lector con IA (B8b) se compara contra él y solo lo reemplaza si cumple su criterio |
 | `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. `leer_plano` lo genera junto con el candidato: una fila por medidor general unido a un elemento que tiene `area`. Solo se reemplaza con `--reemplazar-areas` (cambia nombres que ve el gerente). **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
 
 ### 2.1 Del plano leído a los equipos (Python, `services/plan/`)
@@ -80,6 +99,28 @@ dos cifras para lo mismo, devuelve las dos. Cada cifra tiene `magnitud`
 "5 × 25,8") y `donde` (texto libre, por ejemplo "título del banco"). Tensiones,
 corrientes y fusibles no se leen (no los usa ningún cálculo).
 
+**Nombres repetidos sin código** (`name_unnamed_duplicates`, la aplica el lector
+antes de validar): si dos o más elementos **sin código** tienen el mismo
+`nombre_plano` (sin mayúsculas, tildes ni signos) y **padres distintos**, cada uno
+pasa a llamarse "<nombre_plano> de <padre>" y se quitan los alias iguales al
+nombre anterior (por ejemplo, dos bancos "Banco de condensadores" de tableros
+distintos). Si alguno tiene código, o comparten padre, no se cambia nada y la
+validación falla como siempre.
+
+**Alias repetidos** (`drop_shared_aliases`, la aplica el lector antes de
+validar): un alias que aparece en dos o más elementos (como alias, código o
+`nombre_plano` de otro, comparado sin mayúsculas, tildes ni signos) se descarta
+de todas las listas de alias: una etiqueta repetida no identifica a nadie (por
+ejemplo, un número de circuito "C1" escrito en dos tableros). Los códigos y
+`nombre_plano` no se tocan: si se repiten, la validación falla como siempre.
+
+**Escalones iguales** (`merge_equal_steps`, la aplican el lector y `build_plan`):
+en cada banco, las cifras `escalon_kvar` del mismo valor se juntan en una sola,
+sumando su `cantidad` (1 × 25,8 fijo + 4 × 25,8 automáticos → 5 × 25,8; `donde`
+une los lugares sin repetir). Escalones de distinto valor no se juntan. La
+capacidad del banco no cambia; así la lectura queda igual sin importar cómo la IA
+agrupó los escalones.
+
 **Validación de la lectura** (`validate_readout`; si falla, es un error en
 español): identificadores únicos (un identificador es el `codigo`, el
 `nombre_plano` o un alias, comparados sin mayúsculas, tildes ni signos), cada
@@ -87,7 +128,8 @@ español): identificadores únicos (un identificador es el `codigo`, el
 ciclos, los valores son > 0, `cantidad` es un entero ≥ 1 y solo va en
 `escalon_kvar`, cada magnitud va en su tipo (`capacidad_kva`: transformador o
 tablero —el kVA de su transformador de alimentación—; `capacidad_kvar` y
-`escalon_kvar`: banco de condensadores) y las láminas citadas existen.
+`escalon_kvar`: banco de condensadores) y las láminas citadas existen (por su
+código, o por su archivo si no tiene).
 
 **Cálculos** (cifras a 2 decimales):
 
@@ -168,8 +210,9 @@ Quién llena cada campo de `acciones`:
 
 - `urgencia` la decide el detector en Python y es obligatoria: el orden de las
   acciones (CA8.1) no depende de la IA.
-- `que_hacer`, `quien` y `costo` pueden quedar vacíos hasta que los redacte el
-  asesor (D§2, paso 5).
+- El detector propone `que_hacer`, `quien` y `costo`. El asesor redacta la
+  indicación y conserva el responsable y la estimación del detector. Sin
+  estimación, el costo queda nulo.
 
 El motor se configura solo con `DATABASE_URL`. Nada de SQL específico de SQLite.
 En SQLite se activan el modo WAL y las claves foráneas al conectar.
@@ -364,7 +407,8 @@ class LLMClient(Protocol):
     def complete(self, system: str, messages: list[Message],
                  images: list[bytes] | None = None,
                  tools: list[ToolSpec] | None = None,
-                 response_model: type[BaseModel] | None = None) -> LLMResult: ...
+                 response_model: type[BaseModel] | None = None,
+                 detailed_images: bool = False) -> LLMResult: ...
 ```
 
 Implementaciones: `GeminiClient`, `ClaudeClient`. Se elige con `LLM_PROVIDER`
@@ -377,6 +421,16 @@ predeterminado del proveedor.
   se pidió `response_model`, llamadas a herramientas, tokens, modelo, duración y
   el turno del asistente listo para agregarlo al historial). Las imágenes se
   adjuntan al último mensaje del usuario.
+- **Imágenes con detalle** (`detailed_images=True`, lo usa el lector de plano).
+  Gemini da a cada imagen un número fijo de tokens según su resolución (`high`
+  = 1 120, el valor por defecto; `ultra_high` = 2 240) y reduce la imagen para
+  que entre: con esta opción cada imagen va con `resolution: "ultra_high"`.
+  Claude no cambia: cobra según el tamaño (unos ancho × alto / 750 tokens) y solo
+  reduce imágenes de más de 2 576 px de lado o 3,75 MP; con más de 20 imágenes
+  por solicitud, cada una debe medir hasta 2 000 × 2 000 px.
+- **Tiempo y largo por agente.** `get_llm_client` acepta `timeout_s` y
+  `max_output_tokens` para un agente que los necesite mayores (el lector de
+  plano: 600 s y 32 000 tokens, porque devuelve decenas de elementos).
 - **Salida estructurada.** Se envía el esquema JSON del modelo Pydantic al
   proveedor y la respuesta se valida con ese modelo. Si no cumple, error.
   - **Claude con esquemas grandes.** La salida estructurada de Claude tiene
@@ -428,7 +482,7 @@ Para comparar proveedores con la misma pregunta:
 
 | Agente | Entrada | Salida (validada con Pydantic) |
 | --- | --- | --- |
-| Lector de plano | Imágenes de cada hoja (200 ppp, en recortes si la hoja es grande) | Árbol: elementos con nombre, tipo, padre, potencia de diseño, capacidad kVAR, hoja, certeza. Referencia para probarlo: `backend/tests/fixtures/plano_referencia.md` (lectura manual, F3) |
+| Lector de plano | Paso 1: vista general y texto del PDF de cada lámina. Paso 2: vista general, recortes de 1 280 px (200 ppp, 15 % de solape) y texto del PDF por recorte de las láminas de unifilar general (§2) | Paso 1: código, título, si es unifilar general y si es de otra obra, por lámina. Paso 2: los elementos de `PlanReadout` (identificadores, tipo, padre, **todas** las cifras, lámina, legible). No elige ni suma: Python calcula (§2.1). Un reintento por paso si no cuadra. Referencia para probarlo: `backend/tests/fixtures/plano_referencia.json` (lectura manual, F3). **Modelo recomendado: `claude-sonnet-5-5`** (`python -m scripts.leer_plano --proveedor claude`): el 2026-11-30 cumplió el criterio de B8 (45/45, USD 0,33 por sede); `gemini-3.5-flash-lite` no lo cumplió y `gemini-3.8-flash` respondió error 500 |
 | Lector de recibos | Texto del PDF e imagen de cada página (150 ppp) | `BillReadout`: los datos de `BillData` sin `lleva_igv`, más las secciones del recibo (nombre, moneda, subtotal, IGV y total impresos), la sección de cada cargo y la unidad de su precio (`unidad_precio`). Python lo convierte a `BillData` (§5); si las secciones o el total no cuadran, un reintento con lo que no cuadró (§5) |
 | Asesor | Hallazgos con sus cifras, glosario, reglas de lenguaje | Título, explicación y acción por hallazgo |
 | Revisor de claridad | Textos del asesor + reglas | OK o lista de problemas |
@@ -437,6 +491,10 @@ Para comparar proveedores con la misma pregunta:
 Herramientas del chat (funciones de Python): `resumen_sede`, `gasto_por_area`,
 `gasto_por_mes`, `consumo_equipo(equipo, desde, hasta)`, `listar_hallazgos`,
 `detalle_hallazgo(id)`, `cargos_recibo(mes)`.
+
+Modelo recomendado para el asesor y el revisor: `claude-sonnet-5-5`.
+Selección explícita: `redactar_textos --proveedor claude --modelo claude-sonnet-5-5`.
+Sin estas opciones se respeta la configuración del proveedor, como en el lector de plano.
 
 Instrucciones en `agents/prompts/*.md`. Las del asesor, revisor y chat incluyen
 el glosario de la sección 10.
@@ -466,15 +524,29 @@ hasta 2 decimales.
 | `Hallazgo.soles_mes` | El hallazgo no tiene monto propio (por ejemplo `factor_potencia`, `equipo_apagado`, `limite_contrato`) | "Sin costo directo" |
 | `Accion.ahorro_soles_anio` | No se conoce el ahorro | "Ahorro por estimar" |
 | `Accion.costo` | Nadie lo estimó todavía | "Por cotizar" |
-| `Accion.que_hacer`, `Accion.quien` | El asesor aún no los redacta (D§3) | — |
+| `Accion.que_hacer`, `Accion.quien` | Falta el texto aprobado y el detector dejó vacío el campo base (D§3) | — |
 | `Hallazgo.titulo`, `Hallazgo.explicacion` | El asesor (B14) aún no los redacta | Nada (la tarjeta muestra el monto y la certeza) |
 | `SedeResumen.gasto_mensual_promedio` | La sede aún se procesa (o no tiene recibos) | Nada (se muestra el estado) |
 | `SedeDetalle.periodo` | La sede no tiene recibos todavía | Nada |
 
-**Mientras no exista el asesor (B14).** `cargar_demo` deja la sede "lista" sin
-textos: `titulo` y `explicacion` vienen `null`, y `que_hacer`, `quien` y `costo`
-traen lo que puso el detector (texto base o `null`). Con el asesor, una sede
-"lista" siempre trae `titulo`, `explicacion`, `que_hacer` y `quien`.
+**Textos de B14.** El asesor redacta un lote por sede. Ambos agentes reciben
+marcadores con su significado, unidad y periodo, certeza, nota y una síntesis
+de la evidencia. Las series quedan en Python. Los nombres visibles provienen
+del plano y de las áreas. Los soles se muestran con espacios entre millares.
+El costo de la acción se conserva directamente del detector. El reclamo por uso
+de red tiene costo «Sin costo (reclamo)». Este costo fijo no afecta la huella
+de los textos aprobados, ya que el asesor no lo redacta. Python sustituye los
+marcadores por cifras del hallazgo o del horario de tarifa. El revisor comprueba
+el texto final. Hasta dos devoluciones incluyen solo los hallazgos observados.
+`python -m scripts.redactar_textos --sede <carpeta>` guarda el candidato en
+`data/crudo/asesor/<carpeta>/textos.json`, con su aprobación o motivos de rechazo.
+`--reemplazar` verifica la aprobación, cobertura y huella de las entradas de cada
+hallazgo y escribe `data/procesado/<carpeta>/textos.json` sin IA. El archivo
+guarda las plantillas revisadas para que Python valide y renderice al cargar.
+`ediciones_manuales` registra los campos editados a mano por clave de hallazgo.
+Si falta, `cargar_demo` avisa y deja la sede lista con título y explicación
+nulos y la acción original del detector. Si existe pero es inválido, la carga
+de esa sede falla antes de guardarla. El responsable siempre viene del detector.
 
 **Errores de las rutas de una sede.** `404` si la sede no existe o el hallazgo
 no es de esa sede. `409` ("La sede todavía se está procesando.") en `/plata`,

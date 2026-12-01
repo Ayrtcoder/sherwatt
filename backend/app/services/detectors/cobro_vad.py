@@ -96,6 +96,7 @@ class CobroVad:
                     urgencia=Urgency.THIS_MONTH,
                     que_hacer=f"Pide a tu proveedor que revise el cobro de {months_text(months)}",
                     quien="Gerencia",
+                    costo="Sin costo (reclamo)",
                     ahorro_soles_anio=None,
                 ),
             )
