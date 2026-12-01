@@ -159,7 +159,8 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   Los mocks permiten simular, con una opción fácil de cambiar: espera de 1–2 s
   (cargando), respuesta de error, sede sin fallas (vacío) y sede en estado
   "procesando" en cada etapa. *D§8, D§9.*
-  Las evidencias simuladas restantes se completarán durante F6 o F10.
+  Las 13 evidencias mock ya están disponibles. En F6 se completaron con
+  respuestas de la API local sobre los datos procesados de la demo.
 - [x] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
   transformadores y bancos de condensadores (apoya a B8). Hecha por Ayrthon:
   `backend/tests/fixtures/plano_referencia.md`.
@@ -172,7 +173,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   cobro, aviso de "estimado". *R6.*
   Pendientes de F5: validación con el backend real en F10 y revisión con lector
   de pantalla en F11.
-- [ ] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
+- [x] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
   certeza y botón de evidencia ("pistas") que abre `EvidenciaModal`. *R7.*
 - [ ] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
   ahorro. *R8.*
@@ -183,6 +184,8 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 - [ ] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
 - [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
+  Revisar la huella de `textos.json` de Salaverry: el cargador completo rechazó
+  el candidato por huellas incompletas o desactualizadas al preparar F6.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
 - [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.

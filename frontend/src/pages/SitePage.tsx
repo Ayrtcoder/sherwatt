@@ -8,10 +8,11 @@ import { Tarjeta } from '@/components/Tarjeta'
 import { formatMonth } from '@/lib/formatMonth'
 
 const GastoSede = lazy(() => import('@/components/GastoSede'))
+const FallasSede = lazy(() => import('@/components/FallasSede'))
 
 const sections = [
   { id: 'plata', title: '¿En qué se va tu plata?' },
-  { id: 'fallas', title: 'Lo que está fallando', description: 'Aquí podrás consultar los casos de la sede.' },
+  { id: 'fallas', title: 'Lo que está fallando' },
   { id: 'acciones', title: 'Qué hacer', description: 'Aquí podrás consultar las acciones recomendadas.' },
 ] as const
 
@@ -52,7 +53,7 @@ export function SitePage() {
             ))}
           </div>
           <h2 id="site-section" className="mt-5 text-xl font-semibold">{section.title}</h2>
-          {section.id === 'plata' ? (
+          {section.id !== 'acciones' ? (
             <div className="mt-4 space-y-4">
               {!validId ? <Tarjeta><EstadoError mensaje="No encontramos esa sede." /></Tarjeta> : (
                 <>
@@ -61,14 +62,14 @@ export function SitePage() {
                     <Tarjeta><EstadoError mensaje={site.error instanceof ApiError ? site.error.message : 'No pudimos cargar esta sede.'} onReintentar={() => void site.refetch()} /></Tarjeta>
                   )}
                   {site.data?.estado === 'procesando' && (
-                    <Tarjeta><EstadoCarga mensaje="Estamos procesando esta sede. Sus gastos aparecerán cuando termine el análisis." /></Tarjeta>
+                    <Tarjeta><EstadoCarga mensaje={section.id === 'plata' ? 'Estamos procesando esta sede. Sus gastos aparecerán cuando termine el análisis.' : 'Estamos procesando esta sede. Los casos aparecerán cuando termine el análisis.'} /></Tarjeta>
                   )}
                   {site.data?.estado === 'error' && (
                     <Tarjeta><EstadoError mensaje={site.data.error ?? 'No pudimos completar el análisis de esta sede.'} /></Tarjeta>
                   )}
                   {site.data?.estado === 'lista' && (
-                    <Suspense fallback={<EstadoCarga mensaje="Cargando el gasto de la sede…" />}>
-                      <GastoSede siteId={siteId} />
+                    <Suspense fallback={<EstadoCarga mensaje={section.id === 'plata' ? 'Cargando el gasto de la sede…' : 'Cargando los casos de la sede…'} />}>
+                      {section.id === 'plata' ? <GastoSede siteId={siteId} /> : <FallasSede siteId={siteId} />}
                     </Suspense>
                   )}
                 </>

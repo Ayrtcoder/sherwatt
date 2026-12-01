@@ -49,12 +49,12 @@ export function createMockClient(scenario: MockScenario = 'normal', now = Date.n
   }]])
   let nextId = sedeCreada.id
 
-  async function respond<T>(operation: () => T): Promise<T> {
+  async function respond<T>(operation: () => T | Promise<T>): Promise<T> {
     if (scenario === 'cargando') {
       await new Promise<void>((resolve) => setTimeout(resolve, stageDurationMs))
     }
     if (scenario === 'error') throw new ApiError(error.error, 404)
-    return structuredClone(operation())
+    return structuredClone(await operation())
   }
 
   function detail(id: number): SedeDetalle {
@@ -74,7 +74,7 @@ export function createMockClient(scenario: MockScenario = 'normal', now = Date.n
     }
   }
 
-  function ready<T>(id: number, operation: () => T): Promise<T> {
+  function ready<T>(id: number, operation: () => T | Promise<T>): Promise<T> {
     return respond(() => {
       if (detail(id).estado !== 'lista') {
         throw new ApiError('La sede todavía se está procesando.', 409)
@@ -115,10 +115,14 @@ export function createMockClient(scenario: MockScenario = 'normal', now = Date.n
     })),
     obtenerFallas: (id) => ready(id, () => scenario === 'vacio' ? [] : findingsFor(id, fallas as Hallazgo[])),
     obtenerAcciones: (id) => ready(id, () => acciones as Accion[]),
-    obtenerEvidencia: (id, hallazgoId) => ready(id, () => {
+    obtenerEvidencia: (id, hallazgoId) => ready(id, async () => {
       const evidencia = evidences.get(hallazgoId)
       if (evidencia) return evidencia
       if (findingIds.has(hallazgoId)) {
+        // Respuestas de la API local, extraídas con los detectores y una base en memoria.
+        const { default: additional } = await import('./evidencias_salaverry.json')
+        const evidence = (additional as Partial<Record<number, Evidencia>>)[hallazgoId]
+        if (evidence) return evidence
         throw new ApiError('Esta evidencia no está disponible en los datos de demo.', 404)
       }
       throw new ApiError('No encontramos ese hallazgo en esta sede.', 404)

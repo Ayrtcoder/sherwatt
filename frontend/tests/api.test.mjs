@@ -25,7 +25,7 @@ test('los JSON conservan exactamente los ejemplos publicados', async () => {
   const mocks = new URL('../src/api/mocks/', import.meta.url)
   const json = (names) => names.filter((name) => name.endsWith('.json')).sort()
   const files = json(await readdir(source))
-  assert.deepEqual(json(await readdir(mocks)), files)
+  assert.deepEqual(json(await readdir(mocks)), [...files, 'evidencias_salaverry.json'].sort())
   for (const file of files) {
     assert.deepEqual(await readFile(new URL(file, mocks)), await readFile(new URL(file, source)))
   }
@@ -41,7 +41,7 @@ test('mock normal conserva importes, nulos, orden y asociaciones', async () => {
     [api.obtenerEvidencia(1, 11), 'evidencia_plano'],
     [api.enviarChat(1, await fixture('chat_pedido')), 'chat_respuesta'],
   ]) assert.deepEqual(await actual, await fixture(name))
-  await assert.rejects(api.obtenerEvidencia(1, 9), /no está disponible en los datos de demo/)
+  assert.equal((await api.obtenerEvidencia(1, 9)).tipo, 'serie')
   await assert.rejects(api.obtenerEvidencia(1, 999), /No encontramos ese hallazgo/)
   await assert.rejects(api.obtenerSede(99), status(404))
   assert.deepEqual((await api.enviarChat(1, { mensaje: 'Otra pregunta', historial: [] })).fuentes, [])
