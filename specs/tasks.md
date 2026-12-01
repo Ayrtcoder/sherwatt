@@ -182,7 +182,12 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ### Martes (hasta el corte)
 
-- [ ] **F8. Agregar sede.** Formulario de subida y avance por etapas. *R2.*
+- [x] **F8. Agregar sede.** Formulario de subida y avance por etapas. *R2.*
+  Verificado con la API simulada, que identifica los resultados como «Datos de
+  demostración». Pasaron las 23 pruebas (`node --test --test-isolation=none`),
+  `npm run build` y `npm run lint`.
+  La carga con archivos reales de Salaverry (CA2.1) y la detección de un ZIP sin
+  CSV en el servidor (CA2.2) dependen de B15 y quedan pendientes para F10.
 - [ ] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
 - [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
