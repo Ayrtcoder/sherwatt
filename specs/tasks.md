@@ -66,8 +66,12 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   (regla 4 de AGENTS.md). *R6, CA4.3, CA6.1, NF9. D§6.*
 - [x] **B10. Detectores de fallas.** `equipo_apagado`, `noches_anomalas`,
   `limite_contrato`, `cobro_vad`. *R7, CA7.2–CA7.5. D§6.*
-- [ ] **B10b. Detector `banco_condensadores`** (después de B8: necesita la
+- [x] **B10b. Detector `banco_condensadores`** (después de B8: necesita la
   capacidad del banco que sale del plano). *R7, CA7.1. D§6.*
+  Hecho con el plano provisional de B8a: banco de TG-TR2 compensa 59,5 de
+  129 kVAR (46 %), multa S/ 1 286 al mes, ahorro S/ 15 435 al año, urgencia
+  `ya`. Va al final del registro (hallazgo 9, acción 6); los 8 detectores
+  anteriores dan las mismas cifras.
 - [ ] **B11. Detectores de acciones.** `equipos_en_paralelo`, `plano_vs_real`,
   `sin_medir`, `calidad_datos`. *R8, CA8.3. D§6.*
 - [x] **B12. Script de demo.** `python -m scripts.cargar_demo` crea la base y carga

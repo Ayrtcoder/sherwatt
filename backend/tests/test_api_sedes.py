@@ -130,7 +130,7 @@ def test_evidence_uses_area_names(api: TestClient) -> None:
 
 
 def test_every_evidence_matches_contract(api: TestClient) -> None:
-    for finding_id in range(1, 9):
+    for finding_id in range(1, 10):
         assert api.get(f"{API}/sedes/1/evidencia/{finding_id}").status_code == 200
 
 

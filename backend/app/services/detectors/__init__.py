@@ -1,5 +1,6 @@
 """Detectores registrados (D§6). Agregar uno = un archivo + una línea en REGISTRY."""
 
+from app.services.detectors.banco_condensadores import BancoCondensadores
 from app.services.detectors.base import (
     ActionData,
     Detector,
@@ -26,6 +27,8 @@ REGISTRY: list[Detector] = [
     NochesAnomalas(),
     LimiteContrato(),
     CobroVad(),
+    # Fallas con plano (B10b); al final para no cambiar los ids de los anteriores
+    BancoCondensadores(),
 ]
 
 

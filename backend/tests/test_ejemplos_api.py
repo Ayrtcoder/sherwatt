@@ -23,6 +23,7 @@ from app.services.billing import cost_by_type, round_soles, total_in_soles
 from app.services.billing.processed import load_bills
 from app.services.detectors import REGISTRY, HallazgoData, SedeContext
 from app.services.ingestion.processed import load_processed
+from app.services.plan.processed import load_plan
 
 EXAMPLES_DIR = BACKEND_DIR.parent / "specs" / "ejemplos_api"
 PROCESSED_DIR = BACKEND_DIR.parent / "data" / "procesado" / "salaverry"
@@ -78,13 +79,16 @@ def test_extra_field_is_rejected() -> None:
 @pytest.fixture(scope="module")
 def salaverry() -> SedeContext:
     return SedeContext.from_processed(
-        load_processed(PROCESSED_DIR), load_bills(PROCESSED_DIR), exchange_rate=3.45
+        load_processed(PROCESSED_DIR),
+        load_bills(PROCESSED_DIR),
+        exchange_rate=3.45,
+        plan=load_plan(PROCESSED_DIR),
     )
 
 
 @pytest.fixture(scope="module")
 def findings(salaverry: SedeContext) -> dict[int, HallazgoData]:
-    """Hallazgos con los ids del README: 1 a 8 en el orden del registro."""
+    """Hallazgos con los ids del README: 1 a 9 en el orden del registro."""
     found = [f for detector in REGISTRY for f in detector.run(salaverry)]
     return dict(enumerate(found, start=1))
 

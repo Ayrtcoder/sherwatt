@@ -30,15 +30,18 @@ regenerar el ejemplo.
 | `chat_respuesta.json` | `POST /sedes/{id}/chat` (respuesta) |
 | `error.json` | Cualquier error (por ejemplo `404`) |
 
-Ids: los hallazgos van del 1 al 8 en el orden del registro de detectores
+Ids: los hallazgos van del 1 al 9 en el orden del registro de detectores
 (`detectors/__init__.py`): 1 `reparto_por_area`, 2 `precio_energia`,
 3 `causa_horario_caro`, 4 `factor_potencia`, 5 `equipo_apagado`,
-6 `noches_anomalas`, 7 `limite_contrato`, 8 `cobro_vad`. Las acciones, del 1 al 5
-en el orden en que se crean (hallazgos 2, 5, 6, 7 y 8).
+6 `noches_anomalas`, 7 `limite_contrato`, 8 `cobro_vad`,
+9 `banco_condensadores`. Las acciones, del 1 al 6 en el orden en que se crean
+(hallazgos 2, 5, 6, 7, 8 y 9).
 
-Falta el hallazgo del equipo que evita la multa (`banco_condensadores`, tarea
-B10b): necesita el plano leído por la IA (B8). Cuando exista, aparecerá en
-`fallas.json` y `acciones.json`.
+El hallazgo 9 (equipo que evita la multa, `banco_condensadores`, B10b) usa el
+plano: hoy `data/procesado/salaverry/plano.json` es el provisional de B8a
+(lectura manual). `/evidencia/9` es de tipo `serie` (por hora del horario de
+tienda: lo que piden los equipos, lo que compensa y el tamaño según el plano);
+no tiene archivo de ejemplo propio: el formato es el de `evidencia_serie.json`.
 
 ## De dónde sale cada número
 
@@ -53,12 +56,12 @@ Todo sale de `data/procesado/salaverry/` (consumo, medidores, energía del mes y
 | `plata.promedio_mensual`, `sedes.gasto_mensual_promedio` | 143 799 | ese total ÷ 6, redondeado |
 | `plata.por_area` | `soles_mes`, `porcentaje` | detector `reparto_por_area` (`datos.por_area`), redondeados |
 | `plata.por_area` | `area`, `tablero` | `services/areas.py` con `data/procesado/salaverry/areas.json` |
-| `soles_mes` de cada hallazgo | 67 108 · 23 955 · 2 415 · 1 315 | `soles_mes` del detector, redondeado; `null` si el detector no le pone monto |
-| `nota_certeza` | texto | el detector (Python); `null` si no tiene |
-| `acciones.ahorro_soles_anio` | 28 985 | `accion.ahorro_soles_anio` del detector `noches_anomalas`; `null` en las demás |
+| `soles_mes` de cada hallazgo | 67 108 · 23 955 · 2 415 · 1 315 · 1 286 | `soles_mes` del detector, redondeado; `null` si el detector no le pone monto. 1 286 = multa por reactiva promedio de los 6 recibos con IGV (`banco_condensadores`) |
+| `nota_certeza` | texto | el detector (Python); `null` si no tiene. En el hallazgo 9 incluye las cifras distintas del plano (220,8 / 216 / 129) y la que se usa (la menor) |
+| `acciones.ahorro_soles_anio` | 28 985 · 15 435 | `accion.ahorro_soles_anio` de `noches_anomalas` y `banco_condensadores` (1 286,27 × 12 = 15 435,25); `null` en las demás |
 | `acciones.urgencia`, `quien` | — | el detector |
-| `sedes.recuperable_anio` | 28 985 | suma de `ahorro_soles_anio` (los `null` no suman) |
-| `sedes.fallas` | 4 | hallazgos de la pantalla "fallas" |
+| `sedes.recuperable_anio` | 44 420 | suma de `ahorro_soles_anio` (los `null` no suman): 28 985 + 15 435 |
+| `sedes.fallas` | 5 | hallazgos de la pantalla "fallas" |
 | `sede.periodo`, `sede.tipo_cambio` | 2026-04 a 2026-09; 3,45 | meses de los recibos; `TIPO_CAMBIO` |
 | `evidencia_serie.json`, `evidencia_barras.json` | puntos | `evidencia` guardada por `noches_anomalas` y `cobro_vad`; `y` redondeado a 2 decimales |
 | `evidencia_recibo.json` | 11 642,77 y 11 848,90 | cargos "VAD - Horas Punta" de abril y mayo de `recibos.json` con `billing.charge_in_soles` (con IGV), 2 decimales |
@@ -95,6 +98,6 @@ IA y pueden cambiar de redacción (nunca de cifras):
   `chat_pedido.json`: el chat (B16).
 - `titulo` de `evidencia_recibo.json` y `evidencia_plano.json`, y el `elemento`
   "Aire acondicionado (TG-TR2)": ejemplos de formato; hoy ningún detector emite
-  esos dos tipos (lo harán `banco_condensadores` y `plano_vs_real`).
+  esos dos tipos (`plano` lo emitirá `plano_vs_real`, B11).
 - `nombre` de la sede, `sedes_crear.json` (id 2) y el mensaje de `error.json`:
   ilustrativos.

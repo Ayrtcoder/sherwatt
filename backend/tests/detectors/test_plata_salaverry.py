@@ -26,7 +26,7 @@ def test_registry_has_the_four_money_detectors() -> None:
 
 def test_every_finding_has_evidence(salaverry: SedeContext) -> None:
     findings = run_all(salaverry)
-    assert len(findings) == 8
+    assert len(findings) == 9
     for finding in findings:
         assert finding.evidencia
         assert finding.evidencia["series"]
