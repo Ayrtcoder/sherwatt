@@ -175,8 +175,10 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   de pantalla en F11.
 - [x] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
   certeza y botón de evidencia ("pistas") que abre `EvidenciaModal`. *R7.*
-- [ ] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
+- [x] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
   ahorro. *R8.*
+  Verificación aprobada: 20 pruebas, `npm run build`, `npm run lint` y
+  `git diff --check`. La validación con el backend real queda para F10.
 
 ### Martes (hasta el corte)
 
