@@ -118,3 +118,32 @@ test('F11 compara las referencias nocturnas y omite la comparación si falta una
   assert.doesNotMatch(html, /Ver valores de esta comparación/)
   assert.match(html, /Sin medición/)
 })
+
+test('F11 compara la medición mínima del equipo con la referencia del mismo día', () => {
+  const finding = { detector: 'equipo_apagado' }
+  const evidence = {
+    tipo: 'serie', unidad: 'kW', titulo: 'Uso del equipo', fuente: 'Sensor de prueba',
+    series: [
+      { nombre: 'Promedio del día', puntos: [
+        { x: '2026-04-01', y: 12.5 }, { x: '2026-04-02', y: null }, { x: '2026-04-03', y: -0.2 },
+        { x: '2026-04-04', y: 0 }, { x: '2026-04-05', y: -0.35 },
+      ] },
+      { nombre: 'Consumo típico', puntos: [
+        { x: '2026-04-01', y: 12 }, { x: '2026-04-02', y: 12 }, { x: '2026-04-03', y: 12 },
+        { x: '2026-04-04', y: null }, { x: '2026-04-05', y: 13.25 },
+      ] },
+    ],
+  }
+
+  const html = render(EvidenciaContenido, { evidence, finding })
+  assert.match(html, /Día con menor consumo: 5 de abril de 2026 · -0\.35 kW frente a 13\.25 kW habituales/)
+  assert.match(html, /Uso registrado · -0\.35 kW/)
+  assert.match(html, /Uso habitual · 13\.25 kW/)
+  assert.match(html, /1 de abril de 2026/)
+  assert.match(html, /12\.5/)
+
+  evidence.series[1].puntos.pop()
+  const fallback = render(EvidenciaContenido, { evidence, finding })
+  assert.doesNotMatch(fallback, /Día con menor consumo/)
+  assert.match(fallback, /Sin medición/)
+})

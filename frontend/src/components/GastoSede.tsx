@@ -11,10 +11,9 @@ import { EtiquetaCerteza } from '@/components/EtiquetaCerteza'
 import { MontoSoles } from '@/components/MontoSoles'
 import { Tarjeta } from '@/components/Tarjeta'
 import { formatMonth } from '@/lib/formatMonth'
+import { formatSoles } from '@/lib/formatSoles'
 import type { GastoArea, GastoMes, Plata } from '@/types/api'
 
-const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', minimumFractionDigits: 0, maximumFractionDigits: 20 })
-const axisNumber = new Intl.NumberFormat('es-PE', { notation: 'compact', maximumFractionDigits: 1 })
 const charges = [
   { key: 'electricidad', label: 'Electricidad', color: '--active-teal' },
   { key: 'demanda', label: 'Uso a la vez (demanda)', color: '--chart-secondary' },
@@ -48,7 +47,7 @@ function AreaSpend({ areas, estimated }: { areas: GastoArea[]; estimated: boolea
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <p className="wrap-anywhere font-semibold">{area}{leading && <span className="ml-2 text-xs text-primary">Mayor gasto</span>}</p>
-                    <p className="text-sm font-semibold tabular-nums">{soles.format(soles_mes)} al mes · {porcentaje} %</p>
+                    <p className="text-sm font-semibold tabular-nums">{formatSoles(soles_mes)} al mes · {porcentaje} %</p>
                   </div>
                   <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-background">
                     <div className={leading ? 'h-full rounded-full bg-primary' : 'h-full rounded-full bg-[var(--chart-secondary)]'} style={{ width: `${Math.max(0, Math.min(100, porcentaje))}%` }} />
@@ -81,9 +80,9 @@ function MonthlySpend({ months }: { months: GastoMes[] }) {
               <BarChart data={months} accessibilityLayer stackOffset="sign" margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
                 <CartesianGrid {...chartGrid} />
                 <XAxis dataKey="mes" tickFormatter={(month: string) => formatMonth(month)} {...chartAxis} minTickGap={14} />
-                <YAxis width={44} tickFormatter={(value: number) => axisNumber.format(value)} {...chartAxis} />
+                <YAxis width="auto" tickFormatter={(value: number) => formatSoles(value) ?? ''} {...chartAxis} />
                 <Tooltip {...chartTooltip} labelFormatter={(month) => typeof month === 'string' ? formatMonth(month, true) : month}
-                  formatter={(value, name) => [typeof value === 'number' ? soles.format(value) : value, name]} />
+                  formatter={(value, name) => [typeof value === 'number' ? formatSoles(value) : value, name]} />
                 {charges.map(({ key, label, color }, index) => (
                   <Bar
                     key={key}
@@ -119,8 +118,8 @@ function MonthlySpend({ months }: { months: GastoMes[] }) {
                 <tbody>{months.map((month) => (
                   <tr key={month.mes} className="border-b border-border last:border-0">
                     <th scope="row" className="p-2 font-medium">{formatMonth(month.mes, true)}</th>
-                    {charges.map(({ key }) => <td key={key} className="whitespace-nowrap p-2 text-right tabular-nums">{soles.format(month[key])}</td>)}
-                    <td className="whitespace-nowrap p-2 text-right font-semibold tabular-nums">{soles.format(month.total)}</td>
+                    {charges.map(({ key }) => <td key={key} className="whitespace-nowrap p-2 text-right tabular-nums">{formatSoles(month[key])}</td>)}
+                    <td className="whitespace-nowrap p-2 text-right font-semibold tabular-nums">{formatSoles(month.total)}</td>
                   </tr>
                 ))}</tbody>
               </table>

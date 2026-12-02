@@ -11,7 +11,7 @@ after(() => server.close())
 const { SitesPage } = await server.ssrLoadModule('/src/pages/SitesPage.tsx')
 const { createMockClient } = await server.ssrLoadModule('/src/api/mocks/index.ts')
 const base = createMockClient()
-const money = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
+const { formatSoles } = await server.ssrLoadModule('/src/lib/formatSoles.ts')
 
 function render(client = new QueryClient()) {
   return renderToStaticMarkup(h(QueryClientProvider, { client },
@@ -21,7 +21,7 @@ function render(client = new QueryClient()) {
 test('Mis sedes muestra cifras de la API, su orden y los enlaces', async () => {
   const client = new QueryClient()
   const [site] = await base.listarSedes()
-  client.setQueryData(['sedes'], [{ ...site, id: 98, nombre: 'Primera sede', recuperable_anio: 0 }, site])
+  client.setQueryData(['sedes'], [{ ...site, id: 98, nombre: 'Primera sede', recuperable_anio: 0, fallas: 0 }, site])
   const html = render(client)
   assert.ok(html.indexOf('Primera sede') < html.indexOf(site.nombre))
   assert.equal((html.match(/href="\/sedes\/nueva"/g) ?? []).length, 1)
@@ -30,8 +30,10 @@ test('Mis sedes muestra cifras de la API, su orden y los enlaces', async () => {
   assert.match(html, /<a(?=[^>]*href="\/sedes\/1")(?=[^>]*aria-label="Ver análisis de)/)
   assert.match(html, />Lista</)
   const content = html.replace(/<[^>]*>/g, '')
-  assert.ok(content.includes(money.format(site.gasto_mensual_promedio)))
-  assert.ok(content.includes(money.format(site.recuperable_anio)))
+  assert.ok(content.includes(formatSoles(site.gasto_mensual_promedio)))
+  assert.ok(content.includes(formatSoles(site.recuperable_anio)))
+  assert.match(content, /Dinero recuperable al añoS\/ 0/)
+  assert.match(content, /Fallas detectadas0/)
   assert.match(html, new RegExp(`>${site.fallas}</dd>`))
 })
 
@@ -47,7 +49,7 @@ test('Mis sedes muestra carga, error recuperable y lista vacía', async () => {
   assert.match(empty, /href="\/sedes\/nueva"[^>]*>[\s\S]*?Agregar sede/)
 })
 
-test('Mis sedes comunica la etapa, el gasto ausente y el mensaje del backend', async () => {
+test('Mis sedes comunica la etapa y el error sin mostrar métricas de sedes sin analizar', async () => {
   const client = new QueryClient()
   let now = 0
   const processing = createMockClient('procesando', () => now)
@@ -57,13 +59,16 @@ test('Mis sedes comunica la etapa, el gasto ausente y el mensaje del backend', a
   client.setQueryData(['sede', site.id], await processing.obtenerSede(site.id))
   let html = render(client)
   assert.match(html, /Leyendo los recibos/)
-  assert.match(html, /Gasto aún no disponible/)
+  assert.match(html, /Análisis pendiente/)
+  assert.doesNotMatch(html, /Dinero recuperable|Gasto mensual promedio|Fallas detectadas|S\/ 0/)
   assert.doesNotMatch(html, /Ver análisis/)
   client.setQueryData(['sedes'], [{ ...site, estado: 'error' }])
   client.setQueryData(['sede', site.id], { ...await processing.obtenerSede(site.id), estado: 'error', error: 'No pudimos leer el archivo.' })
   html = render(client)
   assert.match(html, /Con error/)
+  assert.match(html, /Análisis no disponible/)
   assert.match(html, /No pudimos leer el archivo/)
+  assert.doesNotMatch(html, /Dinero recuperable|Gasto mensual promedio|Fallas detectadas|S\/ 0/)
   now = 7500
   client.setQueryData(['sedes'], await processing.listarSedes())
   assert.match(render(client), /Ver análisis/)

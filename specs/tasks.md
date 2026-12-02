@@ -199,12 +199,12 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   la sede del ejemplo.
 - [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
-  - Integrado `origin/main` (`1ee668b`) en `frontend`. B16 está publicada en
-    `main`. B15 y B17 siguen abiertas.
+  - `frontend` incorporó `origin/main` (`ea9fa7b`) por avance rápido. B15 y
+    B16 están implementadas. B17 sigue abierta.
   - `scripts.cargar_demo` aceptó las huellas de `textos.json` y cargó Salaverry
-    con sus 13 hallazgos en `sqlite:///./f10.db`. API local en
-    `http://127.0.0.1:8001/api/v1` y frontend real en `http://localhost:5173`.
-    El puerto 8000 ya estaba ocupado.
+    con sus 13 hallazgos en una base SQLite de prueba, con una copia de los
+    datos procesados. API en `http://127.0.0.1:8002/api/v1` y frontend real en
+    `http://localhost:5173`.
   - API real verificada: salud, listado, detalle, gasto, fallas, acciones,
     plano y las 11 evidencias asociadas a hallazgos o acciones de las pestañas.
     En Edge a 320 y 1280 px se cotejaron las cifras, orden, textos, gráficos,
@@ -215,28 +215,50 @@ video, láminas y entrega (hasta las 4:00 p.m.).
     pendientes la respuesta real con fuentes, el historial de una
     conversación exitosa y CA9.1/CA9.2 hasta configurar `ANTHROPIC_API_KEY`
     para el proveedor Claude del chat.
-  - B15: `POST /sedes` devuelve 405. El formulario F8 y el avance por etapas
-    siguen disponibles con mocks explícitos. Queda pendiente comprobar la
-    carga y el procesamiento reales de Salaverry y el ZIP sin CSV (CA2.1 y CA2.2).
+  - B15 local: el formulario envió multipart y recibió 202. Se comprobó el
+    paso por consumo y el error de ZIP sin CSV (CA2.2) con documentos de
+    prueba, además del 400 para datos faltantes. Se retiró únicamente el
+    registro «Prueba aislada ZIP sin CSV» de la base de prueba tras
+    confirmar sus archivos y que carecía de datos dependientes. Las pruebas
+    de backend verifican el camino exitoso con caché y archivos sintéticos. En este
+    equipo faltan el CSV o ZIP original de Zeia, el plano y los recibos
+    originales de Salaverry para validar la coincidencia con `huellas.json`,
+    el procesamiento completo y la navegación al análisis (CA2.1).
+  - Prueba reportada por Ayrthon en su laptop, según la confirmación recibida:
+    pantallas, chat y Agregar sede con la API real. La validación local del
+    alta exitosa y del chat con respuestas y fuentes reales sigue pendiente.
   - Un fallo de conexión en modo real muestra el error y permite reintentar
     sin cambiar a la demo. Modo mock verificado en `http://127.0.0.1:5181`.
     Las pruebas cubren la variante de evidencia de recibo, ausente entre las
     11 evidencias reales verificadas, y las respuestas de ejemplo del chat.
-  - Verificación: 30 pruebas de frontend, build, lint y `git diff --check`.
-    Suite de backend: 610 aprobadas y una omitida.
+  - Verificación local final: 33 pruebas de frontend, build, lint y
+    `git diff --check`. Pruebas de backend enfocadas en registro, pipeline,
+    huellas y chat: 32 aprobadas y una omitida por falta de datos crudos.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
   Tras la revisión visual, Mis sedes dedica el hero a la marca y ubica la
   tarjeta «Agregar sede» al final de la cuadrícula de establecimientos.
   El formulario presenta el nombre en un bloque compacto, separado de
   los documentos de la investigación.
-  Refinamiento visual implementado y aprobado en la revisión visual.
-  En F10 se cotejaron las pantallas de lectura y las pistas disponibles con
-  la API real en escritorio y móvil. Quedan pendientes la revisión con lector
-  de pantalla, el flujo real de registro y la presentación de una respuesta
-  del chat con fuentes reales. Para una ampliación posterior, coordinar con
-  backend los campos de empresa, tipo de establecimiento, ubicación,
-  superficie y horarios de atención.
+  Refinamiento visual aprobado. Se aplicaron las correcciones finales:
+  soles con espacios y sin decimales, fechas legibles sin cambio de día y
+  cabecera y caja del chat separadas del área de mensajes. Según el criterio
+  confirmado por Ayrthon, Fallas y Qué hacer comparan el menor promedio
+  diario medido con el consumo típico del mismo registro. Se conserva el
+  signo de la medición, el detalle técnico y la ausencia de comparación
+  si falta la referencia. Mis sedes muestra «Análisis pendiente» o
+  «Análisis no disponible» para sedes aún sin analizar, y conserva los
+  ceros legítimos de las sedes listas.
+
+  Se verificaron teclado, foco, estructura accesible, montos, estados,
+  pistas y formulario en Edge. En la revisión final a 320 y 1280 px se
+  comprobó el acceso a Salaverry desde «Ver análisis», las tres pestañas,
+  las pistas y la comparación corregida. Se verificó el chat con ocho
+  turnos, fuentes y desplazamiento en el mock explícito. F11 queda abierta
+  para la prueba manual con lector de pantalla y la revisión local del alta exitosa y de
+  una respuesta real del chat con fuentes. Para una ampliación posterior,
+  coordinar con backend los campos de empresa, tipo de establecimiento,
+  ubicación, superficie y horarios de atención.
 - [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.
 
 ## Entrega (miércoles 2, hasta las 4:00 p.m.)

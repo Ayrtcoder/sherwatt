@@ -50,6 +50,11 @@ export function SedeCard({ site }: { site: SedeResumen }) {
           <p className="text-sm text-muted-foreground">{stages[latest.etapa]}</p>
         )}
         {site.estado === 'error' && latest?.error && <p className="text-sm text-critical-text">{latest.error}</p>}
+        {site.estado !== 'lista' && (
+          <p className="text-sm text-muted-foreground">
+            {site.estado === 'procesando' ? 'Análisis pendiente.' : 'Análisis no disponible.'}
+          </p>
+        )}
       </div>
       {site.estado !== 'lista' && detail.isError && !detail.isFetching && (
         <EstadoError
@@ -58,20 +63,22 @@ export function SedeCard({ site }: { site: SedeResumen }) {
         />
       )}
 
-      <dl className="grid min-w-0 items-center gap-3 border-t border-border pt-4 @2xl:grid-cols-[1.25fr_1fr_1fr]">
-        <div className="rounded-control bg-[var(--chart-hover)] p-3">
-          <dt className="text-sm text-muted-foreground">Dinero recuperable al año</dt>
-          <dd><MontoSoles monto={site.recuperable_anio} className="text-success-text" /></dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">Gasto mensual promedio</dt>
-          <dd><MontoSoles monto={site.gasto_mensual_promedio} textoSinMonto="Gasto aún no disponible" className={site.gasto_mensual_promedio === null ? undefined : 'text-xl'} /></dd>
-        </div>
-        <div className="flex flex-wrap items-baseline gap-2">
-          <dt className="text-sm text-muted-foreground">Fallas detectadas</dt>
-          <dd className="font-semibold tabular-nums">{site.fallas}</dd>
-        </div>
-      </dl>
+      {site.estado === 'lista' && (
+        <dl className="grid min-w-0 items-center gap-3 border-t border-border pt-4 @2xl:grid-cols-[1.25fr_1fr_1fr]">
+          <div className="rounded-control bg-[var(--chart-hover)] p-3">
+            <dt className="text-sm text-muted-foreground">Dinero recuperable al año</dt>
+            <dd><MontoSoles monto={site.recuperable_anio} className="text-success-text" /></dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">Gasto mensual promedio</dt>
+            <dd><MontoSoles monto={site.gasto_mensual_promedio} textoSinMonto="Gasto aún no disponible" className={site.gasto_mensual_promedio === null ? undefined : 'text-xl'} /></dd>
+          </div>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <dt className="text-sm text-muted-foreground">Fallas detectadas</dt>
+            <dd className="font-semibold tabular-nums">{site.fallas}</dd>
+          </div>
+        </dl>
+      )}
 
       {site.estado === 'lista' && (
         <div className="mt-auto border-t border-border pt-3">

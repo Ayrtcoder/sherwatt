@@ -55,19 +55,19 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
   function send(text: string, clearDraft = false) {
     if (!ready || !text.trim() || client.getQueryData<typeof conversation>(chatKey(siteId))?.pending) return
     if (clearDraft) setDraft('')
-    input.current?.focus()
+    input.current?.focus({ preventScroll: true })
     void sendSiteMessage(client, api.enviarChat, siteId, text)
   }
 
   const body = (
     <>
-      {isDemo && <p className="border-b border-border px-4 py-2 text-sm text-muted-foreground">Modo demostración · Respuestas de ejemplo</p>}
+      {isDemo && <p className="shrink-0 border-b border-border px-4 py-2 text-sm text-muted-foreground">Modo demostración · Respuestas de ejemplo</p>}
       <div
         ref={attachViewport}
         tabIndex={0}
         role="log"
         aria-label="Conversación con Sherwatt"
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm leading-relaxed focus-visible:outline-offset-[-2px]"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain scroll-py-4 p-4 text-sm leading-relaxed focus-visible:outline-offset-[-2px]"
       >
         <p className="rounded-panel rounded-tl-sm border border-border bg-background p-3">Hola, soy Sherwatt. Puedo ayudarte a entender el gasto eléctrico de tu sede y qué hacer al respecto.</p>
         {!ready && <p role="status" className="text-muted-foreground">{blocked}</p>}
@@ -133,8 +133,8 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
   const context = siteName ? `Sede: ${siteName}` : 'Chat de la sede'
 
   if (desktop) return (
-    <aside aria-label="Chat de la sede" className="sticky top-4 col-start-2 row-start-1 flex h-[min(42rem,calc(100dvh-2rem))] min-w-0 flex-col self-start rounded-panel border border-border bg-card shadow-surface">
-      <header className="space-y-1 rounded-t-panel border-b border-border bg-foreground p-4 text-card">
+    <aside aria-label="Chat de la sede" className="sticky top-4 col-start-2 row-start-1 flex h-[min(42rem,calc(100dvh-2rem))] min-h-0 min-w-0 flex-col self-start overflow-hidden rounded-panel border border-border bg-card shadow-surface">
+      <header className="shrink-0 space-y-1 rounded-t-panel border-b border-border bg-foreground p-4 text-card">
         <h2 className="flex items-center gap-2 font-bold"><ScanSearch aria-hidden="true" className="size-5 text-[var(--smart-mint)]" /> Sherwatt</h2>
         <p className="text-sm text-[var(--smart-mint)]">Tu detective energético</p>
         <p className="text-sm font-medium [overflow-wrap:anywhere]">{context}</p>
@@ -148,8 +148,8 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
       <DialogTrigger className="inline-flex items-center gap-2 justify-self-start rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
         <MessageCircle aria-hidden="true" className="size-5" /> Abrir chat con Sherwatt
       </DialogTrigger>
-      <DialogContent closeLabel="Cerrar chat" className="[&>button]:bg-card flex h-[min(42rem,calc(100dvh-1rem))] max-w-lg flex-col overflow-hidden p-0 sm:p-0">
-        <header className="space-y-1 rounded-t-panel border-b border-border bg-foreground p-4 text-card pr-14">
+      <DialogContent closeLabel="Cerrar chat" className="[&>button]:bg-card flex h-[min(42rem,calc(100dvh-1rem))] min-h-0 max-w-lg flex-col overflow-hidden p-0 sm:p-0">
+        <header className="shrink-0 space-y-1 rounded-t-panel border-b border-border bg-foreground p-4 pr-14 text-card">
           <DialogTitle className="flex items-center gap-2 font-heading text-section-title font-bold"><ScanSearch aria-hidden="true" className="size-5 text-[var(--smart-mint)]" /> Sherwatt</DialogTitle>
           <DialogDescription className="text-sm text-[var(--smart-mint)]">Tu detective energético</DialogDescription>
           <p className="text-sm font-medium [overflow-wrap:anywhere]">{context}</p>
