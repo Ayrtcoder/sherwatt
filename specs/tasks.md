@@ -218,10 +218,10 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   `npm run lint` y `git diff --check`. Se verificó el chat en Edge a 320 y
   1280 px. En la demostración, la respuesta preparada se muestra únicamente en
   la sede del ejemplo.
-- [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
+- [x] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
   - `frontend` incorporó `origin/main` (`ea9fa7b`) por avance rápido. B15 y
-    B16 están implementadas. B17 sigue abierta.
+    B16 están implementadas. B17 cerrada.
   - `scripts.cargar_demo` aceptó las huellas de `textos.json` y cargó Salaverry
     con sus 13 hallazgos en una base SQLite de prueba, con una copia de los
     datos procesados. API en `http://127.0.0.1:8002/api/v1` y frontend real en
@@ -255,6 +255,8 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   - Verificación local final: 33 pruebas de frontend, build, lint y
     `git diff --check`. Pruebas de backend enfocadas en registro, pipeline,
     huellas y chat: 32 aprobadas y una omitida por falta de datos crudos.
+  - Cerrada el 2026-12-01 en la prueba completa de B17: pantallas, chat con
+    respuestas y fuentes reales y Agregar sede (46 s sin IA) con la API real.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
   Tras la revisión visual, Mis sedes dedica el hero a la marca y ubica la
@@ -265,9 +267,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   soles con espacios y sin decimales, fechas legibles sin cambio de día y
   cabecera y caja del chat separadas del área de mensajes. Según el criterio
   confirmado por Ayrthon, Fallas y Qué hacer comparan el menor promedio
-  diario medido con el consumo típico del mismo registro. Se conserva el
-  signo de la medición, el detalle técnico y la ausencia de comparación
-  si falta la referencia. Mis sedes muestra «Análisis pendiente» o
+  diario medido con el consumo típico del mismo registro. La potencia
+  negativa del sensor se muestra como 0; se conservan el detalle técnico
+  y la ausencia de comparación si falta la referencia. Mis sedes muestra «Análisis pendiente» o
   «Análisis no disponible» para sedes aún sin analizar, y conserva los
   ceros legítimos de las sedes listas.
 
@@ -284,7 +286,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ## Entrega (miércoles 2, hasta las 4:00 p.m.)
 
-- [ ] **E1. README.** Qué es Sherwatt, cómo correrlo (incluye `cargar_demo`),
+- [x] **E1. README.** Qué es Sherwatt, cómo correrlo (incluye `cargar_demo`),
   qué hace cada agente, con qué se construyó (Claude Code, Codex, SDD) y por qué
   la solución necesita agentes.
 - [ ] **E2. Video de 1 minuto.** Problema → la sede → plata → fallas → qué hacer →
