@@ -11,6 +11,7 @@ google-genai==3.6.1
 anthropic==2.14.0
 pypdfium2==5.15.2
 pillow==13.0.0
+python-multipart==0.0.34
 
 # --- Pruebas y formato ---
 pytest==9.2.0

@@ -1,6 +1,9 @@
 """B8b: lector de plano con respuestas grabadas (sin IA)."""
 
+import io
+
 import pytest
+from PIL import Image, ImageDraw
 
 from app.services.agents.llm import LLMInvalidOutputError, LLMResult, Message, TokenUsage
 from app.services.agents.plan_reader import (
@@ -308,10 +311,29 @@ def test_invalid_json_is_retried() -> None:
 # --- Archivos ---------------------------------------------------------------------------
 
 
-def test_files_must_be_pdf() -> None:
-    with pytest.raises(PlanReaderError, match="PDF"):
-        render_files([("plano.png", b"x")])
+def test_files_must_be_pdf_or_image() -> None:
+    with pytest.raises(PlanReaderError, match="PDF o en imagen"):
+        render_files([("plano.dwg", b"x")])
     with pytest.raises(PlanReaderError, match="No hay archivos"):
         render_files([])
     with pytest.raises(PlanReaderError, match="no es un PDF válido"):
         render_files([("plano.pdf", b"x")])
+    with pytest.raises(PlanReaderError, match=r"plano\.png: La imagen no se puede abrir"):
+        render_files([("plano.png", b"x")])
+
+
+def test_image_is_one_sheet_without_pdf_text() -> None:
+    """R2: el plano también puede venir en imagen; cada imagen es una lámina."""
+    image = Image.new("RGB", (3000, 1500), "white")
+    draw = ImageDraw.Draw(image)
+    for x in range(0, 3000, 40):
+        draw.line((x, 0, x, 1500), fill="black", width=2)
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG")
+    pdf = drawing_pdf([(1000, 800, True)])
+    sheets = render_files([("hoja1.pdf", pdf), ("hoja2.JPG", buffer.getvalue())])
+    assert [s.archivo for s in sheets] == ["hoja1.pdf", "hoja2.JPG"]
+    photo = sheets[1]
+    assert (photo.width, photo.height) == (3000, 1500)
+    assert photo.lines == [] and photo.tiles
+    assert max(photo.overview_size) == 1568

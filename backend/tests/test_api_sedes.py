@@ -154,10 +154,12 @@ def test_unknown_finding(api: TestClient) -> None:
     assert response.json() == {"error": "No encontramos ese hallazgo en esta sede."}
 
 
-def test_not_implemented_routes_are_clear(api: TestClient) -> None:
-    """POST /sedes (B15) aún no existe: error simple, sin IA. El chat (B16) se prueba
-    en test_api_chat.py."""
-    assert api.post(f"{API}/sedes").json() == {"error": "Esta acción no está permitida aquí."}
+def test_post_without_data_is_clear(api: TestClient) -> None:
+    """POST /sedes sin datos: error simple, sin crear nada (el resto en
+    test_api_sedes_post.py). El chat (B16) se prueba en test_api_chat.py."""
+    response = api.post(f"{API}/sedes")
+    assert response.status_code == 400
+    assert response.json() == {"error": "Escribe el nombre de la sede."}
 
 
 # --- Orden y sede en proceso con datos sintéticos -----------------------------------

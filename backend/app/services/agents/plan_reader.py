@@ -18,7 +18,12 @@ from typing import TypeVar
 from pydantic import BaseModel
 
 from app.services.agents.llm import LLMClient, LLMInvalidOutputError, Message, TokenUsage
-from app.services.agents.plan_images import SheetImages, render_pdf
+from app.services.agents.plan_images import (
+    IMAGE_EXTENSIONS,
+    SheetImages,
+    render_image,
+    render_pdf,
+)
 from app.services.agents.plan_readout import (
     ElementsReadout,
     SheetsReadout,
@@ -44,7 +49,7 @@ STEP_SHEETS = "láminas"
 STEP_DIAGRAM = "diagrama"
 
 MSG_NO_FILES = "No hay archivos del plano para leer."
-MSG_NOT_PDF = "El plano debe venir en PDF ({name})."
+MSG_NOT_PDF = "El plano debe venir en PDF o en imagen PNG o JPG ({name})."
 MSG_EMPTY = "La IA no devolvió la lectura del paso «{step}»."
 MSG_NO_GENERAL = (
     "No encontramos el diagrama unifilar general en el plano (la lámina que muestra la "
@@ -258,15 +263,20 @@ def _ask(
 
 
 def render_files(files: list[tuple[str, bytes]]) -> list[SheetImages]:
-    """Láminas de todos los PDF, en orden. Lanza PlanReaderError si uno no sirve."""
+    """Láminas de todos los archivos (PDF: una por página; PNG o JPG: una), en
+    orden. Lanza PlanReaderError si uno no sirve."""
     if not files:
         raise PlanReaderError(MSG_NO_FILES)
     sheets: list[SheetImages] = []
     for name, data in files:
-        if not name.lower().endswith(".pdf"):
+        lower = name.lower()
+        if not lower.endswith((".pdf", *IMAGE_EXTENSIONS)):
             raise PlanReaderError(MSG_NOT_PDF.format(name=name))
         try:
-            sheets.extend(render_pdf(data, name))
+            if lower.endswith(".pdf"):
+                sheets.extend(render_pdf(data, name))
+            else:
+                sheets.append(render_image(data, name))
         except ValueError as error:
             raise PlanReaderError(f"{name}: {error}") from None
     return sheets

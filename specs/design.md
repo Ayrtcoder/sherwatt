@@ -74,6 +74,51 @@ Si una etapa falla, `sedes.estado = "error"` y `sedes.error` guarda un mensaje
 en lenguaje simple. Si existe caché en `data/procesado/<sede>/`, las etapas 2 y
 3 la usan y no llaman a la IA.
 
+**Agregar sede (B15, `services/site_upload.py` y `services/pipeline.py`).**
+
+- **Recepción.** `POST /sedes` revisa al instante el nombre, que venga cada
+  archivo, su extensión y su firma (`%PDF`, ZIP, PNG, JPEG); si algo falla,
+  responde `400` sin crear la sede. Si todo está bien, crea la sede
+  (`procesando`, `consumo`) con `carpeta = subidas/<id>-<8 hex al azar>`, copia
+  los originales por partes a `DATA_DIR/crudo/subidas/<id>-<hex>/{consumo,plano,recibos}/`
+  (no van al repositorio) calculando su SHA-256, responde `202` y encola
+  `run_pipeline` con `BackgroundTasks`.
+- **Etapas.** Cada una escribe sus archivos en `DATA_DIR/procesado/subidas/<id>-<hex>/`
+  con el mismo formato de la tabla de abajo (la carpeta no va al repositorio y no
+  tiene `sede.json`, así que `cargar_demo` no la carga): consumo (`ingest` →
+  4 archivos), plano (lector → `plano.json` y `areas.json`; acepta PDF y también
+  PNG/JPG, cada imagen es una lámina sin texto del PDF), recibos (lector, uno
+  por PDF → `recibos.json`), análisis (detectores en memoria), textos (asesor →
+  `textos.json`). Al final, **en una sola transacción**, se carga todo a la base
+  con el mismo código que `cargar_demo` y la sede pasa a `lista`.
+- **Errores.** El mensaje empieza con la etapa ("Consumo: …", "Plano: …",
+  "Recibos: …") y nombra el archivo cuando se sabe; `etapa` queda en la que falló.
+  Un error inesperado guarda "Ocurrió un error inesperado en la etapa <etapa>.
+  Intenta de nuevo." y la traza solo va al log. **Textos:** si el asesor no
+  aprueba o la IA falla, la sede queda `lista` sin textos (título y explicación
+  null, acción del detector), como `cargar_demo` sin `textos.json`.
+- **Reinicio.** Al arrancar la API, toda sede en `procesando` pasa a `error` con
+  "El procesamiento se interrumpió. Vuelve a subir los archivos." No se reanuda.
+- **Caché por huella (`services/fingerprints.py`).** Cada carpeta puede tener
+  `huellas.json`: `consumo` (SHA-256 del CSV; si llegó en ZIP, del CSV de
+  adentro, igual que `ingesta.json`), `plano` (lista ordenada de las huellas de
+  sus archivos) y `recibos` ({huella: mes}). Antes de cada etapa se buscan
+  huellas iguales en las carpetas de `DATA_DIR/procesado/` y `procesado/subidas/`:
+  consumo igual → se copian sus 4 archivos; plano igual (mismo conjunto) → se
+  copian `plano.json` y `areas.json` si el consumo vino de la misma carpeta, y si
+  no, se rearma con `build_plan` desde su `lectura` y los medidores nuevos; cada
+  recibo conocido → su `BillData`, y solo los nuevos van a la IA; textos → un
+  `textos.json` de otra carpeta que pase `read_candidate` con los hallazgos
+  nuevos. Así, volver a subir los archivos de una sede ya procesada no llama a la
+  IA. `python -m scripts.registrar_huellas --sede <carpeta>` escribe el
+  `huellas.json` de una sede de demo desde sus archivos de `DATA_DIR/crudo/`
+  (el mes de cada recibo sale de `crudo/lector_recibos/<sede>/llamadas.json`).
+- **Modelos por etapa.** Plano: `PLANO_LLM_PROVIDER`/`PLANO_LLM_MODEL` (por
+  defecto `claude`, `claude-sonnet-5-5`). Recibos: `LLM_PROVIDER`/`LLM_MODEL`.
+  Textos: `TEXTOS_LLM_PROVIDER`/`TEXTOS_LLM_MODEL` (por defecto `claude`).
+  Sin caché, una sede como Salaverry cuesta unos USD 0,61 (plano 0,33, recibos
+  0,064 con `gemini-3.5-flash-lite`, textos 0,22).
+
 **Consumo procesado** (`data/procesado/<sede>/`, va al repositorio; lo escribe
 `python -m scripts.procesar_consumo` y lo lee `cargar_demo`). Los medidores se
 nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
@@ -87,6 +132,7 @@ nombran por `nombre`, no por id (los id los pone la base al cargar). Cifras con
 | `ingesta.json` | Resumen: `archivo` y `sha256` del CSV de origen, `filas_leidas`, `filas_repetidas_eliminadas`, `pares_duplicados` (`duplicado`, `original`, `correlacion`, `diferencia_media`) |
 | `recibos.json` | Lista de recibos en el formato `BillData` (`billing/models.py`): datos del recibo, `cargos` (con `moneda` y `lleva_igv`) y totales. Lo escribe el lector de recibos (B7). **Salaverry:** escrito por el lector (B7) el 2026-11-30 y verificado contra `backend/tests/fixtures/recibos_referencia.json` (lectura manual): monto, categoría y `lleva_igv` de cada cargo, totales, subtotales y fechas exactos; el concepto es el texto original del recibo. `python -m scripts.leer_recibos` guarda primero un candidato en `data/crudo/lector_recibos/<sede>/` (no va al repositorio; incluye `llamadas.json` con tokens y costo) y solo con `--reemplazar` lo copia aquí |
 | `sede.json` | Datos de la sede que no salen de los archivos: `nombre` (el que ve el gerente). `cargar_demo` carga cada carpeta de `data/procesado/` que lo tenga |
+| `huellas.json` | Huellas SHA-256 de los archivos de origen (consumo, plano y recibos con su mes), para la caché de B15 (ver "Agregar sede") |
 | `plano.json` | Formato `PlanData` (`services/plan/models.py`): `lectura` (lo que leyó la IA, formato `PlanReadout`: láminas con su código, título, si son el unifilar general y si son de otra obra; elementos con `codigo`, `nombre_plano`, `nombre`, `area`, `alias`, `tipo`, `padre`, `otros_padres`, **todas** sus `cifras` y `lamina`) y `elementos` (lo que calcula Python a partir de la lectura, §2.1). Lo escribe `python -m scripts.leer_plano`, que guarda primero un candidato en `data/crudo/lector_plano/<sede>/<origen>/` (`<origen>` = `referencia` o el modelo de IA; con la IA incluye `llamadas.json` con tokens, costo y qué no cuadró, y si la lectura falla, `lectura_fallida.json` con las láminas del paso 1 y la última respuesta; no va al repositorio) y solo con `--reemplazar` lo copia aquí. `--solo-recortes` guarda las imágenes que se enviarían en `data/crudo/lector_plano/<sede>/recortes/` (nunca van al repositorio) y estima tokens y costo por modelo, sin llamar a la IA. La comparación con la referencia es campo por campo y sin tolerancia; no bloquean: `nombre`, `area` y título y código de lámina (textos), un código o padre que solo cambia en mayúsculas, tildes, espacios o signos, o que es el otro código impreso del mismo elemento (el código de uno es alias del otro, en los dos sentidos), ni `otra_obra` de una lámina que no es de unifilar general (no se lee en detalle ni se usa). La `lamina` de cada elemento se compara por el archivo de esa lámina. Si no existe, la sede no tiene `equipos`. **Provisional en Salaverry:** escrito el 2026-11-30 con `--desde-referencia --reemplazar` desde `backend/tests/fixtures/plano_referencia.json` (lectura manual de IE-02, F3, revisada contra la lámina); la salida del lector con IA (B8b) se compara contra él y solo lo reemplaza si cumple su criterio |
 | `areas.json` | Lista con `medidor` (medidor general), `tablero` (código del tablero en el plano) y `area` (nombre para mostrar); ver §8 "Nombres de áreas". Lo lee solo `services/areas.py`. `leer_plano` lo genera junto con el candidato: una fila por medidor general unido a un elemento que tiene `area`. Solo se reemplaza con `--reemplazar-areas` (cambia nombres que ve el gerente). **Provisional en Salaverry:** escrito a mano desde `plano_referencia.md` |
 
@@ -612,7 +658,8 @@ de esa sede falla antes de guardarla. El responsable siempre viene del detector.
 no es de esa sede. `409` ("La sede todavía se está procesando.") en `/plata`,
 `/fallas`, `/acciones`, `/evidencia` y `/plano` si la sede no está "lista"
 (`/sedes/{id}` sí responde, para mostrar el avance). `/chat` también devuelve
-`404` y `409`. `POST /sedes` (B15) aún no existe.
+`404` y `409`. `POST /sedes` devuelve `400` si falta el nombre o un archivo, o
+si un archivo no es del tipo pedido (el mensaje dice cuál).
 
 **Nombres de áreas.** Un área es un medidor general (`reparto_por_area`) o
 "Sin medir". En la API cada área tiene:
@@ -678,6 +725,10 @@ Campos: `nombre` (texto), `consumo` (CSV o ZIP), `plano` (uno o más PDF/PNG/JPG
 ```json
 { "id": 2, "estado": "procesando", "etapa": "consumo" }
 ```
+
+El avance se consulta con `GET /sedes/{id}` (§2, "Agregar sede"). Errores `400`:
+"Escribe el nombre de la sede.", "Falta el archivo de <consumo|plano|recibos>.",
+"<archivo>: <qué tipo se esperaba>."
 
 ### `GET /sedes/{id}`
 
@@ -938,13 +989,17 @@ Rutas (React Router):
 | `LLM_MAX_RETRIES` | `2` | Reintentos ante errores temporales de la IA |
 | `CHAT_LLM_PROVIDER` | `claude` | Proveedor del chat: `gemini` o `claude` (§7) |
 | `CHAT_LLM_MODEL` | (vacío) | Modelo del chat; vacío = `claude-sonnet-5-5` o `gemini-3.5-flash-lite` según `CHAT_LLM_PROVIDER` |
+| `PLANO_LLM_PROVIDER` | `claude` | Proveedor del lector de plano en `POST /sedes` (§2, B15) |
+| `PLANO_LLM_MODEL` | (vacío) | Modelo del lector de plano; vacío = el predeterminado del proveedor |
+| `TEXTOS_LLM_PROVIDER` | `claude` | Proveedor del asesor y el revisor en `POST /sedes` (§2, B15) |
+| `TEXTOS_LLM_MODEL` | (vacío) | Modelo del asesor y el revisor; vacío = el predeterminado del proveedor |
 | `GEMINI_API_KEY` | — | Clave de Gemini |
 | `ANTHROPIC_API_KEY` | — | Clave de Claude |
 | `TIPO_CAMBIO` | `3.45` | S/ por USD |
 | `DATA_DIR` | `../data` | Carpeta de datos procesados y crudos |
 | `CORS_ORIGINS` | `http://localhost:5173` | Frontend permitido (varios, separados por coma) |
 
-`LLM_MODEL`, `CHAT_LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
+`LLM_MODEL`, `CHAT_LLM_MODEL`, `PLANO_LLM_MODEL`, `TEXTOS_LLM_MODEL` y las claves de IA son opcionales: la app y las pruebas arrancan con
 ellas vacías (NF8). Si `DATA_DIR` es una ruta relativa, se resuelve respecto a la
 carpeta `backend/`, no a la carpeta desde donde se ejecuta el comando. Lo mismo
 vale para una ruta relativa de SQLite en `DATABASE_URL` (por ejemplo

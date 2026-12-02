@@ -105,9 +105,13 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 - [x] **B14. Asesor y revisor de claridad.** Redactan títulos, explicaciones y
   acciones a partir de los hallazgos; máximo 2 vueltas de revisión. *R10,
   CA8.2, CA10.1. D§7, D§10.*
-- [ ] **B15. Pipeline y "agregar sede".** `POST /sedes` con archivos, procesamiento
+- [x] **B15. Pipeline y "agregar sede".** `POST /sedes` con archivos, procesamiento
   en segundo plano por etapas, uso de caché, errores en lenguaje simple.
   *R2, CA2.1, CA2.2. D§2.*
+  Hecho: `site_upload.py` (revisión y originales en `crudo/subidas/`), `pipeline.py`
+  (etapas, errores, carga final en una transacción), `fingerprints.py` (caché por
+  huella) y `scripts.registrar_huellas` (`huellas.json` de Salaverry). El plano
+  también acepta PNG/JPG. Un reinicio deja en error las sedes a medias.
 - [x] **B16. Chat.** Herramientas de D§7 + `POST /sedes/{id}/chat`. *R9, CA9.1,
   CA9.2.*
 - [ ] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
