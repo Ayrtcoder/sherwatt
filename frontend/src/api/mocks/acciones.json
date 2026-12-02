@@ -1,0 +1,83 @@
+[
+  {
+    "id": 3,
+    "hallazgo_id": 6,
+    "que_hacer": "Revisa qué queda encendido cuando la tienda cierra.",
+    "quien": "Mantenimiento",
+    "costo": null,
+    "ahorro_soles_anio": 28985,
+    "urgencia": "ya"
+  },
+  {
+    "id": 6,
+    "hallazgo_id": 9,
+    "que_hacer": "Pide a mantenimiento que revise el equipo que evita la multa del aire acondicionado y el tablero general del aire acondicionado que lo alimenta.",
+    "quien": "Mantenimiento",
+    "costo": "Bajo (revisión)",
+    "ahorro_soles_anio": 15435,
+    "urgencia": "ya"
+  },
+  {
+    "id": 1,
+    "hallazgo_id": 2,
+    "que_hacer": "Revisa con el proveedor el precio del contrato.",
+    "quien": "Gerencia / compras",
+    "costo": "Bajo (negociación)",
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 2,
+    "hallazgo_id": 5,
+    "que_hacer": "Investiga con mantenimiento por qué se apaga el equipo de frío 2.",
+    "quien": "Mantenimiento",
+    "costo": null,
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 4,
+    "hallazgo_id": 7,
+    "que_hacer": "Consulta al proveedor si conviene ampliar el límite del contrato.",
+    "quien": "Gerencia",
+    "costo": null,
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 5,
+    "hallazgo_id": 8,
+    "que_hacer": "Pide al proveedor revisar el cobro de abril y mayo.",
+    "quien": "Gerencia",
+    "costo": "Sin costo (reclamo)",
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 7,
+    "hallazgo_id": 10,
+    "que_hacer": "Prueba dejar un equipo de frío en servicio cuando baja la carga.",
+    "quien": "Mantenimiento",
+    "costo": "Bajo (prueba)",
+    "ahorro_soles_anio": null,
+    "urgencia": "este_mes"
+  },
+  {
+    "id": 8,
+    "hallazgo_id": 11,
+    "que_hacer": "Usa la medición real al cambiar equipos o contratar electricidad.",
+    "quien": "Gerencia / mantenimiento",
+    "costo": "Sin costo (planificación)",
+    "ahorro_soles_anio": null,
+    "urgencia": "planificar"
+  },
+  {
+    "id": 9,
+    "hallazgo_id": 12,
+    "que_hacer": "Instala sensores donde falta medición.",
+    "quien": "Mantenimiento",
+    "costo": null,
+    "ahorro_soles_anio": null,
+    "urgencia": "planificar"
+  }
+]

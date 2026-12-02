@@ -139,9 +139,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
 
 ### Domingo noche
 
-- [ ] **F1. Esqueleto.** Vite + React + TypeScript estricto + Tailwind + shadcn/ui
+- [x] **F1. Esqueleto.** Vite + React + TypeScript estricto + Tailwind + shadcn/ui
   + React Router + TanStack Query; rutas de D§9; layout con la marca Sherwatt.
-- [ ] **F1b. Estilo visual de Sherwatt.** Definir y aplicar la identidad:
+- [x] **F1b. Estilo visual de Sherwatt.** Definir y aplicar la identidad:
   - completar la sección "Estilo visual" de `AGENTS.md` (colores, tipografía,
     tarjetas, uso de colores con significado, tono "detective");
   - configurar el tema de Tailwind/shadcn con esos valores (variables CSS);
@@ -154,35 +154,89 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   - mostrarle `/estilo` a Ayrthon (5 minutos) antes de empezar las pantallas.
   El estilo lo decide el responsable del frontend; puede pasarle a Codex bocetos
   o referencias como imagen, indicando qué tomar de cada una.
+  Validación visual bajo el criterio de diseño delegado por Ayrthon, con
+  pruebas manuales y auditoría técnica satisfactorias. Esta validación
+  sustituyó la presentación de cinco minutos.
   *R10, NF1. D§9, D§10.*
-- [ ] **F2. Tipos y cliente de API.** `src/types/` según D§8; `src/api/` con
+- [x] **F2. Tipos y cliente de API.** `src/types/` según D§8; `src/api/` con
   `VITE_USE_MOCK`; ejemplos en `src/api/mocks/` con las cifras de Salaverry.
   Los mocks permiten simular, con una opción fácil de cambiar: espera de 1–2 s
   (cargando), respuesta de error, sede sin fallas (vacío) y sede en estado
   "procesando" en cada etapa. *D§8, D§9.*
+  Las 13 evidencias mock ya están disponibles. En F6 se completaron con
+  respuestas de la API local sobre los datos procesados de la demo.
 - [x] **F3. Revisar el plano.** Validar con las 7 hojas los tableros,
   transformadores y bancos de condensadores (apoya a B8). Hecha por Ayrthon:
   `backend/tests/fixtures/plano_referencia.md`.
 
 ### Lunes
 
-- [ ] **F4. Mis sedes.** Lista ordenada por plata recuperable, estados y botón
+- [x] **F4. Mis sedes.** Lista ordenada por plata recuperable, estados y botón
   "Agregar sede". *R1.*
-- [ ] **F5. "¿En qué se va tu plata?"** Gasto por área, gráfico mensual por tipo de
+- [x] **F5. "¿En qué se va tu plata?"** Gasto por área, gráfico mensual por tipo de
   cobro, aviso de "estimado". *R6.*
-- [ ] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
+  Pendientes de F5: validación con el backend real en F10 y revisión con lector
+  de pantalla en F11.
+- [x] **F6. "Lo que está fallando".** `HallazgoCard` como "caso" con etiqueta de
   certeza y botón de evidencia ("pistas") que abre `EvidenciaModal`. *R7.*
-- [ ] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
+- [x] **F7. "Qué hacer".** Acciones agrupadas por urgencia, con quién, costo y
   ahorro. *R8.*
+  Verificación aprobada: 20 pruebas, `npm run build`, `npm run lint` y
+  `git diff --check`. La validación con el backend real queda para F10.
 
 ### Martes (hasta el corte)
 
-- [ ] **F8. Agregar sede.** Formulario de subida y avance por etapas. *R2.*
-- [ ] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
+- [x] **F8. Agregar sede.** Formulario de subida y avance por etapas. *R2.*
+  Verificado con la API simulada, que identifica los resultados como «Datos de
+  demostración». Pasaron las 23 pruebas (`node --test --test-isolation=none`),
+  `npm run build` y `npm run lint`.
+  La carga con archivos reales de Salaverry (CA2.1) y la detección de un ZIP sin
+  CSV en el servidor (CA2.2) dependen de B15 y quedan pendientes para F10.
+- [x] **F9. Chat.** Panel lateral con historial y fuentes. *R9.*
+  Pasaron las 28 pruebas (`node --test --test-isolation=none`), `npm run build`,
+  `npm run lint` y `git diff --check`. Se verificó el chat en Edge a 320 y
+  1280 px. En la demostración, la respuesta preparada se muestra únicamente en
+  la sede del ejemplo.
 - [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
+  - Integrado `origin/main` (`1ee668b`) en `frontend`. B16 está publicada en
+    `main`. B15 y B17 siguen abiertas.
+  - `scripts.cargar_demo` aceptó las huellas de `textos.json` y cargó Salaverry
+    con sus 13 hallazgos en `sqlite:///./f10.db`. API local en
+    `http://127.0.0.1:8001/api/v1` y frontend real en `http://localhost:5173`.
+    El puerto 8000 ya estaba ocupado.
+  - API real verificada: salud, listado, detalle, gasto, fallas, acciones,
+    plano y las 11 evidencias asociadas a hallazgos o acciones de las pestañas.
+    En Edge a 320 y 1280 px se cotejaron las cifras, orden, textos, gráficos,
+    fuentes y navegación cruzada con las respuestas HTTP. El cliente existente
+    fue compatible sin cambios de código o contrato.
+  - B16: se verificaron el envío, la espera, el 503 previsto sin clave, el
+    reintento y la persistencia del estado al cambiar de pestaña. Quedan
+    pendientes la respuesta real con fuentes, el historial de una
+    conversación exitosa y CA9.1/CA9.2 hasta configurar `ANTHROPIC_API_KEY`
+    para el proveedor Claude del chat.
+  - B15: `POST /sedes` devuelve 405. El formulario F8 y el avance por etapas
+    siguen disponibles con mocks explícitos. Queda pendiente comprobar la
+    carga y el procesamiento reales de Salaverry y el ZIP sin CSV (CA2.1 y CA2.2).
+  - Un fallo de conexión en modo real muestra el error y permite reintentar
+    sin cambiar a la demo. Modo mock verificado en `http://127.0.0.1:5181`.
+    Las pruebas cubren la variante de evidencia de recibo, ausente entre las
+    11 evidencias reales verificadas, y las respuestas de ejemplo del chat.
+  - Verificación: 30 pruebas de frontend, build, lint y `git diff --check`.
+    Suite de backend: 610 aprobadas y una omitida.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
+  Tras la revisión visual, Mis sedes dedica el hero a la marca y ubica la
+  tarjeta «Agregar sede» al final de la cuadrícula de establecimientos.
+  El formulario presenta el nombre en un bloque compacto, separado de
+  los documentos de la investigación.
+  Refinamiento visual implementado y aprobado en la revisión visual.
+  En F10 se cotejaron las pantallas de lectura y las pistas disponibles con
+  la API real en escritorio y móvil. Quedan pendientes la revisión con lector
+  de pantalla, el flujo real de registro y la presentación de una respuesta
+  del chat con fuentes reales. Para una ampliación posterior, coordinar con
+  backend los campos de empresa, tipo de establecimiento, ubicación,
+  superficie y horarios de atención.
 - [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.
 
 ## Entrega (miércoles 2, hasta las 4:00 p.m.)

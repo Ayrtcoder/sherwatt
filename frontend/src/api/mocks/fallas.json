@@ -1,0 +1,52 @@
+[
+  {
+    "id": 6,
+    "detector": "noches_anomalas",
+    "titulo": "Puedes ahorrar hasta S/ 2 415 al mes mientras tu local está cerrado",
+    "explicacion": "En 28 noches el consumo con la tienda cerrada superó el de tus mejores noches. El ahorro es un máximo posible, supone que todas las noches queden como las mejores y llegaría a S/ 28 985 al año.",
+    "soles_mes": 2415,
+    "certeza": "confirmado",
+    "nota_certeza": "El ahorro es el máximo posible: supone que cada noche quede como las mejores (unos 7 kW). Desde julio ya pasa en 1 de cada 3 noches.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/6"
+  },
+  {
+    "id": 8,
+    "detector": "cobro_vad",
+    "titulo": "Tu recibo pudo cobrarte S/ 1 315 al mes de más por usar la red",
+    "explicacion": "En abril y mayo la base del cargo por usar la red de la distribuidora superó tu máximo uso registrado, así que probablemente te cobraron de más. Verifícalo con el proveedor.",
+    "soles_mes": 1315,
+    "certeza": "probable",
+    "nota_certeza": "A verificar con el proveedor.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/8"
+  },
+  {
+    "id": 9,
+    "detector": "banco_condensadores",
+    "titulo": "Pagas S/ 1 286 al mes de multa por equipos que desperdician electricidad",
+    "explicacion": "Tu equipo que evita la multa del aire acondicionado rinde 46 % de su capacidad según el plano. La causa la confirma mantenimiento.",
+    "soles_mes": 1286,
+    "certeza": "confirmado",
+    "nota_certeza": "Rendimiento medido; la causa la confirma mantenimiento. El plano da cifras distintas para el tamaño del equipo (220,8, 216 y 129); usamos la menor, 129.",
+    "evidencia_url": "/api/v1/sedes/1/evidencia/9"
+  },
+  {
+    "id": 5,
+    "detector": "equipo_apagado",
+    "titulo": "Tu equipo de frío 2 no consumió nada durante 14 días de horario de tienda",
+    "explicacion": "Este equipo suele funcionar, pero el sensor no registró consumo en 14 días mientras la tienda estaba abierta.",
+    "soles_mes": null,
+    "certeza": "confirmado",
+    "nota_certeza": null,
+    "evidencia_url": "/api/v1/sedes/1/evidencia/5"
+  },
+  {
+    "id": 7,
+    "detector": "limite_contrato",
+    "titulo": "Tu uso máximo llega a 99 % del límite de tu contrato",
+    "explicacion": "Fuera del horario caro, lo máximo que usas de electricidad a la vez llega a 99 % del límite de tu contrato. Estás muy cerca de ese límite, aunque sin superarlo.",
+    "soles_mes": null,
+    "certeza": "confirmado",
+    "nota_certeza": null,
+    "evidencia_url": "/api/v1/sedes/1/evidencia/7"
+  }
+]

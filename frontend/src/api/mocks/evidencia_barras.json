@@ -1,0 +1,66 @@
+{
+  "tipo": "barras",
+  "titulo": "Sobre cuánta electricidad te cobraron el uso de la red en el horario caro",
+  "unidad": "kW",
+  "series": [
+    {
+      "nombre": "Cobrado en el recibo",
+      "puntos": [
+        {
+          "x": "2026-04",
+          "y": 647.0
+        },
+        {
+          "x": "2026-05",
+          "y": 647.0
+        },
+        {
+          "x": "2026-06",
+          "y": 607.8
+        },
+        {
+          "x": "2026-07",
+          "y": 596.8
+        },
+        {
+          "x": "2026-08",
+          "y": 596.8
+        },
+        {
+          "x": "2026-09",
+          "y": 596.6
+        }
+      ]
+    },
+    {
+      "nombre": "Lo máximo que usaste",
+      "puntos": [
+        {
+          "x": "2026-04",
+          "y": 559.46
+        },
+        {
+          "x": "2026-05",
+          "y": 589.44
+        },
+        {
+          "x": "2026-06",
+          "y": 591.91
+        },
+        {
+          "x": "2026-07",
+          "y": 610.39
+        },
+        {
+          "x": "2026-08",
+          "y": 580.4
+        },
+        {
+          "x": "2026-09",
+          "y": 577.12
+        }
+      ]
+    }
+  ],
+  "fuente": "Recibos de luz, abril a septiembre de 2026"
+}

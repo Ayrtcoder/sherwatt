@@ -1,0 +1,7 @@
+{
+  "mensaje": "¿Por qué pagué más en septiembre si consumí menos?",
+  "historial": [
+    { "rol": "usuario", "texto": "¿Cuánto gasto al mes en Salaverry?" },
+    { "rol": "asistente", "texto": "En promedio S/ 143 799 al mes, entre abril y septiembre de 2026." }
+  ]
+}
