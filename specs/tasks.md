@@ -114,11 +114,11 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   también acepta PNG/JPG. Un reinicio deja en error las sedes a medias.
 - [x] **B16. Chat.** Herramientas de D§7 + `POST /sedes/{id}/chat`. *R9, CA9.1,
   CA9.2.*
-- [ ] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
+- [x] **B17. Prueba completa con Salaverry** y cambio al modelo de la demo
   (`LLM_PROVIDER`). Revisar costos (NF4) y tiempos (NF3).
   Lector de recibos (B7), comparación del 2026-11-30 con los 6 recibos
-  (`python -m scripts.leer_recibos`). Por ahora queda `gemini-3.5-flash-lite`
-  por defecto y Claude como respaldo; la decisión final es de esta tarea.
+  (`python -m scripts.leer_recibos`). Decisión: `gemini-3.5-flash-lite` queda
+  por defecto (`LLM_PROVIDER=gemini`) y `claude-sonnet-5-5` como respaldo.
 
   | | `gemini-3.5-flash-lite` | `claude-sonnet-5-5` |
   | --- | --- | --- |
@@ -132,6 +132,22 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   Las dos lecturas coinciden en montos, categoría, IGV, totales y fechas.
   Claude sigue mejor el prompt en cantidad y precio de cargos sin esas columnas.
   Con esquemas grandes, Claude responde con JSON en las instrucciones (D§7).
+  Los dos cumplen el criterio; Gemini cuesta 5 veces menos y tarda la mitad.
+  Las filas de cantidad × precio de más (FOSE) que marca el informe no bloquean.
+
+  Hecho (prueba completa del 2026-12-01 en la laptop, backend y frontend reales):
+  - Pantallas: lista de sedes, plata, fallas, acciones, evidencia y plano con
+    las cifras de `specs/ejemplos_api/`.
+  - Chat (CA9.1): respuestas con cifras de las herramientas y sus fuentes;
+    USD 0,01–0,045 por pregunta con `claude-sonnet-5-5`.
+  - Agregar sede (CA2.1): los archivos de Salaverry vuelven a subirse y la
+    sede queda lista en 46 s sin IA (caché por huella). Sede nueva estimada en
+    unos USD 0,61 (plano 0,33; textos 0,22; recibos 0,064).
+  - Título de `equipo_apagado` editado a mano (`ediciones_manuales`), validado
+    con `redactar_textos --reemplazar`; en `ejemplos_api` y su copia en
+    `frontend/src/api/mocks/` solo cambió ese texto.
+  - `README.md` en la raíz para el jurado (cómo correrlo, claves opcionales,
+    modelos y costos).
 - [ ] **B18 (si sobra tiempo). Plano en DWG.** Convertir a DXF y extraer textos.
   *CA3.3.*
 
