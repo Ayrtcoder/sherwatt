@@ -651,6 +651,9 @@ el texto final. Hasta dos devoluciones incluyen solo los hallazgos observados.
 hallazgo y escribe `data/procesado/<carpeta>/textos.json` sin IA. El archivo
 guarda las plantillas revisadas para que Python valide y renderice al cargar.
 `ediciones_manuales` registra los campos editados a mano por clave de hallazgo.
+`huellas_recalculadas` registra, por clave de hallazgo, el motivo de una huella
+recalculada sin IA (con `sources_for`) cuando cambió el hallazgo pero no sus
+textos ni marcadores.
 Si falta, `cargar_demo` avisa y deja la sede lista con título y explicación
 nulos y la acción original del detector. Si existe pero es inválido, la carga
 de esa sede falla antes de guardarla. El responsable siempre viene del detector.

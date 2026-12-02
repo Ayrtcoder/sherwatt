@@ -166,10 +166,12 @@ def test_approval_cache_and_tariff(
 ) -> None:
     candidate = advise_site(findings, RecordedClient([recording["asesor"], recording["revisor"]]))
     candidate.ediciones_manuales = {"multa": ["titulo"]}
+    candidate.huellas_recalculadas = {"multa": "Solo cambió la evidencia."}
     path = tmp_path / "textos.json"
     redactar_textos.write_candidate(path, candidate)
     loaded, texts = read_candidate(path, list(reversed(findings)))
     assert loaded.ediciones_manuales == {"multa": ["titulo"]}
+    assert loaded.huellas_recalculadas == {"multa": "Solo cambió la evidencia."}
     assert texts[1]["explicacion"] == "El recibo muestra S/ 113 al mes."
     assert texts[1]["costo"] is None
     assert f"{config.HORA_PUNTA_INICIO}:00" in texts[0]["explicacion"]
