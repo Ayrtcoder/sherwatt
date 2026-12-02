@@ -13,10 +13,20 @@ from app.main import create_app
 def test_defaults_match_design(settings: Settings) -> None:
     assert make_url(settings.database_url).database == str(BACKEND_DIR / "sherwatt.db")
     assert settings.llm_provider == "gemini"
+    assert settings.chat_llm_provider == "claude"
+    assert settings.chat_llm_model is None
     assert settings.llm_timeout_s == 120
     assert settings.llm_max_retries == 2
     assert settings.tipo_cambio == 3.45
     assert settings.cors_origins == ["http://localhost:5173"]
+
+
+def test_chat_provider_and_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CHAT_LLM_PROVIDER", " Gemini ")
+    monkeypatch.setenv("CHAT_LLM_MODEL", " ")
+    settings = Settings(_env_file=None)
+    assert settings.chat_llm_provider == "gemini"
+    assert settings.chat_llm_model is None
 
 
 def test_ai_keys_are_optional_when_empty(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -69,6 +69,11 @@ def _get_ready_site(session: Session, site_id: int) -> Site:
     return site
 
 
+def ready_site(session: Session, site_id: int) -> Site:
+    """La sede lista para consultar: 404 si no existe, 409 si aún se procesa."""
+    return _get_ready_site(session, site_id)
+
+
 def _site_areas(site: Site, settings: Settings) -> dict[str, AreaName]:
     """Nombres de áreas de la sede (areas.json en su carpeta); sin carpeta, ninguno."""
     if not site.carpeta:
