@@ -7,6 +7,7 @@ detectores. Lo usa scripts/cargar_demo.py.
 import json
 import logging
 import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ from app.services.billing import validate_bill
 from app.services.billing.models import BillData
 from app.services.billing.processed import load_bills
 from app.services.detectors import SedeContext, run_all
+from app.services.detectors.base import HallazgoData
 from app.services.detectors.storage import save_findings
 from app.services.ingestion.processed import ProcessedConsumption, load_processed
 from app.services.plan.models import PlanData
@@ -42,6 +44,7 @@ from app.services.site_folder import processed_root, site_folder
 logger = logging.getLogger(__name__)
 
 SITE_FILE = "sede.json"
+TEXTS_FILE = "textos.json"
 
 
 class SiteInfo(BaseModel):
@@ -203,39 +206,62 @@ def load_context(source: Path, exchange_rate: float) -> tuple[ProcessedConsumpti
     )
 
 
-def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: float) -> Site:
-    """Carga la sede con sus textos aprobados, si existen."""
-    source = site_folder(data_dir, carpeta)
-    info = SiteInfo.model_validate(json.loads((source / SITE_FILE).read_text(encoding="utf-8")))
+@dataclass
+class PreparedSite:
+    """Todo lo que se guardará de una sede, ya calculado en memoria."""
+
+    processed: ProcessedConsumption
+    context: SedeContext
+    findings: list[HallazgoData]
+    names: VisibleNames
+    texts: list[dict[str, str | None]] | None = None  # None: textos base del detector
+
+
+def analyze_site(source: Path, exchange_rate: float) -> PreparedSite:
+    """Lee los archivos procesados de la carpeta y corre los detectores (sin textos)."""
     processed, context = load_context(source, exchange_rate)
-    bills, plan = context.bills, context.plan
     findings = run_all(context)
-    texts = None
-    if (source / "textos.json").exists():
-        names = VisibleNames.from_site(context.plan, load_areas(source))
-        _, texts = read_candidate(source / "textos.json", findings, names)
+    names = VisibleNames.from_site(context.plan, load_areas(source))
+    return PreparedSite(processed, context, findings, names)
+
+
+def approved_texts(path: Path, prepared: PreparedSite) -> list[dict[str, str | None]]:
+    """Textos de un textos.json aprobado para estos hallazgos. Lanza TextError si no sirve."""
+    _, texts = read_candidate(path, prepared.findings, prepared.names)
+    return texts
+
+
+def prepare_site(source: Path, exchange_rate: float) -> PreparedSite:
+    """Analiza la sede y agrega sus textos aprobados, si existen."""
+    prepared = analyze_site(source, exchange_rate)
+    if (source / TEXTS_FILE).exists():
+        prepared.texts = approved_texts(source / TEXTS_FILE, prepared)
     else:
         logger.warning(
-            "Falta textos.json en %s. Se cargarán los textos base de los detectores.", carpeta
+            "Falta textos.json en %s. Se cargarán los textos base de los detectores.", source.name
         )
+    return prepared
 
-    site = Site(nombre=info.nombre, carpeta=carpeta)
-    session.add(site)
-    session.flush()
+
+def save_site(session: Session, site: Site, prepared: PreparedSite) -> Site:
+    """Guarda los datos de la sede y la deja lista, todo en una sola transacción."""
+    if site.id is None:
+        session.add(site)
+        session.flush()
     if site.id is None:  # para el verificador de tipos
         raise RuntimeError("La base no asignó id a la sede.")
+    bills, plan = prepared.context.bills, prepared.context.plan
 
-    meter_ids = _save_meters(session, site.id, processed)
-    _save_consumption(session, site.id, meter_ids, processed)
+    meter_ids = _save_meters(session, site.id, prepared.processed)
+    _save_consumption(session, site.id, meter_ids, prepared.processed)
     _save_bills(session, site.id, bills)
     equipment = _save_equipment(session, site.id, meter_ids, plan) if plan else 0
 
-    save_findings(session, site.id, findings, texts)
-
     site.estado = SiteStatus.READY
     site.etapa = SiteStage.DONE
+    site.error = None
     session.add(site)
-    session.commit()
+    save_findings(session, site.id, prepared.findings, prepared.texts)  # hace el commit
     session.refresh(site)
     logger.info(
         "Sede %r cargada: %d medidores, %d recibos, %d equipos del plano, %d hallazgos",
@@ -243,9 +269,17 @@ def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: flo
         len(meter_ids),
         len(bills),
         equipment,
-        len(findings),
+        len(prepared.findings),
     )
     return site
+
+
+def load_site(session: Session, data_dir: Path, carpeta: str, exchange_rate: float) -> Site:
+    """Carga la sede con sus textos aprobados, si existen."""
+    source = site_folder(data_dir, carpeta)
+    info = SiteInfo.model_validate(json.loads((source / SITE_FILE).read_text(encoding="utf-8")))
+    prepared = prepare_site(source, exchange_rate)
+    return save_site(session, Site(nombre=info.nombre, carpeta=carpeta), prepared)
 
 
 def has_sites(session: Session) -> bool:

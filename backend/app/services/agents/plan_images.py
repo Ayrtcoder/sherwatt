@@ -159,6 +159,37 @@ def make_tiles(image: Image.Image, lines: list[TextLine]) -> tuple[list[Tile], i
     return tiles, blank
 
 
+MSG_BAD_IMAGE = "La imagen no se puede abrir o está dañada."
+IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg")
+
+
+def _sheet(archivo: str, image: Image.Image, lines: list[TextLine]) -> SheetImages:
+    overview = image.copy()
+    overview.thumbnail((OVERVIEW_PX, OVERVIEW_PX))
+    tiles, blank = make_tiles(image, lines)
+    return SheetImages(
+        archivo=archivo,
+        width=image.width,
+        height=image.height,
+        overview=_png(overview),
+        overview_size=overview.size,
+        lines=lines,
+        tiles=tiles,
+        blank_tiles=blank,
+    )
+
+
+def render_image(data: bytes, name: str) -> SheetImages:
+    """Una imagen (PNG o JPG) como lámina: escala de grises, sin texto del PDF.
+    Lanza ValueError con un mensaje en español."""
+    try:
+        with Image.open(io.BytesIO(data)) as opened:
+            image = opened.convert("L")
+    except (OSError, ValueError, Image.DecompressionBombError):
+        raise ValueError(MSG_BAD_IMAGE) from None
+    return _sheet(name, image, [])
+
+
 def render_pdf(pdf: bytes, name: str, dpi: int = RENDER_DPI) -> list[SheetImages]:
     """Cada página del PDF como lámina. Lanza ValueError con un mensaje en español."""
     try:
@@ -174,22 +205,8 @@ def render_pdf(pdf: bytes, name: str, dpi: int = RENDER_DPI) -> list[SheetImages
             page = document[index]
             image = page.render(scale=scale, grayscale=True).to_pil().convert("L")
             lines = _text_lines(page, scale)
-            overview = image.copy()
-            overview.thumbnail((OVERVIEW_PX, OVERVIEW_PX))
-            tiles, blank = make_tiles(image, lines)
             archivo = name if len(document) == 1 else f"{name} (página {index + 1})"
-            sheets.append(
-                SheetImages(
-                    archivo=archivo,
-                    width=image.width,
-                    height=image.height,
-                    overview=_png(overview),
-                    overview_size=overview.size,
-                    lines=lines,
-                    tiles=tiles,
-                    blank_tiles=blank,
-                )
-            )
+            sheets.append(_sheet(archivo, image, lines))
         return sheets
     finally:
         document.close()

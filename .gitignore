@@ -11,6 +11,9 @@
 # Datos crudos (pesados; se comparten por Drive)
 data/crudo/
 
+# Sedes agregadas desde la app (POST /sedes); no son datos de demo
+data/procesado/subidas/
+
 # Python
 .venv/
 __pycache__/
