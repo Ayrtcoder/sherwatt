@@ -26,3 +26,10 @@ Lee [AGENTS.md](../../../AGENTS.md), la tarea vigente en [specs/tasks.md](../../
 - En formularios, explica junto a cada campo qué se pide y qué archivos se aceptan. Si hay un error, identifica el campo o archivo afectado, explica el problema y ofrece la corrección en lenguaje sencillo. Conserva las entradas válidas cuando sea posible. Evita códigos, excepciones y términos internos como mensaje principal.
 - Distingue carga, error, éxito y ausencia de datos cuando correspondan. Indica el siguiente paso disponible. En «Agregar sede», diferencia la recepción de archivos de la finalización del análisis y muestra el avance por las etapas previstas.
 - Revisa que la navegación, la acción principal, los mensajes y el acceso a la evidencia sigan siendo utilizables en pantallas estrechas, con teclado y con lector de pantalla.
+
+## Nivel ejecutivo en cada recorrido
+
+- Da la bienvenida en Mis sedes. Distingue el establecimiento, los archivos y el avance en Agregar sede.
+- Muestra el monto mensual y las barras por área en gasto. Ofrece la tabla mensual y las explicaciones completas bajo demanda.
+- Adapta iconos y comparaciones al tipo de caso. Conserva el resumen, las mediciones originales y el alcance en Ver pistas.
+- Muestra el ahorro potencial de la sede cuando esté disponible. Permite acceder a todas las acciones del caso en su orden original y volver al caso desde una acción.

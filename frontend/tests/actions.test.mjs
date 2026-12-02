@@ -20,7 +20,7 @@ test('F7 muestra las nueve acciones vigentes agrupadas sin alterar el orden ni l
   client.setQueryData(['sede', 1, 'acciones'], actions)
   const html = render(client)
   const text = html.replace(/<[^>]*>/g, '')
-  assert.equal((html.match(/<li>/g) ?? []).length, 9)
+  assert.equal((html.match(/<li id="action-\d+"/g) ?? []).length, 9)
   assert.match(html, /id="actions-ya"[\s\S]+id="actions-este_mes"[\s\S]+id="actions-planificar"/)
   const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   let position = -1
@@ -58,4 +58,16 @@ test('F7 muestra carga, error con reintento y lista vacía', async () => {
   assert.match(error, /Reintentar/)
   client.setQueryData(['sede', 1, 'acciones'], [])
   assert.match(render(client), /Todavía no hay acciones recomendadas/)
+})
+
+test('F11 enlaza todas las acciones de un caso en el orden de la API', () => {
+  const client = new QueryClient()
+  const first = actions[0]
+  const second = { ...actions[1], hallazgo_id: first.hallazgo_id }
+  client.setQueryData(['sede', 1, 'acciones'], [first, second, ...actions.slice(2)])
+  const html = renderToStaticMarkup(h(QueryClientProvider, { client },
+    h(AccionesSede, { siteId: 1, relatedId: first.hallazgo_id })))
+  const links = [...html.matchAll(/href="#action-(\d+)"/g)].map((match) => Number(match[1]))
+  assert.deepEqual(links, [first.id, second.id])
+  assert.match(html, /id="related-actions" tabindex="-1"/)
 })

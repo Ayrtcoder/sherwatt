@@ -46,6 +46,8 @@
   --success-text: #116B55;
   --warning-text: #805016;
   --critical-text: var(--critical);
+  --chart-secondary: color-mix(in srgb, var(--energy-cyan) 78%, var(--deep-petrol));
+  --chart-hover: color-mix(in srgb, var(--active-teal) 8%, var(--surface));
   --highlight-gradient: linear-gradient(135deg, var(--energy-cyan), var(--smart-mint));
 
   --body-font: "Inter Variable", system-ui, sans-serif;
@@ -121,5 +123,36 @@
     a.bg-primary:hover, button.bg-primary:hover {
       background-color: var(--primary-hover);
     }
+  }
+}
+
+@layer components {
+  .chart-frame .recharts-wrapper:not(:focus-visible),
+  .chart-frame .recharts-surface:not(:focus-visible) {
+    outline: none;
+  }
+
+  .chart-frame .recharts-wrapper:focus-visible,
+  .chart-frame .recharts-surface:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
+
+  .chart-frame .recharts-tooltip-item-value {
+    font-weight: 700;
+  }
+
+  .disclosure {
+    @apply rounded-control border-t border-border pt-3 text-sm;
+  }
+
+  .disclosure > summary {
+    @apply cursor-pointer rounded-control font-semibold text-primary;
+  }
+
+  .icon-tile {
+    @apply inline-flex shrink-0 items-center justify-center rounded-control p-2 text-primary;
+    background: var(--chart-hover);
   }
 }

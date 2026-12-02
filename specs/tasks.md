@@ -204,6 +204,16 @@ video, láminas y entrega (hasta las 4:00 p.m.).
     rechazó el candidato por huellas incompletas o desactualizadas al preparar F6.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
+  Tras la revisión visual, Mis sedes dedica el hero a la marca y ubica la
+  tarjeta «Agregar sede» al final de la cuadrícula de establecimientos.
+  El formulario presenta el nombre en un bloque compacto, separado de
+  los documentos de la investigación.
+  Ayrthon confirmó que la integración de pantallas y chat puede avanzar
+  mientras termina B15, cuando se inicie F10.
+  Refinamiento visual implementado y aprobado en la revisión visual.
+  La tarea sigue abierta hasta validar con la API real en F10. Para una ampliación posterior,
+  coordinar con backend los campos de empresa, tipo de establecimiento,
+  ubicación, superficie y horarios de atención.
 - [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.
 
 ## Entrega (miércoles 2, hasta las 4:00 p.m.)

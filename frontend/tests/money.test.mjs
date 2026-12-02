@@ -38,8 +38,9 @@ test('F5 muestra el periodo, las cifras del mock y las alternativas textuales', 
   assert.ok(content.includes(soles.format(money.promedio_mensual)))
   assert.ok(content.includes(soles.format(money.total_periodo)))
   assert.match(content, /distribución por área es estimada/)
-  assert.match(html, /aria-label="Gráfico de dona/)
+  assert.match(html, /aria-label="Gasto mensual y participación por área/)
   assert.match(html, /aria-label="Barras apiladas/)
+  assert.match(html, /<details[^>]*>\s*<summary>Explorar detalle mensual<\/summary>/)
   for (const { area, porcentaje } of money.por_area) assert.ok(content.includes(`${porcentaje} %`) && content.includes(area))
   let previous = -1
   for (const { total } of money.por_mes) {

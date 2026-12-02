@@ -1,4 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ComparacionEvidencia } from '@/components/ComparacionCaso'
+import { chartAxis, chartGrid, chartTooltip } from '@/lib/charts'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { MontoSoles } from '@/components/MontoSoles'
 import type { Evidencia, Hallazgo } from '@/types/api'
@@ -62,21 +64,21 @@ function ChartEvidence({ evidence, highlightedSeries }: { evidence: ChartEvidenc
     <>
       <p className="text-sm text-muted-foreground">Unidad: {unidad || 'sin unidad especificada'}. Los valores exactos están en el detalle de mediciones.</p>
       {hasValues && (
-        <div className="h-64 min-w-0" role="img" aria-label={`${chartType} en ${unidad || 'la unidad de origen'}. Consulta el detalle de mediciones para leer los valores.`}>
+        <div className="chart-frame h-64 min-w-0" role="group" aria-label={`${chartType} en ${unidad || 'la unidad de origen'}. Consulta el detalle de mediciones para leer los valores.`}>
           <ResponsiveContainer width="100%" height="100%">
-            <Chart data={data} accessibilityLayer={false} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
-              <CartesianGrid vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="label" minTickGap={16} tick={{ fill: 'var(--secondary-text)', fontSize: 11 }} />
-              <YAxis width={46} tick={{ fill: 'var(--secondary-text)', fontSize: 11 }} />
-              <Tooltip filterNull={false} formatter={(value, name) => [typeof value === 'number' ? `${number.format(value)} ${unidad}` : 'Sin medición', name]} />
+            <Chart data={data} accessibilityLayer margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
+              <CartesianGrid {...chartGrid} />
+              <XAxis dataKey="label" minTickGap={16} {...chartAxis} />
+              <YAxis width={46} {...chartAxis} />
+              <Tooltip {...chartTooltip} filterNull={false} formatter={(value, name) => [typeof value === 'number' ? `${number.format(value)} ${unidad}` : 'Sin medición', name]} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {series.map(({ nombre, puntos }, index) => {
                 const color = `var(${colors[index % colors.length]})`
                 const key = `serie${index}`
                 const highlighted = nombre === highlightedSeries
                 return tipo === 'serie' ? (
-                  <Line key={key} dataKey={key} name={nombre} stroke={color} strokeWidth={highlighted ? 3 : 2} strokeDasharray={patterns[index % patterns.length]} dot={puntos.length <= 24 ? { r: 2 } : false} activeDot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />
-                ) : <Bar key={key} dataKey={key} name={nombre} fill={color} stroke={highlighted ? 'var(--deep-petrol)' : undefined} strokeWidth={highlighted ? 2 : undefined} isAnimationActive={false} />
+                  <Line key={key} dataKey={key} name={nombre} stroke={color} strokeWidth={highlighted ? 3 : 2} strokeDasharray={patterns[index % patterns.length]} dot={puntos.length <= 24 ? { r: 2, fill: color, stroke: "none" } : false} activeDot={{ r: 4, fill: color, stroke: "var(--surface)", strokeWidth: 1 }} connectNulls={false} isAnimationActive={false} />
+                ) : <Bar key={key} dataKey={key} name={nombre} fill={color} stroke="none" radius={[3, 3, 0, 0]} isAnimationActive={false} />
               })}
             </Chart>
           </ResponsiveContainer>
@@ -119,8 +121,6 @@ export function EvidenciaContenido({ evidence, finding }: { evidence: Evidencia;
         <h4 className="font-semibold">¿Qué nos muestra esta pista?</h4>
         <p>{hasReading ? reading.text : descriptions[evidence.tipo]}</p>
         {highlighted && <p><strong>Fíjate en</strong> {reading.focus}.</p>}
-        {units.map((unit) => unitHelp[unit] && <p key={unit} className="text-muted-foreground">{unitHelp[unit]}</p>)}
-        {finding?.explicacion && <p><strong>Qué indica el análisis</strong> · {finding.explicacion}</p>}
         {finding?.certeza === 'probable' && <p className="font-medium text-warning-text">La conclusión es probable y está por verificar.</p>}
         {finding?.nota_certeza && (
           <details className="text-muted-foreground">
@@ -129,31 +129,39 @@ export function EvidenciaContenido({ evidence, finding }: { evidence: Evidencia;
           </details>
         )}
       </div>
-      {chart && <ChartEvidence evidence={chart} highlightedSeries={highlighted ? reading.series : undefined} />}
-      {evidence.tipo === 'recibo' && (evidence.lineas.length ? (
-        <ul className="divide-y divide-border" aria-label="Conceptos e importes del recibo">
-          {evidence.lineas.map(({ mes, concepto, monto_soles }, index) => (
-            <li key={index} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-              <div className="min-w-0"><p className="wrap-anywhere font-medium">{concepto}</p><p className="text-sm text-muted-foreground">{mes}</p></div>
-              <MontoSoles monto={monto_soles} className="text-lg" />
-            </li>
-          ))}
-        </ul>
-      ) : <EstadoVacio titulo="Sin conceptos para mostrar" descripcion="La fuente no incluye líneas del recibo para esta pista." />)}
-      {evidence.tipo === 'plano' && (evidence.elementos.length ? (
-        <table className="w-full table-fixed text-left text-sm">
-          <caption className="pb-2 text-left text-muted-foreground">Comparación entre el plano y lo que se midió</caption>
-          <thead><tr className="border-b border-border"><th scope="col" className="pb-2">Elemento</th><th scope="col" className="pb-2 text-right">Diseño</th><th scope="col" className="pb-2 text-right">Medido</th></tr></thead>
-          <tbody>{evidence.elementos.map(({ elemento, valor_diseno, valor_medido, unidad }, index) => (
-            <tr key={index} className="border-b border-border last:border-0">
-              <th scope="row" className="wrap-anywhere py-2 pr-2 font-medium">{elemento}</th>
-              <td className="wrap-anywhere py-2 text-right tabular-nums">{number.format(valor_diseno)} {unidad}</td>
-              <td className="wrap-anywhere py-2 text-right tabular-nums">{valor_medido === null ? 'Sin medición' : `${number.format(valor_medido)} ${unidad}`}</td>
-            </tr>
-          ))}</tbody>
-        </table>
-      ) : <EstadoVacio titulo="Sin elementos para comparar" descripcion="La fuente no incluye elementos del plano para esta pista." />)}
-      <p className="wrap-anywhere text-sm text-muted-foreground"><strong>Fuente:</strong> {evidence.fuente}</p>
+      <ComparacionEvidencia evidence={evidence} detector={finding?.detector} />
+      <details className="disclosure">
+        <summary>Análisis técnico</summary>
+        <div className="mt-3 space-y-4">
+          {units.map((unit) => unitHelp[unit] && <p key={unit} className="text-sm text-muted-foreground">{unitHelp[unit]}</p>)}
+          {finding?.explicacion && <p className="text-sm">{finding.explicacion}</p>}
+          {chart && <ChartEvidence evidence={chart} highlightedSeries={highlighted ? reading.series : undefined} />}
+          {evidence.tipo === 'recibo' && (evidence.lineas.length ? (
+            <ul className="divide-y divide-border" aria-label="Conceptos e importes del recibo">
+              {evidence.lineas.map(({ mes, concepto, monto_soles }, index) => (
+                <li key={index} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                  <div className="min-w-0"><p className="wrap-anywhere font-medium">{concepto}</p><p className="text-sm text-muted-foreground">{mes}</p></div>
+                  <MontoSoles monto={monto_soles} className="text-lg" />
+                </li>
+              ))}
+            </ul>
+          ) : <EstadoVacio titulo="Sin conceptos para mostrar" descripcion="La fuente no incluye líneas del recibo para esta pista." />)}
+          {evidence.tipo === 'plano' && (evidence.elementos.length ? (
+            <table className="w-full table-fixed text-left text-sm">
+              <caption className="pb-2 text-left text-muted-foreground">Comparación entre el plano y lo que se midió</caption>
+              <thead><tr className="border-b border-border"><th scope="col" className="pb-2">Elemento</th><th scope="col" className="pb-2 text-right">Diseño</th><th scope="col" className="pb-2 text-right">Medido</th></tr></thead>
+              <tbody>{evidence.elementos.map(({ elemento, valor_diseno, valor_medido, unidad }, index) => (
+                <tr key={index} className="border-b border-border last:border-0">
+                  <th scope="row" className="wrap-anywhere py-2 pr-2 font-medium">{elemento}</th>
+                  <td className="wrap-anywhere py-2 text-right tabular-nums">{number.format(valor_diseno)} {unidad}</td>
+                  <td className="wrap-anywhere py-2 text-right tabular-nums">{valor_medido === null ? 'Sin medición' : `${number.format(valor_medido)} ${unidad}`}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          ) : <EstadoVacio titulo="Sin elementos para comparar" descripcion="La fuente no incluye elementos del plano para esta pista." />)}
+          <p className="wrap-anywhere text-sm text-muted-foreground"><strong>Fuente:</strong> {evidence.fuente}</p>
+        </div>
+      </details>
     </section>
   )
 }

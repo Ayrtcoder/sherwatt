@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '@/api'
 import { ChatPanel } from '@/components/ChatPanel'
@@ -23,6 +23,7 @@ export function SitePage() {
   const siteId = Number(id)
   const validId = /^\d+$/.test(id ?? '') && Number.isSafeInteger(siteId) && siteId > 0
   const [section, setSection] = useState<(typeof sections)[number]>(sections[0])
+  const [relatedId, setRelatedId] = useState<number>()
   const site = useQuery({
     queryKey: ['sede', siteId],
     queryFn: () => api.obtenerSede(siteId),
@@ -32,7 +33,21 @@ export function SitePage() {
     refetchInterval: (query) => query.state.data?.estado === 'procesando' ? 1500 : false,
   })
   const period = site.data?.periodo
-  const Panel = section.component
+
+  useEffect(() => {
+    if (relatedId === undefined) return
+    const id = section.id === 'acciones' ? 'related-actions' : `case-${relatedId}`
+    const focusTarget = () => {
+      const target = document.getElementById(id)
+      if (!target) return
+      target.focus()
+      observer.disconnect()
+    }
+    const observer = new MutationObserver(focusTarget)
+    observer.observe(document.getElementById('site-section')?.parentElement ?? document.body, { childList: true, subtree: true })
+    focusTarget()
+    return () => observer.disconnect()
+  }, [relatedId, section.id])
 
   return (
     <>
@@ -49,8 +64,8 @@ export function SitePage() {
                 key={item.id}
                 type="button"
                 aria-pressed={section.id === item.id}
-                onClick={() => setSection(item)}
-                className="cursor-pointer rounded-md px-3 py-2 hover:bg-muted aria-pressed:bg-muted aria-pressed:font-semibold"
+                onClick={() => { setRelatedId(undefined); setSection(item) }}
+                className="cursor-pointer rounded-md px-3 py-2 hover:bg-muted aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
               >
                 {item.title}
               </button>
@@ -72,7 +87,9 @@ export function SitePage() {
                 )}
                 {site.data?.estado === 'lista' && (
                   <Suspense fallback={<EstadoCarga mensaje={section.loading} />}>
-                    <Panel siteId={siteId} />
+                    {section.id === 'plata' && <GastoSede siteId={siteId} onActions={(findingId) => { setRelatedId(findingId); setSection(sections[2]) }} />}
+                    {section.id === 'fallas' && <FallasSede siteId={siteId} onActions={(findingId) => { setRelatedId(findingId); setSection(sections[2]) }} />}
+                    {section.id === 'acciones' && <AccionesSede siteId={siteId} relatedId={relatedId} onCase={(findingId) => { setRelatedId(findingId); setSection(sections[1]) }} onMoneyCase={(findingId) => { setRelatedId(findingId); setSection(sections[0]) }} />}
                   </Suspense>
                 )}
               </>

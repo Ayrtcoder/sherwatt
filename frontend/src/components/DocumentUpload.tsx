@@ -1,4 +1,4 @@
-import { FileText, Upload, X, type LucideIcon } from 'lucide-react'
+import { CircleCheck, Upload, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Tarjeta } from '@/components/Tarjeta'
 
@@ -46,9 +46,9 @@ export function DocumentUpload({
   }
 
   return (
-    <Tarjeta role="group" aria-labelledby={`${id}-title`} className="min-w-0 space-y-3">
-      <div className="flex items-start gap-3">
-        <span className="rounded-control bg-background p-2 text-primary">
+    <Tarjeta role="group" aria-labelledby={`${id}-title`} className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-start gap-3 md:min-h-28 lg:min-h-24">
+        <span className="icon-tile">
           <Icon aria-hidden="true" className="size-5" />
         </span>
         <div>
@@ -124,8 +124,8 @@ export function DocumentUpload({
       {files.length > 0 && (
         <ul aria-label={`Archivos seleccionados de ${title.toLowerCase()}`} className="space-y-2">
           {files.map((file, index) => (
-            <li key={index} className="flex items-center gap-2 rounded-control bg-background px-2 text-sm">
-              <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <li key={index} className="flex items-center gap-2 rounded-control bg-[var(--chart-hover)] px-2 text-sm">
+              <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success-text" />
               <span className="min-w-0 flex-1 break-words">{file.name}</span>
               <button
                 type="button"

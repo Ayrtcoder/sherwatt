@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ChartNoAxesColumnIncreasing, Map, ReceiptText, Search } from 'lucide-react'
+import { ArrowLeft, Building2, ChartNoAxesColumnIncreasing, Map, ReceiptText, Search } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '@/api'
 import { DocumentUpload } from '@/components/DocumentUpload'
 import { ProcessingProgress } from '@/components/ProcessingProgress'
-import { Tarjeta } from '@/components/Tarjeta'
 
 const documents = [
   {
@@ -75,18 +74,23 @@ export function NewSitePage() {
         <ProcessingProgress created={upload.data} />
       ) : (
         <>
-          <header className="space-y-2">
+          <header className="space-y-2 rounded-panel bg-foreground p-5 text-card sm:p-8">
             <h1 id="new-site-title" className="font-bold">Agrega una nueva sede</h1>
-            <p className="text-muted-foreground">Sube los documentos de tu sede para investigar su gasto de electricidad.</p>
+            <p>Sube los documentos de tu sede para investigar su gasto de electricidad.</p>
           </header>
           <form onSubmit={submit} noValidate aria-busy={upload.isPending}>
             <fieldset disabled={upload.isPending} className="min-w-0 space-y-6">
               <legend className="sr-only">Datos y documentos de la sede</legend>
-              <Tarjeta className="space-y-2">
+              <section aria-labelledby="establishment-title" className="max-w-md space-y-2">
+                <h2 id="establishment-title" className="mb-3 flex items-center gap-2 font-semibold">
+                  <span className="icon-tile"><Building2 aria-hidden="true" className="size-5" /></span>
+                  Tu establecimiento
+                </h2>
                 <label htmlFor="nombre" className="block font-semibold">Nombre de la sede</label>
                 <input
                   id="nombre"
                   name="nombre"
+                  placeholder="Ej. Tienda del centro"
                   required
                   value={name}
                   aria-invalid={Boolean(errors.nombre)}
@@ -95,25 +99,28 @@ export function NewSitePage() {
                     setName(event.currentTarget.value)
                     setErrors((current) => ({ ...current, nombre: undefined }))
                   }}
-                  className={`w-full max-w-md rounded-control border bg-card px-3 py-2 ${errors.nombre ? 'border-destructive' : 'border-input'}`}
+                  className={`w-full rounded-control border bg-card px-3 py-2 placeholder:text-muted-foreground ${errors.nombre ? 'border-destructive' : 'border-input'}`}
                 />
                 {errors.nombre && <p id="nombre-error" role="alert" className="text-sm text-critical-text">{errors.nombre}</p>}
-              </Tarjeta>
-              <div className="grid items-start gap-4 md:grid-cols-3">
-                {documents.map((group) => (
-                  <DocumentUpload
-                    key={group.id}
-                    {...group}
-                    multiple={group.id !== 'consumo'}
-                    files={files[group.id]}
-                    error={errors[group.id]}
-                    onChange={(selection, error) => {
-                      setFiles((current) => ({ ...current, [group.id]: selection }))
-                      setErrors((current) => ({ ...current, [group.id]: error }))
-                    }}
-                  />
-                ))}
-              </div>
+              </section>
+              <section aria-labelledby="documents-title" className="space-y-3 border-t border-border pt-5">
+                <h2 id="documents-title" className="font-semibold">Documentos de la investigación</h2>
+                <div className="grid gap-4 md:grid-cols-3">
+                  {documents.map((group) => (
+                    <DocumentUpload
+                      key={group.id}
+                      {...group}
+                      multiple={group.id !== 'consumo'}
+                      files={files[group.id]}
+                      error={errors[group.id]}
+                      onChange={(selection, error) => {
+                        setFiles((current) => ({ ...current, [group.id]: selection }))
+                        setErrors((current) => ({ ...current, [group.id]: error }))
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
               <div className="flex justify-end">
                 <button type="submit" className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:cursor-wait sm:w-auto">
                   <Search aria-hidden="true" className="size-5" />

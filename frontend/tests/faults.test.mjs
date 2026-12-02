@@ -103,3 +103,18 @@ test('F6 distingue carga, error con reintento y evidencia no disponible', async 
     assert.match(html, /Mensaje del servidor/)
   }
 })
+
+test('F11 compara las referencias nocturnas y omite la comparación si falta una medición', async () => {
+  const finding = (await api.obtenerFallas(1)).find(({ detector }) => detector === 'noches_anomalas')
+  const evidence = structuredClone(await api.obtenerEvidencia(1, finding.id))
+  const night = evidence.series.find(({ nombre }) => nombre === 'Noche típica')
+  const best = evidence.series.find(({ nombre }) => nombre === 'Las mejores noches')
+  const format = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 20 })
+  let html = render(EvidenciaContenido, { finding, evidence })
+  assert.match(html, /Referencias del periodo/)
+  assert.ok(html.includes(`Mejores noches registradas · ${format.format(best.puntos[0].y)} ${evidence.unidad}`))
+  for (const point of night.puntos) point.y = null
+  html = render(EvidenciaContenido, { finding, evidence })
+  assert.doesNotMatch(html, /Ver valores de esta comparación/)
+  assert.match(html, /Sin medición/)
+})

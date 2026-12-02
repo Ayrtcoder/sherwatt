@@ -43,16 +43,16 @@ export function ProcessingProgress({ created }: { created: SedeCreada }) {
 
   return (
     <>
-      <header className="space-y-2">
+      <header className="space-y-2 rounded-panel bg-foreground p-5 text-card sm:p-8">
         <h1 ref={heading} tabIndex={-1} id="new-site-title" className="font-bold">Estamos investigando tu sede</h1>
-        <p className="text-muted-foreground">Recibimos tus documentos. Puedes volver a Mis sedes mientras avanza la investigación.</p>
+        <p>Recibimos tus documentos. Puedes volver a Mis sedes mientras avanza la investigación.</p>
       </header>
       <Tarjeta className="max-w-2xl space-y-4 sm:p-6">
         <h2 className="font-bold">Avance de la investigación</h2>
         <p role="status" className="sr-only">
           {state === 'procesando' && !trackingError ? stages[step]?.label : state === 'lista' ? 'Investigación completada' : ''}
         </p>
-        <ol className="space-y-2">
+        <ol className="grid gap-2 sm:grid-cols-2">
           {stages.map(({ id, label }, index) => {
             const current = step === index && state !== 'lista'
             const complete = index < step || state === 'lista'
@@ -62,8 +62,8 @@ export function ProcessingProgress({ created }: { created: SedeCreada }) {
               current ? trackingError ? 'Última etapa conocida' : 'En curso' : 'Pendiente'
 
             return (
-              <li key={id} aria-current={current ? 'step' : undefined} className={`flex items-start gap-3 rounded-control p-3 ${current ? 'bg-background' : ''}`}>
-                <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${failed ? 'text-critical-text' : complete ? 'text-success-text' : current ? 'text-primary' : 'text-muted-foreground'}`} />
+              <li key={id} aria-current={current ? 'step' : undefined} className={`flex items-start gap-3 rounded-control p-3 ${current ? 'bg-[var(--chart-hover)] ring-1 ring-ring' : 'bg-background'}`}>
+                <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${failed ? 'text-critical-text' : complete ? 'text-success-text' : current && !trackingError ? 'text-primary motion-safe:animate-spin' : 'text-muted-foreground'}`} />
                 <div>
                   <p className={current ? 'font-bold' : 'font-medium'}>{label}</p>
                   <p className="text-sm text-muted-foreground">{status}</p>

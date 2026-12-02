@@ -43,3 +43,9 @@ Reutiliza los tokens del tema en cada componente y agrega un rol compartido cuan
 - Como referencia, el texto blanco sobre Active Teal alcanza 4,99:1. Sobre Energy Cyan alcanza 2,67:1 y sobre Warning alcanza 3,64:1. Usa otra combinación validada para texto normal en estos dos últimos fondos.
 - Recorre las interacciones con teclado. Comprueba el orden de foco, la activación de controles y la visibilidad del foco, incluso junto a paneles fijos. Cuando haya diálogos, comprueba el cierre con Escape y el retorno del foco al control que los abrió.
 - Combina etiquetas visibles e iconografía Lucide para estados y certeza. Diferencia el impacto estimado del confirmado con texto explícito. Usa el color como refuerzo y proporciona un nombre accesible para todo control representado solo por un ícono.
+
+## Gráficos y divulgación progresiva
+
+- Usa el tratamiento común de ejes, cuadrícula, tooltip y foco. Fondo blanco, borde suave, radio de control, sombra de superficie y cursor teñido de teal.
+- Usa rellenos sin contornos oscuros y redondea los extremos externos de las pilas. Distingue series con etiquetas o patrones además del color. Conserva el foco visible para teclado y respeta el movimiento reducido.
+- Muestra las mediciones originales, fuentes, unidades y alcance en el detalle técnico. Revisa las interacciones a 320 y 1280 px.

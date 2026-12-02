@@ -24,7 +24,9 @@ test('Mis sedes muestra cifras de la API, su orden y los enlaces', async () => {
   client.setQueryData(['sedes'], [{ ...site, id: 98, nombre: 'Primera sede', recuperable_anio: 0 }, site])
   const html = render(client)
   assert.ok(html.indexOf('Primera sede') < html.indexOf(site.nombre))
-  assert.match(html, /href="\/sedes\/nueva"/)
+  assert.equal((html.match(/href="\/sedes\/nueva"/g) ?? []).length, 1)
+  assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '', /Agregar sede/)
+  assert.ok(html.indexOf('href="/sedes/nueva"') > html.indexOf(`href="/sedes/${site.id}"`))
   assert.match(html, /<a(?=[^>]*href="\/sedes\/1")(?=[^>]*aria-label="Ver análisis de)/)
   assert.match(html, />Lista</)
   const content = html.replace(/<[^>]*>/g, '')
@@ -40,7 +42,9 @@ test('Mis sedes muestra carga, error recuperable y lista vacía', async () => {
   assert.match(render(client), /No encontramos lo que buscas/)
   assert.match(render(client), /Reintentar/)
   client.setQueryData(['sedes'], [])
-  assert.match(render(client), /Todavía no tienes sedes/)
+  const empty = render(client)
+  assert.match(empty, /Todavía no tienes sedes/)
+  assert.match(empty, /href="\/sedes\/nueva"[^>]*>[\s\S]*?Agregar sede/)
 })
 
 test('Mis sedes comunica la etapa, el gasto ausente y el mensaje del backend', async () => {

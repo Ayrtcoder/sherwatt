@@ -35,9 +35,9 @@ export function SedeCard({ site }: { site: SedeResumen }) {
   const { label, icon: StatusIcon, tone } = status[site.estado]
 
   return (
-    <Tarjeta className="flex h-full flex-col gap-4" aria-labelledby={`site-${site.id}-title`}>
-      <div className="flex items-start gap-2">
-        <Building2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+    <Tarjeta className="@container flex h-full flex-col gap-4 p-5" aria-labelledby={`site-${site.id}-title`}>
+      <div className="flex items-center gap-3">
+        <span className="icon-tile"><Building2 aria-hidden="true" className="size-6" /></span>
         <h2 id={`site-${site.id}-title`} className="min-w-0 wrap-anywhere font-semibold">{site.nombre}</h2>
       </div>
 
@@ -58,8 +58,8 @@ export function SedeCard({ site }: { site: SedeResumen }) {
         />
       )}
 
-      <dl className="space-y-3 border-t border-border pt-4">
-        <div>
+      <dl className="grid min-w-0 items-center gap-3 border-t border-border pt-4 @2xl:grid-cols-[1.25fr_1fr_1fr]">
+        <div className="rounded-control bg-[var(--chart-hover)] p-3">
           <dt className="text-sm text-muted-foreground">Dinero recuperable al año</dt>
           <dd><MontoSoles monto={site.recuperable_anio} className="text-success-text" /></dd>
         </div>

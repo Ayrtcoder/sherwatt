@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, MessageCircle, Send } from 'lucide-react'
+import { BookOpen, MessageCircle, ScanSearch, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from '@/api'
 import { mockChatQuestion } from '@/api/mocks'
@@ -69,7 +69,7 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
         aria-label="Conversación con Sherwatt"
         className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm leading-relaxed focus-visible:outline-offset-[-2px]"
       >
-        <p className="rounded-panel bg-background p-3">Hola, soy Sherwatt. Puedo ayudarte a entender el gasto eléctrico de tu sede y qué hacer al respecto.</p>
+        <p className="rounded-panel rounded-tl-sm border border-border bg-background p-3">Hola, soy Sherwatt. Puedo ayudarte a entender el gasto eléctrico de tu sede y qué hacer al respecto.</p>
         {!ready && <p role="status" className="text-muted-foreground">{blocked}</p>}
         {ready && isDemo && !demoQuestion && <p className="text-muted-foreground">Esta sede de demostración no tiene respuestas preparadas.</p>}
         {ready && messages.length === 0 && questions.length > 0 && (
@@ -85,7 +85,7 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
         )}
         <ol aria-label="Mensajes" className="space-y-3">
           {[...messages, ...(pending || failed ? [{ rol: 'usuario' as const, texto: pending ?? failed?.message ?? '', sources: undefined }] : [])].map(({ rol, texto, sources }, index) => (
-            <li key={index} className={`max-w-[95%] rounded-panel p-3 [overflow-wrap:anywhere] ${rol === 'usuario' ? 'ml-auto bg-primary text-primary-foreground' : 'bg-background'}`}>
+            <li key={index} className={`max-w-[95%] rounded-panel p-3 [overflow-wrap:anywhere] ${rol === 'usuario' ? 'ml-auto rounded-tr-sm bg-primary text-primary-foreground' : 'rounded-tl-sm border border-border bg-background'}`}>
               <p className="mb-1 font-semibold">{rol === 'usuario' ? 'Tú' : 'Sherwatt'}</p>
               {rol === 'usuario' ? <p className="whitespace-pre-wrap">{texto}</p> : <ChatText text={texto} />}
               {Boolean(sources?.length) && (
@@ -105,7 +105,7 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
           </div>
         )}
       </div>
-      <form className="shrink-0 space-y-2 border-t border-border p-4" onSubmit={(event) => { event.preventDefault(); send(draft, true) }}>
+      <form className="shrink-0 space-y-2 border-t border-border bg-background p-4" onSubmit={(event) => { event.preventDefault(); send(draft, true) }}>
         <label htmlFor="chat-message" className="block text-sm font-semibold">Tu pregunta</label>
         <div className="flex items-end gap-2">
           <textarea
@@ -120,7 +120,7 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
               event.preventDefault()
               send(draft, true)
             }}
-            className="min-w-0 flex-1 resize-none rounded-control border border-input bg-card px-3 py-2 text-base"
+            className="min-w-0 flex-1 resize-none rounded-control border border-border bg-card px-3 py-2 text-base"
           />
           <button type="submit" aria-label="Enviar pregunta" disabled={!ready || Boolean(pending) || !draft.trim()} className="grid size-11 shrink-0 place-items-center rounded-control bg-primary text-primary-foreground disabled:cursor-not-allowed">
             <Send aria-hidden="true" className="size-5" />
@@ -134,9 +134,9 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
 
   if (desktop) return (
     <aside aria-label="Chat de la sede" className="sticky top-4 col-start-2 row-start-1 flex h-[min(42rem,calc(100dvh-2rem))] min-w-0 flex-col self-start rounded-panel border border-border bg-card shadow-surface">
-      <header className="space-y-1 border-b border-border p-4">
-        <h2 className="font-bold">Sherwatt</h2>
-        <p className="text-sm text-muted-foreground">Tu detective energético</p>
+      <header className="space-y-1 rounded-t-panel border-b border-border bg-foreground p-4 text-card">
+        <h2 className="flex items-center gap-2 font-bold"><ScanSearch aria-hidden="true" className="size-5 text-[var(--smart-mint)]" /> Sherwatt</h2>
+        <p className="text-sm text-[var(--smart-mint)]">Tu detective energético</p>
         <p className="text-sm font-medium [overflow-wrap:anywhere]">{context}</p>
       </header>
       {body}
@@ -148,10 +148,10 @@ export function ChatPanel({ siteId, siteName, state, unavailable }: ChatPanelPro
       <DialogTrigger className="inline-flex items-center gap-2 justify-self-start rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
         <MessageCircle aria-hidden="true" className="size-5" /> Abrir chat con Sherwatt
       </DialogTrigger>
-      <DialogContent closeLabel="Cerrar chat" className="flex h-[min(42rem,calc(100dvh-1rem))] max-w-lg flex-col overflow-hidden p-0 sm:p-0">
-        <header className="space-y-1 border-b border-border p-4 pr-14">
-          <DialogTitle className="font-heading text-section-title font-bold">Sherwatt</DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground">Tu detective energético</DialogDescription>
+      <DialogContent closeLabel="Cerrar chat" className="[&>button]:bg-card flex h-[min(42rem,calc(100dvh-1rem))] max-w-lg flex-col overflow-hidden p-0 sm:p-0">
+        <header className="space-y-1 rounded-t-panel border-b border-border bg-foreground p-4 text-card pr-14">
+          <DialogTitle className="flex items-center gap-2 font-heading text-section-title font-bold"><ScanSearch aria-hidden="true" className="size-5 text-[var(--smart-mint)]" /> Sherwatt</DialogTitle>
+          <DialogDescription className="text-sm text-[var(--smart-mint)]">Tu detective energético</DialogDescription>
           <p className="text-sm font-medium [overflow-wrap:anywhere]">{context}</p>
         </header>
         {body}
