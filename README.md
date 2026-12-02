@@ -121,8 +121,22 @@ specs/     requisitos, diseño, contrato de la API y tareas
 data/      datos procesados de Salaverry (los originales no se publican)
 ```
 
-El proyecto se construyó con desarrollo guiado por especificaciones: ver
-`specs/requirements.md`, `specs/design.md` y `specs/tasks.md`.
+## Por qué agentes
+
+Una sede entrega su información en formatos distintos: el consumo en CSV, el
+plano eléctrico en PDF o imagen y los recibos en PDF. Leer el plano y los
+recibos requiere entender documentos, así que lo hacen agentes de IA que
+devuelven datos estructurados y validados por Python. Con esos datos,
+detectores en Python calculan todas las cifras: la IA nunca inventa un número.
+Después, un agente asesor redacta cada hallazgo en lenguaje simple, un revisor
+comprueba que se entienda, y el chat responde preguntas usando herramientas que
+consultan las cifras ya calculadas.
+
+## Cómo se construyó
+
+Con desarrollo guiado por especificaciones (`AGENTS.md` y `specs/`: ver
+`specs/requirements.md`, `specs/design.md` y `specs/tasks.md`), usando Claude
+Code y Codex como asistentes de programación.
 
 ## Licencia
 
