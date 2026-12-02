@@ -13,6 +13,7 @@ const { EvidenciaContenido } = await server.ssrLoadModule('/src/components/Evide
 const { EvidenciaConsulta } = await server.ssrLoadModule('/src/components/EvidenciaModal.tsx')
 const { createMockClient } = await server.ssrLoadModule('/src/api/mocks/index.ts')
 const { ApiError } = await server.ssrLoadModule('/src/api/client.ts')
+const { formatNumber } = await server.ssrLoadModule('/src/lib/formatNumber.ts')
 const api = createMockClient()
 
 function render(component, props, client = new QueryClient()) {
@@ -109,10 +110,9 @@ test('F11 compara las referencias nocturnas y omite la comparación si falta una
   const evidence = structuredClone(await api.obtenerEvidencia(1, finding.id))
   const night = evidence.series.find(({ nombre }) => nombre === 'Noche típica')
   const best = evidence.series.find(({ nombre }) => nombre === 'Las mejores noches')
-  const format = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 20 })
   let html = render(EvidenciaContenido, { finding, evidence })
   assert.match(html, /Referencias del periodo/)
-  assert.ok(html.includes(`Mejores noches registradas · ${format.format(best.puntos[0].y)} ${evidence.unidad}`))
+  assert.ok(html.includes(`Mejores noches registradas · ${formatNumber(best.puntos[0].y)} ${evidence.unidad}`))
   for (const point of night.puntos) point.y = null
   html = render(EvidenciaContenido, { finding, evidence })
   assert.doesNotMatch(html, /Ver valores de esta comparación/)
@@ -136,11 +136,11 @@ test('F11 compara la medición mínima del equipo con la referencia del mismo d�
   }
 
   const html = render(EvidenciaContenido, { evidence, finding })
-  assert.match(html, /Día con menor consumo: 5 de abril de 2026 · -0\.35 kW frente a 13\.25 kW habituales/)
-  assert.match(html, /Uso registrado · -0\.35 kW/)
-  assert.match(html, /Uso habitual · 13\.25 kW/)
+  assert.match(html, /Día con menor consumo: 5 de abril de 2026 · -0,35 kW frente a 13,25 kW habituales/)
+  assert.match(html, /Uso registrado · -0,35 kW/)
+  assert.match(html, /Uso habitual · 13,25 kW/)
   assert.match(html, /1 de abril de 2026/)
-  assert.match(html, /12\.5/)
+  assert.match(html, /12,5/)
 
   evidence.series[1].puntos.pop()
   const fallback = render(EvidenciaContenido, { evidence, finding })

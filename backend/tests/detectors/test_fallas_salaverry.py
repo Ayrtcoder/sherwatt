@@ -50,6 +50,21 @@ def test_only_chiller_2_is_switched_off_14_days(salaverry: SedeContext) -> None:
     assert finding.certeza == FindingCertainty.CONFIRMED
 
 
+def test_switched_off_evidence_is_never_negative(salaverry: SedeContext) -> None:
+    """El sensor marca -0,28 kW el 18 de agosto: se muestra 0, y la detección no cambia."""
+    raw = salaverry.kw_wide["Chiller 2"]
+    store = raw[raw.index.hour.isin(salaverry.schedule.store_hours)]
+    assert store.groupby(store.index.date).mean().min() < 0  # el dato crudo sí es negativo
+    [finding] = EquipoApagado().run(salaverry)
+    points = [p["y"] for serie in finding.evidencia["series"] for p in serie["puntos"]]
+    assert min(points) >= 0
+    off = finding.datos["promedio_dias_apagado_kw"]
+    assert list(off) == CHILLER_2_DAYS
+    assert all(value == 0 for value in off.values())
+    assert finding.datos["dias_apagado"] == CHILLER_2_DAYS
+    assert finding.datos["consumo_tipico_kw"] == pytest.approx(83.699, abs=1e-3)
+
+
 def test_switched_off_action(salaverry: SedeContext) -> None:
     [finding] = EquipoApagado().run(salaverry)
     assert finding.accion is not None

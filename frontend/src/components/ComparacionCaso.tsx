@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { evidenceQuery } from '@/lib/evidenceQuery'
 import { formatEvidenceDate } from '@/lib/formatMonth'
+import { formatNumber } from '@/lib/formatNumber'
 import { formatSoles } from '@/lib/formatSoles'
 import type { Evidencia, Punto } from '@/types/api'
 
-const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 20 })
 const comparisons: Partial<Record<string, { series: readonly string[]; labels: readonly string[] }>> = {
   noches_anomalas: { series: ['Noche típica', 'Las mejores noches'], labels: ['Noche típica', 'Mejores noches registradas'] },
   banco_condensadores: { series: ['Compensa hoy', 'Tamaño según el plano'], labels: ['Compensación medida', 'Capacidad según el plano'] },
@@ -49,7 +49,7 @@ export function ComparacionEvidencia({ evidence, detector }: { evidence: Evidenc
     if (typical == null) return null
 
     const unit = evidence.unidad
-    const label = `Día con menor consumo: ${formatEvidenceDate(lowest.x)} · ${number.format(lowest.y)} ${unit} frente a ${number.format(typical)} ${unit} habituales`
+    const label = `Día con menor consumo: ${formatEvidenceDate(lowest.x)} · ${formatNumber(lowest.y)} ${unit} frente a ${formatNumber(typical)} ${unit} habituales`
     return <Comparison label={label} unit={unit} signed values={[
       { label: comparison.labels[0], value: lowest.y },
       { label: comparison.labels[1], value: typical },
@@ -95,7 +95,7 @@ function Comparison({ label, unit, values, signed = false }: { label: string; un
       <details className="text-muted-foreground">
         <summary className="cursor-pointer font-medium">Ver valores de esta comparación</summary>
         <ul className="mt-1">{values.map(({ label, value }) => (
-          <li key={label}>{label} · {unit === 'S/' ? formatSoles(value) : `${number.format(value)} ${unit}`}</li>
+          <li key={label}>{label} · {unit === 'S/' ? formatSoles(value) : `${formatNumber(value)} ${unit}`}</li>
         ))}</ul>
       </details>
     </div>

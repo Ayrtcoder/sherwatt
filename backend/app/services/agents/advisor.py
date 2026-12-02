@@ -58,6 +58,8 @@ class Candidate(TextModel):
     ediciones_manuales: dict[str, list[Literal["titulo", "explicacion", "que_hacer"]]] = Field(
         default_factory=dict
     )
+    # Clave del hallazgo → motivo de una huella recalculada sin IA (D§7).
+    huellas_recalculadas: dict[str, str] = Field(default_factory=dict)
 
 
 @dataclass

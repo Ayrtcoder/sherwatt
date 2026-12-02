@@ -44,6 +44,10 @@ class EquipoApagado:
         self, meter: str, typical: float, daily: pd.DataFrame, off: pd.DataFrame, evaluated: int
     ) -> HallazgoData:
         days = [str(day) for day in off.index]
+        # El sensor marca potencias negativas pequeñas con el equipo apagado. No
+        # existe consumo negativo: lo que se muestra se recorta a 0. La detección
+        # y el consumo típico usan los valores sin recortar.
+        shown = daily["mean"].clip(lower=0)
         evidence = {
             "tipo": "serie",
             "titulo": f"Cuánta electricidad usó {meter} cada día en horario de tienda",
@@ -51,7 +55,7 @@ class EquipoApagado:
             "series": [
                 {
                     "nombre": "Promedio del día",
-                    "puntos": [{"x": str(d), "y": float(v)} for d, v in daily["mean"].items()],
+                    "puntos": [{"x": str(d), "y": float(v)} for d, v in shown.items()],
                 },
                 {
                     "nombre": "Consumo típico",
@@ -71,7 +75,7 @@ class EquipoApagado:
                 "consumo_tipico_kw": typical,
                 "dias_apagado": days,
                 "cantidad_dias": len(days),
-                "promedio_dias_apagado_kw": {str(d): float(v) for d, v in off["mean"].items()},
+                "promedio_dias_apagado_kw": {str(d): float(shown[d]) for d in off.index},
                 "dias_evaluados": evaluated,
                 "umbral_tipico_kw": TYPICAL_MIN_KW,
                 "umbral_apagado_kw": OFF_MAX_KW,

@@ -142,6 +142,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
     USD 0,01–0,03 por pregunta; hasta unos USD 0,06 si Python obliga a un
     reintento por una cifra no verificada (`claude-sonnet-5-5`).
   - NF4: se cumple en el caso típico; con reintento puede superar USD 0,05.
+  - Potencia activa negativa del sensor: recortada a 0 en la evidencia de
+    equipo_apagado; recortar en la ingesta queda como mejora futura (cambiaría
+    9 huellas de textos).
   - Agregar sede (CA2.1): los archivos de Salaverry vuelven a subirse y la
     sede queda lista en 46 s sin IA (caché por huella). Sede nueva estimada en
     unos USD 0,61 (plano 0,33; textos 0,22; recibos 0,064).

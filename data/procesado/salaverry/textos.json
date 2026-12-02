@@ -6,7 +6,7 @@
     "precio_energia": "3b633a20e584621692b6360512495b354e992b44f5f833061b3598d1d8796670",
     "causa_horario_caro": "da3d9e717da1502d24b872d1fa8cd51d5f694867426d3e62addf27db7d1fb7ba",
     "factor_potencia": "8fd9990e0eed71faea92d790091ed7bc966be1f97eb9ffb3c7934b62d5b4c7c2",
-    "equipo_apagado": "b70e48382816a885ddd38b9444ccf772253bdec6af6eafbc08183956bd37f8c6",
+    "equipo_apagado": "889d5c484cd9ecab1ee0a13c8d29cba334ee912aa91bf8d26182996a646878c4",
     "noches_anomalas": "d5247e800676fba94fdb3ef83018692a7b835b2f9c6a9daea8979435167fb01c",
     "limite_contrato": "9807d8e67abc90a5762cf3f47fd382aef84cfc4b6cf5feb255681bfc374e47a9",
     "cobro_vad": "8f58fd8b0ffb884186bcc688a3d6b531aad4faf2fa5f12df64392956d3b40923",
@@ -106,5 +106,8 @@
     "equipo_apagado": [
       "titulo"
     ]
+  },
+  "huellas_recalculadas": {
+    "equipo_apagado": "Recalculada sin IA: solo cambió el recorte a 0 de la potencia negativa del sensor en la evidencia; título, explicación y marcadores no cambian."
   }
 }

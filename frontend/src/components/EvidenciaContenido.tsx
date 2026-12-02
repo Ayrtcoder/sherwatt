@@ -4,10 +4,10 @@ import { chartAxis, chartGrid, chartTooltip } from '@/lib/charts'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { MontoSoles } from '@/components/MontoSoles'
 import { formatEvidenceDate } from '@/lib/formatMonth'
+import { formatNumber } from '@/lib/formatNumber'
 import { formatSoles } from '@/lib/formatSoles'
 import type { Evidencia, Hallazgo } from '@/types/api'
 
-const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 20 })
 const colors = ['--deep-petrol', '--active-teal', '--critical', '--secondary-text', '--warning-text']
 const patterns = ['0', '6 3', '2 3', '9 3 2 3']
 
@@ -42,7 +42,7 @@ const descriptions: Record<Evidencia['tipo'], string> = {
 function ChartEvidence({ evidence, highlightedSeries }: { evidence: ChartEvidence; highlightedSeries?: string }) {
   const { series, unidad, tipo } = evidence
   const monetary = unidad === 'S/'
-  const formatValue = (value: number) => monetary ? formatSoles(value) : number.format(value)
+  const formatValue = (value: number) => monetary ? formatSoles(value) : formatNumber(value)
   const rows = new Map<string, Record<string, string | number | null>>()
 
   for (const [index, serie] of series.entries()) {
@@ -162,8 +162,8 @@ export function EvidenciaContenido({ evidence, finding }: { evidence: Evidencia;
               <tbody>{evidence.elementos.map(({ elemento, valor_diseno, valor_medido, unidad }, index) => (
                 <tr key={index} className="border-b border-border last:border-0">
                   <th scope="row" className="wrap-anywhere py-2 pr-2 font-medium">{elemento}</th>
-                  <td className="wrap-anywhere py-2 text-right tabular-nums">{number.format(valor_diseno)} {unidad}</td>
-                  <td className="wrap-anywhere py-2 text-right tabular-nums">{valor_medido === null ? 'Sin medición' : `${number.format(valor_medido)} ${unidad}`}</td>
+                  <td className="wrap-anywhere py-2 text-right tabular-nums">{formatNumber(valor_diseno)} {unidad}</td>
+                  <td className="wrap-anywhere py-2 text-right tabular-nums">{valor_medido === null ? 'Sin medición' : `${formatNumber(valor_medido)} ${unidad}`}</td>
                 </tr>
               ))}</tbody>
             </table>
