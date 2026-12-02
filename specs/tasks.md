@@ -195,25 +195,44 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   la sede del ejemplo.
 - [ ] **F10. Conectar con la API real** (`VITE_USE_MOCK=false`) y probar cada
   pantalla con Salaverry.
-  - Validar los endpoints reales y sus respuestas al integrar el frontend.
-  - B15. Validar la carga y el procesamiento de documentos de Salaverry, y el
-    error al subir un ZIP sin CSV (CA2.1 y CA2.2).
-  - B16. Validar el funcionamiento del chat con la API real, incluidas las
-    respuestas con fuentes y el alcance de las preguntas (CA9.1 y CA9.2).
-  - Revisar la huella de `textos.json` de Salaverry. El cargador completo
-    rechazó el candidato por huellas incompletas o desactualizadas al preparar F6.
+  - Integrado `origin/main` (`1ee668b`) en `frontend`. B16 está publicada en
+    `main`. B15 y B17 siguen abiertas.
+  - `scripts.cargar_demo` aceptó las huellas de `textos.json` y cargó Salaverry
+    con sus 13 hallazgos en `sqlite:///./f10.db`. API local en
+    `http://127.0.0.1:8001/api/v1` y frontend real en `http://localhost:5173`.
+    El puerto 8000 ya estaba ocupado.
+  - API real verificada: salud, listado, detalle, gasto, fallas, acciones,
+    plano y las 11 evidencias asociadas a hallazgos o acciones de las pestañas.
+    En Edge a 320 y 1280 px se cotejaron las cifras, orden, textos, gráficos,
+    fuentes y navegación cruzada con las respuestas HTTP. El cliente existente
+    fue compatible sin cambios de código o contrato.
+  - B16: se verificaron el envío, la espera, el 503 previsto sin clave, el
+    reintento y la persistencia del estado al cambiar de pestaña. Quedan
+    pendientes la respuesta real con fuentes, el historial de una
+    conversación exitosa y CA9.1/CA9.2 hasta configurar `ANTHROPIC_API_KEY`
+    para el proveedor Claude del chat.
+  - B15: `POST /sedes` devuelve 405. El formulario F8 y el avance por etapas
+    siguen disponibles con mocks explícitos. Queda pendiente comprobar la
+    carga y el procesamiento reales de Salaverry y el ZIP sin CSV (CA2.1 y CA2.2).
+  - Un fallo de conexión en modo real muestra el error y permite reintentar
+    sin cambiar a la demo. Modo mock verificado en `http://127.0.0.1:5181`.
+    Las pruebas cubren la variante de evidencia de recibo, ausente entre las
+    11 evidencias reales verificadas, y las respuestas de ejemplo del chat.
+  - Verificación: 30 pruebas de frontend, build, lint y `git diff --check`.
+    Suite de backend: 610 aprobadas y una omitida.
 - [ ] **F11. Revisión de claridad visual.** Cada texto sin siglas, montos en
   soles, estados de carga, error y vacío. *R10, NF1.*
   Tras la revisión visual, Mis sedes dedica el hero a la marca y ubica la
   tarjeta «Agregar sede» al final de la cuadrícula de establecimientos.
   El formulario presenta el nombre en un bloque compacto, separado de
   los documentos de la investigación.
-  Ayrthon confirmó que la integración de pantallas y chat puede avanzar
-  mientras termina B15, cuando se inicie F10.
   Refinamiento visual implementado y aprobado en la revisión visual.
-  La tarea sigue abierta hasta validar con la API real en F10. Para una ampliación posterior,
-  coordinar con backend los campos de empresa, tipo de establecimiento,
-  ubicación, superficie y horarios de atención.
+  En F10 se cotejaron las pantallas de lectura y las pistas disponibles con
+  la API real en escritorio y móvil. Quedan pendientes la revisión con lector
+  de pantalla, el flujo real de registro y la presentación de una respuesta
+  del chat con fuentes reales. Para una ampliación posterior, coordinar con
+  backend los campos de empresa, tipo de establecimiento, ubicación,
+  superficie y horarios de atención.
 - [ ] **F12 (si sobra tiempo). Simulador "¿Y si…?"** con ahorro en vivo.
 
 ## Entrega (miércoles 2, hasta las 4:00 p.m.)
