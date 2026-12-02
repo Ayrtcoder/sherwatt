@@ -32,7 +32,7 @@
   {
     "id": 5,
     "detector": "equipo_apagado",
-    "titulo": "Tu equipo de frío 2 no consumió nada durante 14 días de horario de tienda",
+    "titulo": "Tu equipo de frío 2 estuvo apagado 14 días en horario de tienda",
     "explicacion": "Este equipo suele funcionar, pero el sensor no registró consumo en 14 días mientras la tienda estaba abierta.",
     "soles_mes": null,
     "certeza": "confirmado",

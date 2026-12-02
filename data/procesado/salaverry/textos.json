@@ -43,7 +43,7 @@
     },
     {
       "clave": "equipo_apagado",
-      "titulo": "Tu {equipo} no consumió nada durante {cantidad_dias} de horario de tienda",
+      "titulo": "Tu {equipo} estuvo apagado {cantidad_dias} en horario de tienda",
       "explicacion": "Este equipo suele funcionar, pero el sensor no registró consumo en {cantidad_dias} mientras la tienda estaba abierta.",
       "que_hacer": "Investiga con mantenimiento por qué se apaga el {equipo}."
     },
@@ -102,6 +102,9 @@
     ],
     "banco_condensadores": [
       "explicacion"
+    ],
+    "equipo_apagado": [
+      "titulo"
     ]
   }
 }
