@@ -519,7 +519,7 @@ revisados el 2026-11-30 en la documentación oficial):
 | --- | --- | --- | --- |
 | `gemini` | `gemini-3.5-flash-lite` | 0,30 / 2,50 | **Predeterminado.** Desarrollo: el nivel gratuito permite 500 consultas al día. |
 | `gemini` | `gemini-3.8-flash` | 0,75 / 3,75 hasta el 2026-12-31; 1,50 / 7,50 desde 2027 | Opción para la demo si se activa la facturación (el nivel gratuito permite solo 20 consultas al día). |
-| `claude` | `claude-sonnet-5-5` | 2 / 10 | **Predeterminado** con `LLM_PROVIDER=claude` (unos USD 0,45 por sede). |
+| `claude` | `claude-sonnet-5-5` | 2 / 10 | **Predeterminado** con `LLM_PROVIDER=claude` (unos USD 0,61 por sede). |
 
 Para comparar proveedores con la misma pregunta:
 `python -m scripts.probar_llm --proveedor gemini --modelo gemini-3.8-flash`.
@@ -593,8 +593,9 @@ Herramientas del chat (funciones de Python): `resumen_sede`, `gasto_por_area`,
 - **Modelo.** El chat tiene su propio proveedor y modelo: `CHAT_LLM_PROVIDER`
   (por defecto `claude`) y `CHAT_LLM_MODEL` (vacío = el predeterminado del
   proveedor, `claude-sonnet-5-5`). No usa `LLM_MODEL`. En la prueba real de B16,
-  `gemini-3.5-flash-lite` no cumplió CA9.1 y Claude sí, a unos USD 0,01–0,03 por
-  pregunta (NF4). Si falta la clave, responde 503 con el mensaje simple (§8).
+  `gemini-3.5-flash-lite` no cumplió CA9.1 y Claude sí: USD 0,01–0,03 por pregunta;
+  hasta unos USD 0,06 si Python obliga a un reintento por una cifra no
+  verificada (NF4). Si falta la clave, responde 503 con el mensaje simple (§8).
 - **Fuera de tema (CA9.2).** El chat responde que solo puede ayudar con la
   energía y los gastos de luz de las sedes.
 

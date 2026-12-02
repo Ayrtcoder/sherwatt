@@ -22,7 +22,7 @@ ejemplo es Oechsle Salaverry, con datos de abril a septiembre de 2026.
 
 ## Cómo correrlo
 
-Requisitos: Python 3.11 y Node.js 20.19 o 22.12 en adelante. No hace falta conexión a
+Requisitos: Python 3.11 y Node.js 22.14 o más reciente. No hace falta conexión a
 internet para la demo: fuentes e íconos están instalados en el proyecto.
 
 ### Backend (API)
@@ -36,6 +36,16 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m scripts.cargar_demo     # crea sherwatt.db con los datos de Salaverry
 uvicorn app.main:app --reload     # API en http://localhost:8000
+```
+
+Si PowerShell no deja activar el entorno (política de ejecución), usa su Python
+directamente, sin activarlo:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m scripts.cargar_demo
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 La documentación interactiva queda en <http://localhost:8000/docs>.
@@ -55,9 +65,21 @@ Para ver la app sin backend, con datos de ejemplo:
 
 ### Pruebas
 
+Desde `backend/` (con el entorno activado; si no, antepón
+`.venv\Scripts\python.exe -m` a cada comando):
+
 ```bash
-cd backend && pytest && ruff check .
-cd frontend && node --test --test-isolation=none && npm run lint && npm run build
+pytest
+ruff check .
+ruff format --check .
+```
+
+Desde `frontend/`:
+
+```bash
+node --test --test-isolation=none
+npm run lint
+npm run build
 ```
 
 ## Claves de IA (opcionales)
@@ -85,7 +107,7 @@ Salaverry (USD):
 | Lector de plano | Lee el plano y arma el árbol de tableros y equipos | `claude-sonnet-5-5` | `PLANO_LLM_PROVIDER` / `PLANO_LLM_MODEL` | 0,33 por sede |
 | Lector de recibos | Lee las líneas de cada recibo | `gemini-3.5-flash-lite` | `LLM_PROVIDER` / `LLM_MODEL` | 0,064 por 6 recibos |
 | Asesor y revisor | Redactan títulos, explicaciones y acciones | `claude-sonnet-5-5` | `TEXTOS_LLM_PROVIDER` / `TEXTOS_LLM_MODEL` | 0,22 por sede |
-| Chat | Responde preguntas usando funciones de Python | `claude-sonnet-5-5` | `CHAT_LLM_PROVIDER` / `CHAT_LLM_MODEL` | 0,01–0,045 por pregunta |
+| Chat | Responde preguntas usando funciones de Python | `claude-sonnet-5-5` | `CHAT_LLM_PROVIDER` / `CHAT_LLM_MODEL` | USD 0,01–0,03 por pregunta; hasta unos USD 0,06 si Python obliga a un reintento por una cifra no verificada |
 
 - **Sede nueva completa** (plano + 6 recibos + textos): unos **USD 0,61**.
 - **Re-subir Salaverry**: **USD 0**, 46 s, sin IA (caché por huella).

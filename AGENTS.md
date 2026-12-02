@@ -139,7 +139,10 @@ Reglas que el código de ingesta siempre aplica:
 ## 7. Agentes de IA dentro de la app
 
 - Todas las llamadas a modelos pasan por `backend/app/services/agents/llm.py`.
-  El proveedor (Gemini o Claude) se elige con `LLM_PROVIDER` en `.env`.
+  Cada agente tiene su variable de proveedor (Gemini o Claude) y de modelo en
+  `.env`: `LLM_PROVIDER`/`LLM_MODEL` (lector de recibos),
+  `PLANO_LLM_PROVIDER`/`PLANO_LLM_MODEL`, `TEXTOS_LLM_PROVIDER`/`TEXTOS_LLM_MODEL`
+  y `CHAT_LLM_PROVIDER`/`CHAT_LLM_MODEL` (ver `specs/design.md` §11).
 - Las instrucciones (prompts) viven en archivos dentro de
   `services/agents/prompts/`, no mezcladas con el código.
 - Las respuestas de los lectores (plano y recibos) se validan con modelos
