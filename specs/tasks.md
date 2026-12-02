@@ -51,7 +51,7 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   1 reintento, USD 0,064); 0 diferencias que bloquean; cifras de detectores y
   `ejemplos_api` iguales antes y después de reemplazar.
 - [ ] **precio_energia:** revisar el cálculo del precio de energía de julio a
-  septiembre (pendiente aparte).
+  septiembre. Fuera del alcance de esta entrega.
 - [x] **B8. Lector de plano.** PDF → imágenes (recortes) → árbol validado;
   vinculación con medidores; guarda `plano.json`. Tu compañero revisa el
   resultado con el plano. *R3, CA3.1, CA3.2. D§7.*
@@ -139,7 +139,9 @@ video, láminas y entrega (hasta las 4:00 p.m.).
   - Pantallas: lista de sedes, plata, fallas, acciones, evidencia y plano con
     las cifras de `specs/ejemplos_api/`.
   - Chat (CA9.1): respuestas con cifras de las herramientas y sus fuentes;
-    USD 0,01–0,045 por pregunta con `claude-sonnet-5-5`.
+    USD 0,01–0,03 por pregunta; hasta unos USD 0,06 si Python obliga a un
+    reintento por una cifra no verificada (`claude-sonnet-5-5`).
+  - NF4: se cumple en el caso típico; con reintento puede superar USD 0,05.
   - Agregar sede (CA2.1): los archivos de Salaverry vuelven a subirse y la
     sede queda lista en 46 s sin IA (caché por huella). Sede nueva estimada en
     unos USD 0,61 (plano 0,33; textos 0,22; recibos 0,064).

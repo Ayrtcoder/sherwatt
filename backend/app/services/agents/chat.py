@@ -47,8 +47,8 @@ MSG_UNAVAILABLE = "El chat no está disponible por ahora. Las demás pantallas s
 MSG_TRUNCATED = "La respuesta quedó incompleta; responde más corto."
 MSG_EMPTY = "La respuesta llegó vacía; responde la pregunta."
 
-# Cifras en formato es-PE: 143 799 · 127,52 · 82 · 2026. Una cifra pegada a una
-# letra (TG-TR2, IE-02) es parte de un código, no una cantidad.
+# Cifras en formato es-PE: 12 345 · 98,37 · 45 · 2030. Una cifra pegada a una
+# letra (TD-01, IE-02) es parte de un código, no una cantidad.
 _GROUPED = r"\d{1,3}(?:[   ]\d{3})+(?:,\d+)?(?!\d)"
 _DOTTED = r"\d{1,3}(?:\.\d{3})+(?![\d,])"
 _PLAIN = r"\d+(?:[.,]\d+)?"

@@ -2,3 +2,8 @@
 # para que volver a generarlos dé archivos idénticos en cualquier sistema (NF8).
 data/procesado/** -text
 backend/tests/fixtures/** -text
+
+# Los ejemplos del contrato y los mocks del frontend deben ser idénticos byte a
+# byte (frontend/tests/api.test.mjs): siempre con saltos de línea LF.
+specs/ejemplos_api/** text eol=lf
+frontend/src/api/mocks/** text eol=lf
