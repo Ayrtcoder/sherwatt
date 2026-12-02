@@ -49,3 +49,8 @@ Reutiliza los tokens del tema en cada componente y agrega un rol compartido cuan
 - Usa el tratamiento común de ejes, cuadrícula, tooltip y foco. Fondo blanco, borde suave, radio de control, sombra de superficie y cursor teñido de teal.
 - Usa rellenos sin contornos oscuros y redondea los extremos externos de las pilas. Distingue series con etiquetas o patrones además del color. Conserva el foco visible para teclado y respeta el movimiento reducido.
 - Muestra las mediciones originales, fuentes, unidades y alcance en el detalle técnico. Revisa las interacciones a 320 y 1280 px.
+
+## Montos y fechas
+
+- Muestra los montos en soles con espacios entre miles y sin decimales, como «S/ 67 108». Usa `formatSoles` también en tablas, gráficos y evidencias monetarias. Distingue cero, negativo y monto ausente. La presentación conserva el valor de origen.
+- Conserva los decimales de las mediciones técnicas. Presenta las fechas de evidencia en español respetando el día registrado. Para un perfil agrupado por hora, identifica la hora como parte del perfil.

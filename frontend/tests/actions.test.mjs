@@ -7,6 +7,7 @@ import { createServer } from 'vite'
 
 const server = await createServer({ server: { middlewareMode: true, watch: null, ws: false } })
 after(() => server.close())
+const { formatSoles } = await server.ssrLoadModule('/src/lib/formatSoles.ts')
 const { default: AccionesSede } = await server.ssrLoadModule('/src/components/AccionesSede.tsx')
 const { createMockClient } = await server.ssrLoadModule('/src/api/mocks/index.ts')
 const actions = await createMockClient().obtenerAcciones(1)
@@ -22,14 +23,13 @@ test('F7 muestra las nueve acciones vigentes agrupadas sin alterar el orden ni l
   const text = html.replace(/<[^>]*>/g, '')
   assert.equal((html.match(/<li id="action-\d+"/g) ?? []).length, 9)
   assert.match(html, /id="actions-ya"[\s\S]+id="actions-este_mes"[\s\S]+id="actions-planificar"/)
-  const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
   let position = -1
   for (const action of actions) {
     const title = text.indexOf(action.que_hacer)
     assert.ok(title > position)
     position = title
     const card = text.slice(title)
-    assert.ok(card.startsWith(`${action.que_hacer}Ahorro potencial al año${action.ahorro_soles_anio === null ? 'Ahorro por estimar' : soles.format(action.ahorro_soles_anio)}Quién lo hace${action.quien}Costo de implementación${action.costo ?? 'Por cotizar'}`))
+    assert.ok(card.startsWith(`${action.que_hacer}Ahorro potencial al año${action.ahorro_soles_anio === null ? 'Ahorro por estimar' : formatSoles(action.ahorro_soles_anio)}Quién lo hace${action.quien}Costo de implementación${action.costo ?? 'Por cotizar'}`))
   }
   assert.match(text, /Los ahorros son estimados/)
 })
@@ -45,7 +45,7 @@ test('F7 distingue texto ausente de cero explícito y conserva el orden dentro d
   assert.ok(text.indexOf('Acción aún no disponible') < text.indexOf(actions[1].que_hacer))
   assert.match(text, /Responsable por definir/)
   assert.match(text, /Por cotizar/)
-  assert.ok(text.includes(new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(0)))
+  assert.ok(text.includes('S/ 0'))
   assert.doesNotMatch(text, /Ahorro por estimar/)
 })
 

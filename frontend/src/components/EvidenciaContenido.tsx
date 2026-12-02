@@ -3,6 +3,8 @@ import { ComparacionEvidencia } from '@/components/ComparacionCaso'
 import { chartAxis, chartGrid, chartTooltip } from '@/lib/charts'
 import { EstadoVacio } from '@/components/EstadoVacio'
 import { MontoSoles } from '@/components/MontoSoles'
+import { formatEvidenceDate } from '@/lib/formatMonth'
+import { formatSoles } from '@/lib/formatSoles'
 import type { Evidencia, Hallazgo } from '@/types/api'
 
 const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 20 })
@@ -39,6 +41,8 @@ const descriptions: Record<Evidencia['tipo'], string> = {
 
 function ChartEvidence({ evidence, highlightedSeries }: { evidence: ChartEvidence; highlightedSeries?: string }) {
   const { series, unidad, tipo } = evidence
+  const monetary = unidad === 'S/'
+  const formatValue = (value: number) => monetary ? formatSoles(value) : number.format(value)
   const rows = new Map<string, Record<string, string | number | null>>()
 
   for (const [index, serie] of series.entries()) {
@@ -68,9 +72,14 @@ function ChartEvidence({ evidence, highlightedSeries }: { evidence: ChartEvidenc
           <ResponsiveContainer width="100%" height="100%">
             <Chart data={data} accessibilityLayer margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
               <CartesianGrid {...chartGrid} />
-              <XAxis dataKey="label" minTickGap={16} {...chartAxis} />
-              <YAxis width={46} {...chartAxis} />
-              <Tooltip {...chartTooltip} filterNull={false} formatter={(value, name) => [typeof value === 'number' ? `${number.format(value)} ${unidad}` : 'Sin medición', name]} />
+              <XAxis dataKey="label" minTickGap={16} tickFormatter={(label: string) => formatEvidenceDate(label, true)} {...chartAxis} />
+              <YAxis width={monetary ? 'auto' : 46} tickFormatter={monetary ? (value: number) => formatSoles(value) ?? '' : undefined} {...chartAxis} />
+              <Tooltip {...chartTooltip} filterNull={false}
+                labelFormatter={(label) => typeof label === 'string' ? formatEvidenceDate(label) : label}
+                formatter={(value, name) => [
+                  typeof value === 'number' ? (monetary ? formatValue(value) : `${formatValue(value)} ${unidad}`) : 'Sin medición',
+                  name,
+                ]} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {series.map(({ nombre, puntos }, index) => {
                 const color = `var(${colors[index % colors.length]})`
@@ -93,8 +102,8 @@ function ChartEvidence({ evidence, highlightedSeries }: { evidence: ChartEvidenc
               <thead><tr className="border-b border-border"><th scope="col" className="py-1">Referencia</th><th scope="col" className="py-1 text-right">Valor ({unidad})</th></tr></thead>
               <tbody>{puntos.map(({ x, y }, pointIndex) => (
                 <tr key={pointIndex} className="border-b border-border last:border-0">
-                  <th scope="row" className="wrap-anywhere py-1 pr-2 font-normal">{x}</th>
-                  <td className="wrap-anywhere py-1 text-right tabular-nums">{y === null ? 'Sin medición' : number.format(y)}</td>
+                  <th scope="row" className="wrap-anywhere py-1 pr-2 font-normal">{formatEvidenceDate(x)}</th>
+                  <td className="wrap-anywhere py-1 text-right tabular-nums">{y === null ? 'Sin medición' : formatValue(y)}</td>
                 </tr>
               ))}</tbody>
             </table>
@@ -140,7 +149,7 @@ export function EvidenciaContenido({ evidence, finding }: { evidence: Evidencia;
             <ul className="divide-y divide-border" aria-label="Conceptos e importes del recibo">
               {evidence.lineas.map(({ mes, concepto, monto_soles }, index) => (
                 <li key={index} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-                  <div className="min-w-0"><p className="wrap-anywhere font-medium">{concepto}</p><p className="text-sm text-muted-foreground">{mes}</p></div>
+                  <div className="min-w-0"><p className="wrap-anywhere font-medium">{concepto}</p><p className="text-sm text-muted-foreground">{formatEvidenceDate(mes)}</p></div>
                   <MontoSoles monto={monto_soles} className="text-lg" />
                 </li>
               ))}
